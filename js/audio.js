@@ -582,7 +582,7 @@ async function onMusicPageEntered(){
     if(typeof musicPanelEnabled !== 'undefined' && !musicPanelEnabled){ navigate('main-league'); return; }   // HARFS Music is a beta switch (Appearance → Beta)
     mpApplyStaticLabels();
     closeMusicPlaylistPop();                               // the playlist bubble starts closed
-    if(typeof miniMusicClose === 'function') miniMusicClose(true);   // the mini player folds away when the full page opens
+    if(typeof miniMusicRefresh === 'function') miniMusicRefresh();   // the mini player steps aside while the full page is open
     const scr = document.getElementById('music-screen');   // replay the entrance of every part
     if(scr){ scr.classList.remove('mp-enter'); void scr.offsetWidth; scr.classList.add('mp-enter'); }
     const tabsEl = document.getElementById('mp-tabs'); if(tabsEl) tabsEl.style.setProperty('--ti', ['benyamin','community','all'].indexOf(mpTab));
@@ -692,6 +692,9 @@ function closeMusicPlaylistPop(){
 window.addEventListener('resize', () => { const p = document.getElementById('hmp-pl-pop'); if(p && p.classList.contains('open')) mpPlacePlPop(); });
 window.addEventListener('orientationchange', () => setTimeout(() => { const p = document.getElementById('hmp-pl-pop'); if(p && p.classList.contains('open')) mpPlacePlPop(); }, 250));
 document.addEventListener('click', e => {
+    // the row / album that was tapped is re-rendered by its own handler, so look at the path the event travelled, not at e.target's (now detached) parents
+    const path = (e.composedPath && e.composedPath()) || [];
+    if(path.some(n => n && (n.id === 'hmp-pl-pop' || n.id === 'hmp-pl-btn'))) return;
     if(e.target.closest && e.target.closest('#hmp-pl-pop, #hmp-pl-btn')) return;
     closeMusicPlaylistPop();
 });
@@ -1210,21 +1213,51 @@ async function mpDeleteTrack(filename){
 
 
 // ============================================================
-// Mini music player: tap the HARFS capsule at the top -> a player grows out of it (only while HARFS Music is on) and folds back
-// into it when closed. Where it appears (under the capsule / above the bottom bar) is a setting: Appearance -> Music.
-// The square on its left shows the song's cover; tapping it grows the cover to full screen and lands on the Music page.
+// Mini music player dock (HARFS Music beta).
+// It lives at the bottom, just above the Home / Season / Profile bar, and is there by default while HARFS Music is on.
+//   * pull it UP  -> it grows to the whole screen and opens the Music page (tapping the cover square does the same)
+//   * tiny button at its top-right -> it tucks away under the bar
+//   * tiny button at the bar's top-right -> it comes back
 // ============================================================
-let miniPos = (localStorage.getItem('miniPos') === 'bottom') ? 'bottom' : 'top';
-function setMiniPos(v){
-    miniPos = (v === 'bottom') ? 'bottom' : 'top';
-    try{ localStorage.setItem('miniPos', miniPos); }catch(e){}
-    if(typeof haptic === 'function') haptic([6]);
-    miniMusicClose(true);
-    syncMiniPosUI();
-}
-function syncMiniPosUI(){ document.querySelectorAll('#mini-pos-segmented .segmented-btn').forEach(b => b.classList.toggle('active', b.dataset.value === miniPos)); }
+let miniHidden = localStorage.getItem('miniHidden') === '1';
 function miniMusicEl(){ return document.getElementById('hmini'); }
-function miniMusicIsOpen(){ const m = miniMusicEl(); return !!(m && m.classList.contains('show')); }
+function miniMusicWanted(){
+    if(typeof musicPanelEnabled === 'undefined' || !musicPanelEnabled) return false;
+    if(typeof loggedInTeam === 'undefined' || !loggedInTeam) return false;
+    const nav = document.getElementById('bottom-navigation');
+    if(!nav || !nav.classList.contains('active')) return false;                      // screens without the bar (chat, game, login...) have no dock either
+    if(document.getElementById('music-screen')?.classList.contains('active')) return false;   // the full player is already on screen
+    return true;
+}
+function miniMusicPlace(){
+    const m = miniMusicEl(), nav = document.getElementById('bottom-navigation'); if(!m || !nav) return;
+    const host = m.parentElement || document.body, hr = host.getBoundingClientRect(), nr = nav.getBoundingClientRect();
+    m.style.setProperty('--hm-bottom', Math.max(60, Math.round(hr.bottom - nr.top + 10)) + 'px');
+    m.style.setProperty('--hm-tuck', Math.round(nr.height + 26) + 'px');
+    // the little "bring it back" button sits on the bar's top-right corner (outside the bar, because the bar clips what pokes out of it)
+    const rb = document.getElementById('hmini-restore');
+    if(rb){ rb.style.setProperty('--hm-rest-left', Math.round(nr.right - hr.left - 40) + 'px'); rb.style.setProperty('--hm-rest-top', Math.round(nr.top - hr.top - 11) + 'px'); }
+}
+function miniMusicRefresh(){
+    const m = miniMusicEl(); if(!m) return;
+    const nav = document.getElementById('bottom-navigation');
+    if(nav && m.parentElement !== nav.parentElement){ nav.parentElement.appendChild(m); const rb0 = document.getElementById('hmini-restore'); if(rb0) nav.parentElement.appendChild(rb0); }   // same stacking layer as the bar, so it can slide *under* it
+    const want = miniMusicWanted(), show = want && !miniHidden;
+    if(want) miniMusicPlace();
+    document.body.classList.toggle('hmini-hidden', want && miniHidden);                // -> the little "bring it back" button on the bar
+    document.body.classList.toggle('hmini-on', show);
+    if(show){
+        miniMusicPlace();
+        if(!m.classList.contains('show')){ m.style.removeProperty('--hm-dy'); m.classList.add('show'); }
+        m.setAttribute('aria-hidden','false');
+        miniMusicSync();
+    } else {
+        m.classList.remove('show'); m.setAttribute('aria-hidden','true');
+        const px = document.getElementById('hmini-px'); if(px && px._on){ px._on = false; if(typeof npxDetach === 'function') npxDetach(px); }
+    }
+}
+function miniMusicHide(){ miniHidden = true; try{ localStorage.setItem('miniHidden','1'); }catch(e){} if(typeof haptic === 'function') haptic([6]); miniMusicRefresh(); }
+function miniMusicRestore(){ miniHidden = false; try{ localStorage.setItem('miniHidden','0'); }catch(e){} if(typeof haptic === 'function') haptic([8]); miniMusicRefresh(); }
 function miniMusicCoverUrl(){
     const cur = (bgMusic && bgMusic.src && typeof mpCurrentTrackInfo === 'function') ? mpCurrentTrackInfo() : null;
     return (cur && cur.albumId) ? mpAlbumCoverUrl(cur.albumId) : '';
@@ -1243,7 +1276,7 @@ function miniMusicSync(){
     const px = document.getElementById('hmini-px');
     if(px && typeof npxAttach === 'function'){
         if(playing && m.classList.contains('show')){ if(!px._on){ px._on = true; npxAttach(px); } }
-        else { if(px._on){ px._on = false; npxDetach(px); } if(!px.firstChild) npxAttach(px), npxDetach(px); }
+        else { if(px._on){ px._on = false; npxDetach(px); } if(!px.firstChild){ npxAttach(px); npxDetach(px); } }
     }
     miniMusicProgress();
 }
@@ -1251,86 +1284,72 @@ function miniMusicProgress(){
     const f = document.getElementById('hmini-fill'); if(!f || !bgMusic) return;
     f.style.transform = `scaleX(${(isFinite(bgMusic.duration) && bgMusic.duration > 0) ? Math.min(1, bgMusic.currentTime / bgMusic.duration) : 0})`;
 }
-function miniMusicOpen(){
-    const m = miniMusicEl(), cap = document.getElementById('hero-logo-container'); if(!m || !cap) return;
-    if(typeof musicPanelEnabled !== 'undefined' && !musicPanelEnabled) return;
-    if(document.getElementById('music-screen')?.classList.contains('active')) return;   // the full player is already on screen
-    if(!mpQueue.length) renderMusicPage();                                              // so previous / next / play have a list to work with
-    m.classList.add('instant');                                                         // set the start pose without animating to it
-    m.classList.toggle('pos-bottom', miniPos === 'bottom');
-    if(miniPos === 'bottom'){
-        const nav = document.getElementById('bottom-navigation'), nr = nav ? nav.getBoundingClientRect() : null;
-        m.style.setProperty('--hm-bottom', ((nr && nr.height) ? Math.round(window.innerHeight - nr.top + 10) : 96) + 'px');
-    } else {
-        // start pose = exactly the capsule's box, so it truly grows out of it (and folds back into it)
-        const r = cap.getBoundingClientRect(), top = Math.round(r.bottom + 10);
-        m.style.setProperty('--hm-top', top + 'px');
-        const mw = m.offsetWidth || 340, mh = m.offsetHeight || 62;
-        m.style.setProperty('--hm-dy', Math.round((r.top + r.height / 2) - (top + mh / 2)) + 'px');
-        m.style.setProperty('--hm-sx', Math.max(.2, Math.min(1, r.width / mw)).toFixed(3));
-        m.style.setProperty('--hm-sy', Math.max(.2, Math.min(1, r.height / mh)).toFixed(3));
-    }
-    void m.offsetWidth;
-    m.classList.remove('instant');
-    m.classList.add('show'); m.setAttribute('aria-hidden','false');
-    miniMusicSync();
-    if(typeof haptic === 'function') haptic([8]);
-}
-function miniMusicClose(instant){
-    const m = miniMusicEl(); if(!m) return;
-    if(instant){ m.classList.add('instant'); void m.offsetWidth; }
-    m.classList.remove('show'); m.setAttribute('aria-hidden','true');
-    const px = document.getElementById('hmini-px'); if(px && px._on){ px._on = false; if(typeof npxDetach === 'function') npxDetach(px); }
-    if(instant) requestAnimationFrame(() => m.classList.remove('instant'));
-}
 function miniMusicPlay(){ mpTogglePlay(); miniMusicSync(); }
 function miniMusicNext(){ if(!mpQueue.length) renderMusicPage(); mpNext(); }
 function miniMusicPrev(){ if(!mpQueue.length) renderMusicPage(); mpPrev(); }
-// the cover square grows from where it is to the whole screen, then the Music page appears and the cover melts away
-function miniMusicExpand(){
-    const cv = document.getElementById('hmini-cover'); if(!cv) return;
+
+// the dock (or its cover square) grows from where it is to the whole screen, then the Music page appears and the sheet of colour melts away
+function miniMusicExpand(from){
+    const m = miniMusicEl(); if(!m) return;
     if(typeof haptic === 'function') haptic([8]);
+    const src = (from === 'cover') ? document.getElementById('hmini-cover') : document.getElementById('hmini-pill');
     const still = document.body.classList.contains('perf-no-anim') || document.body.classList.contains('lite-mode') || (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches);
-    const url = miniMusicCoverUrl();
-    if(still || !cv.animate){ miniMusicClose(true); openMusicPage(); return; }
-    const r = cv.getBoundingClientRect();
+    const finish = () => { m.classList.remove('dragging'); m.style.removeProperty('--hm-dy'); openMusicPage(); };
+    if(still || !src || !src.animate){ finish(); return; }
+    const r = src.getBoundingClientRect(), url = miniMusicCoverUrl(), rad = (from === 'cover') ? 12 : 24;
     const ov = document.createElement('div');
     ov.className = 'hmini-grow';
-    ov.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:12px;` +
-        (url ? `background:url('${url}') center/cover no-repeat;` : 'background:linear-gradient(135deg,var(--primary),var(--accent));');
-    ov.innerHTML = url ? '' : '<i class="fas fa-music"></i>';
+    ov.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${rad}px;` +
+        (url ? `background:linear-gradient(rgba(6,10,20,.45),rgba(6,10,20,.72)),url('${url}') center/cover no-repeat;`
+             : 'background:linear-gradient(160deg,color-mix(in srgb,var(--primary) 38%,#0b1220),#0b1220 70%);');
+    ov.innerHTML = (from === 'cover' && !url) ? '<i class="fas fa-music"></i>' : '';
     document.body.appendChild(ov);
     const grow = ov.animate([
-        { left:r.left + 'px', top:r.top + 'px', width:r.width + 'px', height:r.height + 'px', borderRadius:'12px' },
+        { left:r.left + 'px', top:r.top + 'px', width:r.width + 'px', height:r.height + 'px', borderRadius:rad + 'px' },
         { left:'0px', top:'0px', width:'100vw', height:'100vh', borderRadius:'0px' }
-    ], { duration:560, easing:'cubic-bezier(.22,1,.36,1)', fill:'forwards' });
-    const done = () => {
-        miniMusicClose(true);
-        openMusicPage();
-        setTimeout(() => {
-            const fade = ov.animate([{ opacity:1 }, { opacity:0 }], { duration:420, easing:'ease-out', fill:'forwards' });
-            fade.onfinish = () => ov.remove();
-        }, 140);
+    ], { duration:520, easing:'cubic-bezier(.22,1,.36,1)', fill:'forwards' });
+    grow.onfinish = () => {
+        finish();
+        setTimeout(() => { const fade = ov.animate([{ opacity:1 }, { opacity:0 }], { duration:420, easing:'ease-out', fill:'forwards' }); fade.onfinish = () => ov.remove(); }, 140);
     };
-    grow.onfinish = done;
 }
+
+// pull-up gesture on the dock
+(function wireMiniDrag(){
+    const pill = document.getElementById('hmini-pill'), m = miniMusicEl(); if(!pill || !m) return;
+    let y0 = 0, dy = 0, id = null, t0 = 0;
+    pill.addEventListener('pointerdown', e => {
+        if(e.target.closest && e.target.closest('button')) return;                      // the buttons keep their own taps
+        id = e.pointerId; y0 = e.clientY; dy = 0; t0 = Date.now();
+        try{ pill.setPointerCapture(id); }catch(_){}
+        m.classList.add('dragging');
+    });
+    pill.addEventListener('pointermove', e => {
+        if(e.pointerId !== id) return;
+        dy = Math.max(-24, Math.min(240, y0 - e.clientY));                               // pulling up = positive
+        m.style.setProperty('--hm-dy', (-dy) + 'px');
+    });
+    const end = e => {
+        if(e.pointerId !== id) return; id = null;
+        try{ pill.releasePointerCapture(e.pointerId); }catch(_){}
+        const fast = dy > 22 && (Date.now() - t0) < 280;
+        if(dy > 64 || fast){ miniMusicExpand('pill'); }
+        else { m.classList.remove('dragging'); m.style.removeProperty('--hm-dy'); }
+    };
+    pill.addEventListener('pointerup', end);
+    pill.addEventListener('pointercancel', e => { if(e.pointerId !== id) return; id = null; m.classList.remove('dragging'); m.style.removeProperty('--hm-dy'); });
+})();
+
 (function wireMiniMusic(){
-    const cap = document.getElementById('hero-logo-container'); if(!cap) return;
-    let downAt = 0;
-    cap.addEventListener('pointerdown', () => { downAt = Date.now(); });
-    cap.addEventListener('click', () => {
-        if(Date.now() - downAt > 600) return;                                   // a long press is the Federation shortcut, not a tap
-        if(!cap.classList.contains('in-header') || cap.classList.contains('showing-notif') || !loggedInTeam) return;
-        if(miniMusicIsOpen()) miniMusicClose(); else miniMusicOpen();
-    });
-    document.addEventListener('click', e => {
-        if(!miniMusicIsOpen()) return;
-        if(e.target.closest && e.target.closest('#hmini, #hero-logo-container')) return;
-        miniMusicClose();
-    });
     if(bgMusic){
         bgMusic.addEventListener('timeupdate', miniMusicProgress);
         ['play','pause','ended','loadedmetadata','emptied'].forEach(ev => bgMusic.addEventListener(ev, miniMusicSync));
     }
-    syncMiniPosUI();
+    // the dock follows the screens: it appears when the bottom bar does and steps aside on the Music page
+    const watch = () => miniMusicRefresh();
+    const obs = new MutationObserver(watch);
+    ['bottom-navigation','music-screen','login-screen'].forEach(id => { const el = document.getElementById(id); if(el) obs.observe(el, { attributes:true, attributeFilter:['class'] }); });
+    window.addEventListener('resize', () => { if(miniMusicEl()?.classList.contains('show')) miniMusicPlace(); });
+    document.addEventListener('DOMContentLoaded', () => setTimeout(miniMusicRefresh, 400));
+    setTimeout(miniMusicRefresh, 900);
 })();

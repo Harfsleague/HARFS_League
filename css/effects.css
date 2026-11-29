@@ -3650,7 +3650,7 @@ body.perf-no-anim .react-heart.beat .heart-ic, body.perf-no-anim .react-heart.be
 /* smooth slide-open for an Appearance option that only exists while its feature is on */
 .ap-collapse{ display:grid; grid-template-rows:0fr; opacity:0; transform:translateY(-6px); transition:grid-template-rows .5s cubic-bezier(.22,1,.36,1), opacity .4s ease, transform .5s cubic-bezier(.22,1,.36,1); pointer-events:none; }
 .ap-collapse > .ap-collapse-in{ overflow:hidden; min-height:0; }
-.ap-collapse.open{ grid-template-rows:1fr; opacity:1; transform:none; pointer-events:auto; }
+.ap-collapse.open{ grid-template-rows:1fr; opacity:1; transform:none; pointer-events:inherit; }   /* inherit: a closed sheet must not leave invisible clickable controls behind */
 .ap-collapse.ap-collapse-instant{ transition:none !important; }
 body.perf-no-anim .ap-collapse, body.lite-mode .ap-collapse{ transition:none; }
 
@@ -3711,17 +3711,27 @@ body.perf-no-anim .mp-stage-in *, body.lite-mode .mp-stage-in *, body.perf-no-an
 #hmp-pl-pop .mp-pl-stage{ max-height:var(--sh,300px); }
 #hmp-pl-pop .mp-pl-list{ max-height:none; overflow:visible; }
 
-/* ===== mini music player (grows out of the HARFS capsule, folds back into it) ===== */
-.hmini{ position:fixed; left:50%; top:var(--hm-top,84px); z-index:199; width:min(560px,calc(100vw - 20px)); height:62px; box-sizing:border-box;
-    transform-origin:50% 50%; transform:translateX(-50%) translateY(var(--hm-dy,-44px)) scale(var(--hm-sx,.5),var(--hm-sy,.9)); opacity:0; visibility:hidden; pointer-events:none;
-    transition:transform .5s cubic-bezier(.6,0,.35,1), opacity .2s ease .3s, visibility 0s linear .5s; }
-.hmini.show{ transform:translateX(-50%); opacity:1; visibility:visible; pointer-events:auto;
-    transition:transform .75s cubic-bezier(.34,1.32,.5,1), opacity .18s ease, visibility 0s; }
-.hmini.pos-bottom{ top:auto; bottom:var(--hm-bottom,96px); transform-origin:50% 100%; transform:translateX(-50%) translateY(36px) scale(.9); }
-.hmini.pos-bottom.show{ transform:translateX(-50%); }
-.hmini.instant{ transition:none !important; }
+/* ===== mini music player dock (above the bottom bar; pull up = Music page; tucks under the bar) ===== */
+.hmini{ position:absolute; left:50%; bottom:var(--hm-bottom,84px); z-index:99; width:min(560px,calc(100% - 20px)); height:62px; box-sizing:border-box;
+    transform:translateX(-50%) translateY(var(--hm-tuck,84px)); opacity:0; visibility:hidden; pointer-events:none;
+    transition:transform .55s cubic-bezier(.55,0,.8,.4), opacity .22s ease .3s, visibility 0s linear .55s; }
+.hmini.show{ transform:translateX(-50%) translateY(var(--hm-dy,0px)); opacity:1; visibility:visible; pointer-events:auto;
+    transition:transform .75s cubic-bezier(.34,1.3,.5,1), opacity .2s ease, visibility 0s; }
+.hmini.dragging{ transition:none !important; }
+body.game-fs #hmini, body.mag-nav-away #hmini{ display:none !important; }
+/* a little room so the dock never covers the last rows of a page */
+body.hmini-on .page-screen{ padding-bottom:176px; }
+/* tiny buttons: hide (top-right of the dock) / bring back (top-right of the bar) */
+.hmini-x{ position:absolute; top:-9px; right:8px; z-index:2; width:20px; height:20px; border-radius:50%; padding:0; display:flex; align-items:center; justify-content:center; font-size:.5rem; color:#cbd5e1; cursor:pointer;
+    background:rgba(15,23,42,.92); border:1px solid rgba(255,255,255,.2); box-shadow:0 4px 10px rgba(0,0,0,.45); -webkit-tap-highlight-color:transparent; transition:transform .2s ease; }
+.hmini-x:active{ transform:scale(.85); }
+.hmini-restore{ position:absolute; left:var(--hm-rest-left,70%); top:var(--hm-rest-top,80%); z-index:101; width:22px; height:22px; border-radius:50%; padding:0; display:flex; align-items:center; justify-content:center; font-size:.55rem; color:#fff; cursor:pointer;
+    background:linear-gradient(135deg,var(--primary),var(--accent)); border:1px solid rgba(255,255,255,.3); box-shadow:0 4px 12px -2px var(--primary-glow);
+    opacity:0; transform:scale(.3); pointer-events:none; transition:opacity .3s ease, transform .45s cubic-bezier(.34,1.6,.5,1); -webkit-tap-highlight-color:transparent; }
+body.hmini-hidden .hmini-restore{ opacity:1; transform:scale(1); pointer-events:auto; }
+.hmini-grab{ position:absolute; top:4px; left:50%; width:30px; height:3px; margin-left:-15px; border-radius:3px; background:rgba(255,255,255,.28); pointer-events:none; }
 .hmini-pill{
-    width:100%; height:100%; box-sizing:border-box; display:flex; align-items:center; gap:9px; padding:0 14px 0 9px; border-radius:24px;
+    position:relative; touch-action:none; width:100%; height:100%; box-sizing:border-box; display:flex; align-items:center; gap:9px; padding:0 14px 0 9px; border-radius:24px;
     background-color:color-mix(in srgb,var(--bg-to) 28%,rgba(4,8,18,0.34));
     background-image:radial-gradient(130% 90% at 14% 0%,rgba(255,255,255,0.20) 0%,rgba(255,255,255,0.03) 34%,transparent 58%), linear-gradient(180deg,rgba(255,255,255,0.12) 0%,rgba(255,255,255,0.01) 16%,rgba(0,0,0,0.18) 100%);
     -webkit-backdrop-filter:blur(10px) saturate(185%); backdrop-filter:blur(10px) saturate(185%);
@@ -3743,6 +3753,7 @@ body.perf-no-blur .hmini-pill, body.lite-mode .hmini-pill{ background-color:var(
 .hmini-px{ flex:none; margin-left:3px; opacity:.4; transition:opacity .35s ease; }
 .hmini.playing .hmini-px{ opacity:1; }
 body.perf-no-anim .hmini, body.perf-no-anim .hmini.show, body.lite-mode .hmini, body.lite-mode .hmini.show{ transition:opacity .15s ease, visibility 0s; }
+body.perf-no-anim .hmini-restore, body.lite-mode .hmini-restore{ transition:none; }
 /* the cover growing to full screen */
 .hmini-grow{ position:fixed; z-index:900; display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,.9); font-size:3rem; overflow:hidden; pointer-events:none; box-shadow:0 20px 50px -10px rgba(0,0,0,.7); }
 
@@ -3751,3 +3762,6 @@ body.perf-no-anim .hmini, body.perf-no-anim .hmini.show, body.lite-mode .hmini, 
 #music-settings-sheet.open .team-picker-title + .ap-card{ animation:cardIn .35s ease .1s both; }
 #music-settings-sheet .appearance-section-label{ display:flex; align-items:center; gap:8px; }
 #music-mini-wrap .ap-card{ margin-top:0; }
+
+/* the Music settings sheet always sits above the Appearance sheet it was opened from */
+#music-settings-sheet{ z-index:640; }

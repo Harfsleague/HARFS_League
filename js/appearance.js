@@ -5,7 +5,7 @@
 // used to run when it was one inline <script> block.
 // ============================================================
 // Version shown at the very bottom of Settings (Profile) as "HARFS v1.08". It goes up by one with every update.
-const HARFS_VERSION_LABEL = "1.48";
+const HARFS_VERSION_LABEL = "1.49";
 // ============================================================
 // APPEARANCE — Performance (Full/Lite) × Color Scheme (Dark/Light)
 // × Palette (7 presets + Custom). Three independent axes; see
@@ -257,7 +257,6 @@ function closeFontSheet(){
 function openMusicSheet(){
     haptic([6]);
     syncMusicPanelUI(true);
-    if(typeof syncMiniPosUI === 'function') syncMiniPosUI();
     document.getElementById('music-settings-sheet').classList.add('open');
 }
 function closeMusicSheet(){
@@ -507,10 +506,10 @@ function syncMusicPanelUI(instant){
     document.body.classList.toggle('music-panel-disabled', !musicPanelEnabled);
     const t = document.getElementById('music-panel-toggle');
     if(t) t.classList.toggle('on', musicPanelEnabled);
-    if(!musicPanelEnabled && typeof miniMusicClose === 'function') miniMusicClose();
+    if(typeof miniMusicRefresh === 'function') miniMusicRefresh();
     // the background-glow option only exists while HARFS Music is on — it slides open / closed smoothly
     const pill = document.getElementById('ap-music-current'); if(pill) pill.textContent = musicPanelEnabled ? 'On' : 'Off';
-    ['music-glow-wrap','music-mini-wrap'].forEach(id => {
+    ['music-glow-wrap'].forEach(id => {
         const wrap = document.getElementById(id); if(!wrap) return;
         if(instant){ wrap.classList.add('ap-collapse-instant'); wrap.classList.toggle('open', musicPanelEnabled); void wrap.offsetWidth; requestAnimationFrame(() => wrap.classList.remove('ap-collapse-instant')); }
         else wrap.classList.toggle('open', musicPanelEnabled);
