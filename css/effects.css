@@ -3714,9 +3714,9 @@ body.perf-no-anim .mp-stage-in *, body.lite-mode .mp-stage-in *, body.perf-no-an
 /* ===== mini music player dock (above the bottom bar; pull up = Music page; tucks under the bar) ===== */
 .hmini{ position:absolute; left:50%; bottom:var(--hm-bottom,84px); z-index:99; width:min(560px,calc(100% - 20px)); height:62px; box-sizing:border-box;
     transform:translateX(-50%) translateY(var(--hm-tuck,84px)); opacity:0; visibility:hidden; pointer-events:none;
-    transition:transform .55s cubic-bezier(.55,0,.8,.4), opacity .22s ease .3s, visibility 0s linear .55s; }
+    transition:transform .55s cubic-bezier(.55,0,.8,.4), opacity .22s ease .3s, bottom .6s cubic-bezier(.22,1,.36,1), visibility 0s linear .55s; }
 .hmini.show{ transform:translateX(-50%) translateY(var(--hm-dy,0px)); opacity:1; visibility:visible; pointer-events:auto;
-    transition:transform .75s cubic-bezier(.34,1.3,.5,1), opacity .2s ease, visibility 0s; }
+    transition:transform .75s cubic-bezier(.34,1.3,.5,1), opacity .2s ease, bottom .6s cubic-bezier(.22,1,.36,1), visibility 0s; }
 .hmini.dragging{ transition:none !important; }
 body.game-fs #hmini, body.mag-nav-away #hmini{ display:none !important; }
 /* a little room so the dock never covers the last rows of a page */
@@ -3725,10 +3725,23 @@ body.hmini-on .page-screen{ padding-bottom:176px; }
 .hmini-x{ position:absolute; top:-9px; right:8px; z-index:2; width:20px; height:20px; border-radius:50%; padding:0; display:flex; align-items:center; justify-content:center; font-size:.5rem; color:#cbd5e1; cursor:pointer;
     background:rgba(15,23,42,.92); border:1px solid rgba(255,255,255,.2); box-shadow:0 4px 10px rgba(0,0,0,.45); -webkit-tap-highlight-color:transparent; transition:transform .2s ease; }
 .hmini-x:active{ transform:scale(.85); }
-.hmini-restore{ position:absolute; left:var(--hm-rest-left,70%); top:var(--hm-rest-top,80%); z-index:101; width:22px; height:22px; border-radius:50%; padding:0; display:flex; align-items:center; justify-content:center; font-size:.55rem; color:#fff; cursor:pointer;
-    background:linear-gradient(135deg,var(--primary),var(--accent)); border:1px solid rgba(255,255,255,.3); box-shadow:0 4px 12px -2px var(--primary-glow);
-    opacity:0; transform:scale(.3); pointer-events:none; transition:opacity .3s ease, transform .45s cubic-bezier(.34,1.6,.5,1); -webkit-tap-highlight-color:transparent; }
-body.hmini-hidden .hmini-restore{ opacity:1; transform:scale(1); pointer-events:auto; }
+.hmini-restore{ position:absolute; right:var(--hm-rest-right,18px); top:var(--hm-rest-top,80%); z-index:101; height:32px; padding:0 10px 0 4px; border-radius:16px; display:flex; align-items:center; gap:7px; color:#fff; cursor:pointer;
+    background-color:color-mix(in srgb,var(--bg-to) 28%,rgba(4,8,18,0.5));
+    background-image:radial-gradient(130% 120% at 14% 0%,rgba(255,255,255,0.22),transparent 55%), linear-gradient(180deg,rgba(255,255,255,0.1),rgba(0,0,0,0.2));
+    -webkit-backdrop-filter:blur(10px) saturate(180%); backdrop-filter:blur(10px) saturate(180%);
+    border:1px solid rgba(255,255,255,0.18); border-top-color:rgba(255,255,255,0.45);
+    box-shadow:0 10px 20px -6px rgba(0,0,0,0.65), 0 0 0 1px color-mix(in srgb,var(--primary) 38%,transparent), inset 0 1px 1px rgba(255,255,255,0.35);
+    opacity:0; transform:translateY(10px) scale(.55); transform-origin:100% 100%; pointer-events:none; -webkit-tap-highlight-color:transparent;
+    transition:opacity .3s ease, transform .55s cubic-bezier(.34,1.6,.5,1); }
+body.hmini-hidden .hmini-restore{ opacity:1; transform:none; pointer-events:auto; }
+.hmini-restore:active{ transform:scale(.92); }
+.hmini-restore .hr-ic{ width:24px; height:24px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; font-size:.62rem;
+    background:linear-gradient(135deg,var(--primary),var(--accent)); box-shadow:0 0 12px var(--primary-glow), inset 0 1px 1px rgba(255,255,255,.45); }
+.hmini-rpx{ flex:none; transform:scale(.72); transform-origin:center; margin:-4px -3px; opacity:.55; transition:opacity .3s ease; }
+.hmini-restore.playing .hmini-rpx{ opacity:1; }
+.hmini-restore .hr-up{ font-size:.55rem; opacity:.7; }
+.hmini-restore.playing::after{ content:''; position:absolute; inset:-3px; border-radius:19px; border:1.5px solid var(--primary); opacity:0; pointer-events:none; animation:hminiRing 2.2s ease-out infinite; }
+@keyframes hminiRing{ 0%{ opacity:.7; transform:scale(.94); } 100%{ opacity:0; transform:scale(1.18); } }
 .hmini-grab{ position:absolute; top:4px; left:50%; width:30px; height:3px; margin-left:-15px; border-radius:3px; background:rgba(255,255,255,.28); pointer-events:none; }
 .hmini-pill{
     position:relative; touch-action:none; width:100%; height:100%; box-sizing:border-box; display:flex; align-items:center; gap:9px; padding:0 14px 0 9px; border-radius:24px;
@@ -3765,3 +3778,11 @@ body.perf-no-anim .hmini-restore, body.lite-mode .hmini-restore{ transition:none
 
 /* the Music settings sheet always sits above the Appearance sheet it was opened from */
 #music-settings-sheet{ z-index:640; }
+
+/* ===== Music page as a rising sheet ===== */
+#music-screen.mp-sheet{ z-index:98; transform:translateY(100%); opacity:1; border-radius:26px 26px 0 0; box-shadow:0 -16px 44px rgba(0,0,0,.55);
+    background:linear-gradient(160deg,var(--bg-from),var(--bg-mid) 55%,var(--bg-to)); transition:transform .5s cubic-bezier(.22,1,.36,1); }
+#music-screen.mp-sheet.active{ transform:none; }
+#music-screen.mp-sheet.mp-closing{ transition:transform .4s cubic-bezier(.5,0,.8,.45); }
+body.perf-no-anim #music-screen.mp-sheet, body.lite-mode #music-screen.mp-sheet{ transition:none; }
+body.perf-no-anim .hmini-restore.playing::after, body.lite-mode .hmini-restore.playing::after{ animation:none; }

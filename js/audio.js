@@ -575,16 +575,16 @@ async function saveMusicMetaToGitHub(msg){
 function openMusicPage(){
     if(typeof isMusicAdmin === 'function' && !isMusicAdmin()) return;
     if(typeof musicPanelEnabled !== 'undefined' && !musicPanelEnabled) return;
-    navigate('music');
+    mpSheetOpen();
 }
 
-async function onMusicPageEntered(){
+async function onMusicPageEntered(fromSheet){
     if(typeof musicPanelEnabled !== 'undefined' && !musicPanelEnabled){ navigate('main-league'); return; }   // HARFS Music is a beta switch (Appearance → Beta)
     mpApplyStaticLabels();
     closeMusicPlaylistPop();                               // the playlist bubble starts closed
     if(typeof miniMusicRefresh === 'function') miniMusicRefresh();   // the mini player steps aside while the full page is open
     const scr = document.getElementById('music-screen');   // replay the entrance of every part
-    if(scr){ scr.classList.remove('mp-enter'); void scr.offsetWidth; scr.classList.add('mp-enter'); }
+    if(scr && !fromSheet){ scr.classList.remove('mp-enter'); void scr.offsetWidth; scr.classList.add('mp-enter'); }   // (the sheet already rises as a whole)
     const tabsEl = document.getElementById('mp-tabs'); if(tabsEl) tabsEl.style.setProperty('--ti', ['benyamin','community','all'].indexOf(mpTab));
     mpAnimNext = true;
     renderMusicPage();
@@ -1219,7 +1219,7 @@ async function mpDeleteTrack(filename){
 //   * tiny button at its top-right -> it tucks away under the bar
 //   * tiny button at the bar's top-right -> it comes back
 // ============================================================
-let miniHidden = localStorage.getItem('miniHidden') === '1';
+let miniHidden = localStorage.getItem('miniOpen') !== '1';   // closed by default: only its little button shows
 function miniMusicEl(){ return document.getElementById('hmini'); }
 function miniMusicWanted(){
     if(typeof musicPanelEnabled === 'undefined' || !musicPanelEnabled) return false;
@@ -1232,11 +1232,19 @@ function miniMusicWanted(){
 function miniMusicPlace(){
     const m = miniMusicEl(), nav = document.getElementById('bottom-navigation'); if(!m || !nav) return;
     const host = m.parentElement || document.body, hr = host.getBoundingClientRect(), nr = nav.getBoundingClientRect();
-    m.style.setProperty('--hm-bottom', Math.max(60, Math.round(hr.bottom - nr.top + 10)) + 'px');
-    m.style.setProperty('--hm-tuck', Math.round(nr.height + 26) + 'px');
-    // the little "bring it back" button sits on the bar's top-right corner (outside the bar, because the bar clips what pokes out of it)
+    // in Season the little Season / CUP bar sits above the bottom bar: the dock glides up to sit above that one
+    let bottom = hr.bottom - nr.top + 10;
+    const sub = document.getElementById('season-subnav');
+    if(sub && document.body.classList.contains('season-subnav-on')){
+        // layout position (offsetTop), not the on-screen rect: the little bar is still sliding in when this runs
+        const subTopInHost = (sub.offsetParent === host) ? sub.offsetTop : (sub.getBoundingClientRect().top - hr.top);
+        bottom = Math.max(bottom, host.clientHeight - subTopInHost + 10);
+    }
+    m.style.setProperty('--hm-bottom', Math.max(60, Math.round(bottom)) + 'px');
+    m.style.setProperty('--hm-tuck', Math.round(hr.bottom - nr.top + 24) + 'px');
+    // the dock's little button sits on the bottom bar's top-right corner (outside the bar, because the bar clips what pokes out of it)
     const rb = document.getElementById('hmini-restore');
-    if(rb){ rb.style.setProperty('--hm-rest-left', Math.round(nr.right - hr.left - 40) + 'px'); rb.style.setProperty('--hm-rest-top', Math.round(nr.top - hr.top - 11) + 'px'); }
+    if(rb){ rb.style.setProperty('--hm-rest-right', Math.round(hr.right - nr.right + 14) + 'px'); rb.style.setProperty('--hm-rest-top', Math.round(nr.top - hr.top - 17) + 'px'); }
 }
 function miniMusicRefresh(){
     const m = miniMusicEl(); if(!m) return;
@@ -1253,11 +1261,11 @@ function miniMusicRefresh(){
         miniMusicSync();
     } else {
         m.classList.remove('show'); m.setAttribute('aria-hidden','true');
-        const px = document.getElementById('hmini-px'); if(px && px._on){ px._on = false; if(typeof npxDetach === 'function') npxDetach(px); }
+        miniMusicSync();
     }
 }
-function miniMusicHide(){ miniHidden = true; try{ localStorage.setItem('miniHidden','1'); }catch(e){} if(typeof haptic === 'function') haptic([6]); miniMusicRefresh(); }
-function miniMusicRestore(){ miniHidden = false; try{ localStorage.setItem('miniHidden','0'); }catch(e){} if(typeof haptic === 'function') haptic([8]); miniMusicRefresh(); }
+function miniMusicHide(){ miniHidden = true; try{ localStorage.setItem('miniOpen','0'); }catch(e){} if(typeof haptic === 'function') haptic([6]); miniMusicRefresh(); }
+function miniMusicRestore(){ miniHidden = false; try{ localStorage.setItem('miniOpen','1'); }catch(e){} if(typeof haptic === 'function') haptic([8]); miniMusicRefresh(); }
 function miniMusicCoverUrl(){
     const cur = (bgMusic && bgMusic.src && typeof mpCurrentTrackInfo === 'function') ? mpCurrentTrackInfo() : null;
     return (cur && cur.albumId) ? mpAlbumCoverUrl(cur.albumId) : '';
@@ -1272,12 +1280,16 @@ function miniMusicSync(){
     const pb = document.getElementById('hmini-play'); if(pb) pb.innerHTML = `<i class="fas fa-${playing ? 'pause' : 'play'}"></i>`;
     const cv = document.getElementById('hmini-cover'), url = miniMusicCoverUrl();
     if(cv){ cv.style.setProperty('--cv', url ? `url('${url}')` : 'none'); cv.classList.toggle('has-cover', !!url); }
-    // the same little pixel equaliser as everywhere else: moves while a song plays
-    const px = document.getElementById('hmini-px');
-    if(px && typeof npxAttach === 'function'){
-        if(playing && m.classList.contains('show')){ if(!px._on){ px._on = true; npxAttach(px); } }
+    // the same little pixel equaliser as everywhere else: moves while a song plays (on the dock, or on its little button while the dock is closed)
+    const miniPx = (id, on) => {
+        const px = document.getElementById(id); if(!px || typeof npxAttach !== 'function') return;
+        if(on){ if(!px._on){ px._on = true; npxAttach(px); } }
         else { if(px._on){ px._on = false; npxDetach(px); } if(!px.firstChild){ npxAttach(px); npxDetach(px); } }
-    }
+    };
+    miniPx('hmini-px', playing && m.classList.contains('show'));
+    const rb = document.getElementById('hmini-restore');
+    if(rb) rb.classList.toggle('playing', playing);
+    miniPx('hmini-rpx', playing && document.body.classList.contains('hmini-hidden'));
     miniMusicProgress();
 }
 function miniMusicProgress(){
@@ -1288,56 +1300,91 @@ function miniMusicPlay(){ mpTogglePlay(); miniMusicSync(); }
 function miniMusicNext(){ if(!mpQueue.length) renderMusicPage(); mpNext(); }
 function miniMusicPrev(){ if(!mpQueue.length) renderMusicPage(); mpPrev(); }
 
-// the dock (or its cover square) grows from where it is to the whole screen, then the Music page appears and the sheet of colour melts away
-function miniMusicExpand(from){
-    const m = miniMusicEl(); if(!m) return;
-    if(typeof haptic === 'function') haptic([8]);
-    const src = (from === 'cover') ? document.getElementById('hmini-cover') : document.getElementById('hmini-pill');
-    const still = document.body.classList.contains('perf-no-anim') || document.body.classList.contains('lite-mode') || (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches);
-    const finish = () => { m.classList.remove('dragging'); m.style.removeProperty('--hm-dy'); openMusicPage(); };
-    if(still || !src || !src.animate){ finish(); return; }
-    const r = src.getBoundingClientRect(), url = miniMusicCoverUrl(), rad = (from === 'cover') ? 12 : 24;
-    const ov = document.createElement('div');
-    ov.className = 'hmini-grow';
-    ov.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${rad}px;` +
-        (url ? `background:linear-gradient(rgba(6,10,20,.45),rgba(6,10,20,.72)),url('${url}') center/cover no-repeat;`
-             : 'background:linear-gradient(160deg,color-mix(in srgb,var(--primary) 38%,#0b1220),#0b1220 70%);');
-    ov.innerHTML = (from === 'cover' && !url) ? '<i class="fas fa-music"></i>' : '';
-    document.body.appendChild(ov);
-    const grow = ov.animate([
-        { left:r.left + 'px', top:r.top + 'px', width:r.width + 'px', height:r.height + 'px', borderRadius:rad + 'px' },
-        { left:'0px', top:'0px', width:'100vw', height:'100vh', borderRadius:'0px' }
-    ], { duration:520, easing:'cubic-bezier(.22,1,.36,1)', fill:'forwards' });
-    grow.onfinish = () => {
-        finish();
-        setTimeout(() => { const fade = ov.animate([{ opacity:1 }, { opacity:0 }], { duration:420, easing:'ease-out', fill:'forwards' }); fade.onfinish = () => ov.remove(); }, 140);
-    };
+// ------------------------------------------------------------
+// The Music page is a sheet that rises from the bottom (no coloured cover first): the page you were on stays underneath, and
+// closing it (arrow-down button) slides it back down from the top edge to reveal that page again.
+// ------------------------------------------------------------
+function mpScr(){ return document.getElementById('music-screen'); }
+function mpSheetPrepare(){
+    const s = mpScr(); if(!s) return false;
+    if(typeof musicPanelEnabled !== 'undefined' && !musicPanelEnabled) return false;
+    clearTimeout(s._ct); s._prep = true;                 // being pulled up / about to open: the tidy-up observer must leave it alone
+    s.classList.remove('active','mp-closing');
+    s.classList.add('mp-sheet');
+    s.style.display = 'flex';
+    s.style.transition = 'none';
+    s.style.transform = 'translateY(100%)';
+    void s.offsetWidth;
+    onMusicPageEntered(true);                       // fill it in before it shows
+    return true;
 }
+function mpSheetCommit(){
+    const s = mpScr(); if(!s) return;
+    s._prep = false;
+    s.style.transition = ''; s.style.transform = '';
+    s.classList.add('active');
+    const m = miniMusicEl(); if(m){ m.style.opacity = ''; m.style.removeProperty('--hm-dy'); m.classList.remove('dragging'); }
+    miniMusicRefresh();
+}
+function mpSheetCancel(){
+    const s = mpScr(); if(!s) return;
+    s._prep = false;
+    s.style.transition = ''; s.style.transform = '';
+    s.classList.add('mp-closing');
+    clearTimeout(s._ct); s._ct = setTimeout(() => mpSheetCleanup(), 520);
+    const m = miniMusicEl(); if(m){ m.style.opacity = ''; m.style.removeProperty('--hm-dy'); m.classList.remove('dragging'); }
+}
+function mpSheetCleanup(){
+    const s = mpScr(); if(!s || s.classList.contains('active')) return;
+    s.classList.remove('mp-sheet','mp-closing'); s.style.display = 'none'; s.style.transform = ''; s.style.transition = '';
+}
+function mpSheetOpen(){
+    const s = mpScr(); if(!s || s.classList.contains('active')) return;
+    if(typeof haptic === 'function') haptic([8]);
+    if(!mpSheetPrepare()) return;
+    requestAnimationFrame(() => requestAnimationFrame(mpSheetCommit));
+}
+function mpSheetClose(){
+    const s = mpScr(); if(!s) return;
+    if(typeof haptic === 'function') haptic([6]);
+    closeMusicPlaylistPop();
+    s.classList.remove('active'); s.classList.add('mp-closing');
+    clearTimeout(s._ct); s._ct = setTimeout(() => { mpSheetCleanup(); miniMusicRefresh(); }, 520);
+    miniMusicRefresh();                              // the dock rises again as the sheet goes down
+}
+function miniMusicExpand(){ mpSheetOpen(); }
 
-// pull-up gesture on the dock
+// pull-up gesture on the dock: the Music page itself follows your finger up
 (function wireMiniDrag(){
     const pill = document.getElementById('hmini-pill'), m = miniMusicEl(); if(!pill || !m) return;
-    let y0 = 0, dy = 0, id = null, t0 = 0;
+    let y0 = 0, dy = 0, id = null, t0 = 0, prepared = false, top0 = 0;
     pill.addEventListener('pointerdown', e => {
         if(e.target.closest && e.target.closest('button')) return;                      // the buttons keep their own taps
-        id = e.pointerId; y0 = e.clientY; dy = 0; t0 = Date.now();
+        id = e.pointerId; y0 = e.clientY; dy = 0; t0 = Date.now(); prepared = false;
+        const host = m.parentElement || document.body;
+        top0 = pill.getBoundingClientRect().top - host.getBoundingClientRect().top;       // where the sheet's top edge starts: the dock's top
         try{ pill.setPointerCapture(id); }catch(_){}
-        m.classList.add('dragging');
     });
     pill.addEventListener('pointermove', e => {
         if(e.pointerId !== id) return;
-        dy = Math.max(-24, Math.min(240, y0 - e.clientY));                               // pulling up = positive
-        m.style.setProperty('--hm-dy', (-dy) + 'px');
+        dy = Math.max(0, y0 - e.clientY);                                                // pulling up = positive
+        if(!prepared && dy > 6){ prepared = mpSheetPrepare(); if(!prepared){ id = null; return; } m.classList.add('dragging'); }
+        if(!prepared) return;
+        const s = mpScr();
+        s.style.transform = `translateY(${Math.max(0, Math.round(top0 - dy))}px)`;
+        m.style.opacity = String(Math.max(0, 1 - dy / 60));                              // the dock melts away as the page rises
     });
-    const end = e => {
+    const finish = (e, cancelled) => {
         if(e.pointerId !== id) return; id = null;
         try{ pill.releasePointerCapture(e.pointerId); }catch(_){}
+        if(!prepared) return;
+        prepared = false;
         const fast = dy > 22 && (Date.now() - t0) < 280;
-        if(dy > 64 || fast){ miniMusicExpand('pill'); }
-        else { m.classList.remove('dragging'); m.style.removeProperty('--hm-dy'); }
+        if(!cancelled && (dy > 70 || fast)){ if(typeof haptic === 'function') haptic([8]); mpSheetCommit(); }
+        else mpSheetCancel();
     };
-    pill.addEventListener('pointerup', end);
-    pill.addEventListener('pointercancel', e => { if(e.pointerId !== id) return; id = null; m.classList.remove('dragging'); m.style.removeProperty('--hm-dy'); });
+    pill.addEventListener('pointerup', e => finish(e, false));
+    pill.addEventListener('pointercancel', e => finish(e, true));
 })();
 
 (function wireMiniMusic(){
@@ -1349,6 +1396,12 @@ function miniMusicExpand(from){
     const watch = () => miniMusicRefresh();
     const obs = new MutationObserver(watch);
     ['bottom-navigation','music-screen','login-screen'].forEach(id => { const el = document.getElementById(id); if(el) obs.observe(el, { attributes:true, attributeFilter:['class'] }); });
+    // Season's own little bar appearing / leaving moves the dock up / down
+    let lastSub = document.body.classList.contains('season-subnav-on');
+    new MutationObserver(() => { const v = document.body.classList.contains('season-subnav-on'); if(v !== lastSub){ lastSub = v; miniMusicRefresh(); } }).observe(document.body, { attributes:true, attributeFilter:['class'] });
+    // the bottom bar's own navigation hides the Music sheet (it is a normal page-screen): tidy up after it
+    const ms = document.getElementById('music-screen');
+    if(ms) new MutationObserver(() => { if(!ms._prep && !ms.classList.contains('active') && ms.classList.contains('mp-sheet') && !ms.classList.contains('mp-closing')){ clearTimeout(ms._ct); ms._ct = setTimeout(() => { mpSheetCleanup(); miniMusicRefresh(); }, 480); } }).observe(ms, { attributes:true, attributeFilter:['class'] });
     window.addEventListener('resize', () => { if(miniMusicEl()?.classList.contains('show')) miniMusicPlace(); });
     document.addEventListener('DOMContentLoaded', () => setTimeout(miniMusicRefresh, 400));
     setTimeout(miniMusicRefresh, 900);
