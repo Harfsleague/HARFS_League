@@ -3718,30 +3718,36 @@ body.perf-no-anim .mp-stage-in *, body.lite-mode .mp-stage-in *, body.perf-no-an
 .hmini.show{ transform:translateX(-50%) translateY(var(--hm-dy,0px)); opacity:1; visibility:visible; pointer-events:auto;
     transition:transform .75s cubic-bezier(.34,1.3,.5,1), opacity .2s ease, bottom .6s cubic-bezier(.22,1,.36,1), visibility 0s; }
 .hmini.dragging{ transition:none !important; }
-body.game-fs #hmini, body.mag-nav-away #hmini{ display:none !important; }
+body.game-fs #hmini, body.game-fs #hmini-restore{ display:none !important; }   /* the Magazine keeps the player (v137) */
 /* a little room so the dock never covers the last rows of a page */
 body.hmini-on .page-screen{ padding-bottom:176px; }
 /* tiny buttons: hide (top-right of the dock) / bring back (top-right of the bar) */
 .hmini-x{ position:absolute; top:-9px; right:8px; z-index:2; width:20px; height:20px; border-radius:50%; padding:0; display:flex; align-items:center; justify-content:center; font-size:.5rem; color:#cbd5e1; cursor:pointer;
     background:rgba(15,23,42,.92); border:1px solid rgba(255,255,255,.2); box-shadow:0 4px 10px rgba(0,0,0,.45); -webkit-tap-highlight-color:transparent; transition:transform .2s ease; }
 .hmini-x:active{ transform:scale(.85); }
-.hmini-restore{ position:absolute; right:var(--hm-rest-right,18px); top:var(--hm-rest-top,80%); z-index:101; height:32px; padding:0 10px 0 4px; border-radius:16px; display:flex; align-items:center; gap:7px; color:#fff; cursor:pointer;
-    background-color:color-mix(in srgb,var(--bg-to) 28%,rgba(4,8,18,0.5));
-    background-image:radial-gradient(130% 120% at 14% 0%,rgba(255,255,255,0.22),transparent 55%), linear-gradient(180deg,rgba(255,255,255,0.1),rgba(0,0,0,0.2));
-    -webkit-backdrop-filter:blur(10px) saturate(180%); backdrop-filter:blur(10px) saturate(180%);
-    border:1px solid rgba(255,255,255,0.18); border-top-color:rgba(255,255,255,0.45);
-    box-shadow:0 10px 20px -6px rgba(0,0,0,0.65), 0 0 0 1px color-mix(in srgb,var(--primary) 38%,transparent), inset 0 1px 1px rgba(255,255,255,0.35);
-    opacity:0; transform:translateY(10px) scale(.55); transform-origin:100% 100%; pointer-events:none; -webkit-tap-highlight-color:transparent;
-    transition:opacity .3s ease, transform .55s cubic-bezier(.34,1.6,.5,1); }
+.hmini-restore{ position:absolute; right:var(--hm-rest-right,14px); top:var(--hm-rest-top,70%); z-index:101; width:66px; height:66px; padding:0; border-radius:50%; box-sizing:border-box;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; color:#fff; cursor:pointer; touch-action:none; overflow:visible;
+    background-color:color-mix(in srgb,var(--bg-to) 28%,rgba(4,8,18,0.24));
+    background-image:radial-gradient(130% 90% at 14% 0%,rgba(255,255,255,0.20) 0%,rgba(255,255,255,0.03) 34%,transparent 58%), linear-gradient(180deg,rgba(255,255,255,0.14) 0%,rgba(255,255,255,0.01) 16%,rgba(0,0,0,0.16) 55%,rgba(0,0,0,0.26) 88%,rgba(255,255,255,0.08) 100%);
+    -webkit-backdrop-filter:blur(6.5px) saturate(185%) contrast(1.08) brightness(0.94); backdrop-filter:blur(6.5px) saturate(185%) contrast(1.08) brightness(0.94);
+    border:1px solid rgba(255,255,255,0.16); border-top-color:rgba(255,255,255,0.44);
+    box-shadow:0 14px 30px -6px rgba(0,0,0,0.58), inset 0 1.5px 1px rgba(255,255,255,0.46), inset 0 -1.5px 1.5px rgba(255,255,255,0.14), inset 0 0 14px rgba(0,0,0,0.38);
+    opacity:0; transform:translateY(14px) scale(.5); transform-origin:50% 100%; pointer-events:none; -webkit-tap-highlight-color:transparent;
+    transition:opacity .3s ease, transform .6s cubic-bezier(.34,1.5,.5,1), top .5s cubic-bezier(.22,1,.36,1), right .5s cubic-bezier(.22,1,.36,1); }
 body.hmini-hidden .hmini-restore{ opacity:1; transform:none; pointer-events:auto; }
-.hmini-restore:active{ transform:scale(.92); }
-.hmini-restore .hr-ic{ width:24px; height:24px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; font-size:.62rem;
-    background:linear-gradient(135deg,var(--primary),var(--accent)); box-shadow:0 0 12px var(--primary-glow), inset 0 1px 1px rgba(255,255,255,.45); }
-.hmini-rpx{ flex:none; transform:scale(.72); transform-origin:center; margin:-4px -3px; opacity:.55; transition:opacity .3s ease; }
+.hmini-restore:active{ transform:scale(.93); }
+body.perf-no-blur .hmini-restore, body.lite-mode .hmini-restore{ background-color:var(--bg-mid); background-image:none; -webkit-backdrop-filter:none; backdrop-filter:none; border:1px solid rgba(255,255,255,0.12); }
+/* inside the circle: the pixel equaliser on top, the song name (scrolls when it is long) underneath — both clipped by the round edge */
+.hmini-rpx{ flex:none; margin:0; opacity:.5; transition:opacity .3s ease; }
 .hmini-restore.playing .hmini-rpx{ opacity:1; }
-.hmini-restore .hr-up{ font-size:.55rem; opacity:.7; }
-.hmini-restore.playing::after{ content:''; position:absolute; inset:-3px; border-radius:19px; border:1.5px solid var(--primary); opacity:0; pointer-events:none; animation:hminiRing 2.2s ease-out infinite; }
+.hr-title{ flex:none; width:46px; height:12px; overflow:hidden; direction:ltr; display:flex; justify-content:center;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 13%,#000 87%,transparent 100%); mask-image:linear-gradient(90deg,transparent 0,#000 13%,#000 87%,transparent 100%); }
+.hr-title-in{ display:block; flex:none; white-space:nowrap; font-size:.56rem; line-height:12px; font-weight:800; letter-spacing:.2px; color:#f1f5f9; unicode-bidi:plaintext; }
+.hr-title-in.scroll{ animation:hrMarq var(--hr-dur,7s) ease-in-out infinite alternate; }
+@keyframes hrMarq{ 0%,14%{ transform:translateX(var(--hr-from,0px)); } 86%,100%{ transform:translateX(var(--hr-to,0px)); } }
+.hmini-restore.playing::after{ content:''; position:absolute; inset:-3px; border-radius:50%; border:1.5px solid var(--primary); opacity:0; pointer-events:none; animation:hminiRing 2.2s ease-out infinite; }
 @keyframes hminiRing{ 0%{ opacity:.7; transform:scale(.94); } 100%{ opacity:0; transform:scale(1.18); } }
+body.perf-no-anim .hr-title-in.scroll, body.lite-mode .hr-title-in.scroll{ animation:none; }
 .hmini-grab{ position:absolute; top:4px; left:50%; width:30px; height:3px; margin-left:-15px; border-radius:3px; background:rgba(255,255,255,.28); pointer-events:none; }
 .hmini-pill{
     position:relative; touch-action:none; width:100%; height:100%; box-sizing:border-box; display:flex; align-items:center; gap:9px; padding:0 14px 0 9px; border-radius:24px;
@@ -3786,3 +3792,12 @@ body.perf-no-anim .hmini-restore, body.lite-mode .hmini-restore{ transition:none
 #music-screen.mp-sheet.mp-closing{ transition:transform .4s cubic-bezier(.5,0,.8,.45); }
 body.perf-no-anim #music-screen.mp-sheet, body.lite-mode #music-screen.mp-sheet{ transition:none; }
 body.perf-no-anim .hmini-restore.playing::after, body.lite-mode .hmini-restore.playing::after{ animation:none; }
+
+
+/* ===== v137: Season -> Match History bubble — closed state is a neat, evenly padded bubble with the title in the middle ===== */
+#season-history-head{ position:relative; justify-content:center; min-height:28px; margin-bottom:0; text-align:center; line-height:1; transition:margin-bottom .6s cubic-bezier(.22,1,.36,1); }
+#season-history-head .pr-head-t{ justify-content:center; }
+#season-history-head .pr-head-t i{ margin-right:0; }
+#season-history-head .pr-ring{ position:absolute; inset-inline-end:0; top:50%; margin-top:-14px; }
+.season-history-card:has(.pr-collapse.open) #season-history-head{ margin-bottom:12px; }
+body.perf-no-anim #season-history-head{ transition:none; }

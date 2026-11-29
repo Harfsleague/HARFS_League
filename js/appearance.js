@@ -522,7 +522,7 @@ function toggleMusicPanelVisibility(){
     syncMusicPanelUI();
     const l = (typeof getAppLanguage==='function') ? getAppLanguage() : 'en';
     const msg = l==='fa'
-        ? (musicPanelEnabled ? 'هرفس موزیک (بتا) فعال شد' : 'هرفس موزیک غیرفعال شد')
+        ? (musicPanelEnabled ? 'حرفس میوزیک (بتا) فعال شد' : 'حرفس میوزیک غیرفعال شد')
         : l==='es'
             ? (musicPanelEnabled ? 'HARFS Music (beta) activado' : 'HARFS Music desactivado')
             : (musicPanelEnabled ? 'HARFS Music (beta) on' : 'HARFS Music off');
@@ -1164,7 +1164,7 @@ const HARFS_I18N = {
         th_team:'تیم', th_p:'ب', th_w:'ب', th_d:'م', th_l:'ش', th_gf:'گ‌ز', th_ga:'گ‌خ', th_gd:'ت‌گ', th_pt:'امتیاز',
         moments_title:'⭐ لحظات طلایی ⭐',
         profile_title:'پروفایل', account_sub:'حساب کاربری لیگ HARFS',
-        sec_appearance:'ظاهر و صدا', btn_appearance:'ظاهر', btn_assistant:'دستیار هوشمند HARFS', btn_music_panel:'هرفس موزیک',
+        sec_appearance:'ظاهر و صدا', btn_appearance:'ظاهر', btn_assistant:'دستیار هوشمند HARFS', btn_music_panel:'حرفس میوزیک',
         sec_language:'زبان برنامه', ap_lang_sub:'برای انتخاب زبان برنامه ضربه بزنید',
         sec_quick:'دسترسی سریع', q_emergency:'اضطراری', q_notif:'اعلان‌ها', q_devices:'دستگاه‌ها', q_tools:'ابزارها',
         sec_account:'حساب کاربری', btn_logout:'خروج از حساب', btn_login:'ورود / انتخاب تیم',

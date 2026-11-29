@@ -300,7 +300,7 @@ const MP_STRINGS = {
         delConfirm:'Delete this song from the music library?'
     },
     fa: {
-        title:'موزیک هرفس', upload:'آپلود', selectSong:'یک آهنگ برای پخش انتخاب کن', homeSub:'بنیامین بهادری و انتخاب کاربران',
+        title:'حرفس میوزیک', upload:'آپلود', selectSong:'یک آهنگ برای پخش انتخاب کن', homeSub:'بنیامین بهادری و انتخاب کاربران',
         tabBenyamin:'بنیامین بهادری', tabCommunity:'کاربران', tabAll:'همه',
         bgGlow:'افکت پس‌زمینه', library:'آلبوم‌ها و جستجو', search:'جستجوی آهنگ یا خواننده...', siteDefault:'Site Default Musics', plDefault:'پیش‌فرض', plAlbums:'آلبوم‌ها', benyaminHeroTitle:'بنیامین بهادری', benyaminHeroSub:'آقای عشق · آلبوم‌ها و تک‌آهنگ‌های رسمی',
         tapAlbum:'روی یک آلبوم بزن تا آهنگ‌هایش را ببینی', coverAdd:'تغییر کاور', coverDone:'کاور آلبوم ذخیره شد', coverFail:'ذخیره‌ی کاور ناموفق بود', playAll:'پخش همه', addBenyamin:'افزودن آهنگ', addToAlbum:'افزودن آهنگ به این آلبوم', tracks:'آهنگ', track:'آهنگ',
@@ -1242,9 +1242,15 @@ function miniMusicPlace(){
     }
     m.style.setProperty('--hm-bottom', Math.max(60, Math.round(bottom)) + 'px');
     m.style.setProperty('--hm-tuck', Math.round(hr.bottom - nr.top + 24) + 'px');
-    // the dock's little button sits on the bottom bar's top-right corner (outside the bar, because the bar clips what pokes out of it)
-    const rb = document.getElementById('hmini-restore');
-    if(rb){ rb.style.setProperty('--hm-rest-right', Math.round(hr.right - nr.right + 14) + 'px'); rb.style.setProperty('--hm-rest-top', Math.round(nr.top - hr.top - 17) + 'px'); }
+    // the round player floats on its own, centred above the Profile tab with a clear gap over the bar (outside the bar, because the bar clips what pokes out of it)
+    const rb = document.getElementById('hmini-restore'), pt = document.getElementById('nav-settings');
+    if(rb){
+        const ORB = 66, pr = pt ? pt.getBoundingClientRect() : null;
+        const cx = (pr && pr.width) ? (pr.left + pr.width / 2) : (nr.right - 46);
+        const right = Math.max(8, Math.round(hr.right - cx - ORB / 2));
+        rb.style.setProperty('--hm-rest-right', right + 'px');
+        rb.style.setProperty('--hm-rest-top', Math.round(nr.top - hr.top - ORB - 12) + 'px');
+    }
 }
 function miniMusicRefresh(){
     const m = miniMusicEl(); if(!m) return;
@@ -1276,6 +1282,7 @@ function miniMusicSync(){
     const cur = (bgMusic && bgMusic.src && typeof mpCurrentTrackInfo === 'function') ? mpCurrentTrackInfo() : null;
     const title = (cur && cur.title) || ((window.nowPlayingTitle && bgMusic && bgMusic.src) ? window.nowPlayingTitle : '') || mpT('selectSong');
     const t = document.getElementById('hmini-title'); if(t && t.textContent !== title) t.textContent = title;
+    miniMusicOrbTitle(title);
     m.classList.toggle('playing', playing);
     const pb = document.getElementById('hmini-play'); if(pb) pb.innerHTML = `<i class="fas fa-${playing ? 'pause' : 'play'}"></i>`;
     const cv = document.getElementById('hmini-cover'), url = miniMusicCoverUrl();
@@ -1291,6 +1298,27 @@ function miniMusicSync(){
     if(rb) rb.classList.toggle('playing', playing);
     miniPx('hmini-rpx', playing && document.body.classList.contains('hmini-hidden'));
     miniMusicProgress();
+}
+// the song name inside the round player: centred when it fits, otherwise it slides back and forth so the whole name can be read
+function miniMusicOrbTitle(title){
+    const el = document.getElementById('hmini-rtitle'); if(!el) return;
+    if(el._t !== title){
+        el._t = title; el.textContent = title; el.classList.remove('scroll'); el.style.removeProperty('--hr-from'); el.style.removeProperty('--hr-to');
+        requestAnimationFrame(() => {
+            const box = el.parentElement, ov = Math.ceil(el.scrollWidth - (box ? box.clientWidth : 0));
+            if(ov > 2){
+                const rtl = /[\u0590-\u08FF]/.test(title);
+                el.style.setProperty('--hr-from', (rtl ? -ov : 0) + 'px'); el.style.setProperty('--hr-to', (rtl ? 0 : -ov) + 'px');
+                el.style.setProperty('--hr-dur', Math.max(4, ov / 14 + 2.5).toFixed(1) + 's');
+                el.classList.add('scroll');
+            }
+        });
+    }
+}
+function miniMusicOrbTap(){
+    const rb = document.getElementById('hmini-restore');
+    if(rb && rb._drag && Date.now() - rb._drag < 450) return;        // that was the end of a pull-up, not a tap
+    miniMusicRestore();
 }
 function miniMusicProgress(){
     const f = document.getElementById('hmini-fill'); if(!f || !bgMusic) return;
@@ -1354,37 +1382,43 @@ function mpSheetClose(){
 }
 function miniMusicExpand(){ mpSheetOpen(); }
 
-// pull-up gesture on the dock: the Music page itself follows your finger up
+// pull-up gesture on the dock AND on the round player: the Music page itself follows your finger up
 (function wireMiniDrag(){
-    const pill = document.getElementById('hmini-pill'), m = miniMusicEl(); if(!pill || !m) return;
-    let y0 = 0, dy = 0, id = null, t0 = 0, prepared = false, top0 = 0;
-    pill.addEventListener('pointerdown', e => {
-        if(e.target.closest && e.target.closest('button')) return;                      // the buttons keep their own taps
-        id = e.pointerId; y0 = e.clientY; dy = 0; t0 = Date.now(); prepared = false;
-        const host = m.parentElement || document.body;
-        top0 = pill.getBoundingClientRect().top - host.getBoundingClientRect().top;       // where the sheet's top edge starts: the dock's top
-        try{ pill.setPointerCapture(id); }catch(_){}
-    });
-    pill.addEventListener('pointermove', e => {
-        if(e.pointerId !== id) return;
-        dy = Math.max(0, y0 - e.clientY);                                                // pulling up = positive
-        if(!prepared && dy > 6){ prepared = mpSheetPrepare(); if(!prepared){ id = null; return; } m.classList.add('dragging'); }
-        if(!prepared) return;
-        const s = mpScr();
-        s.style.transform = `translateY(${Math.max(0, Math.round(top0 - dy))}px)`;
-        m.style.opacity = String(Math.max(0, 1 - dy / 60));                              // the dock melts away as the page rises
-    });
-    const finish = (e, cancelled) => {
-        if(e.pointerId !== id) return; id = null;
-        try{ pill.releasePointerCapture(e.pointerId); }catch(_){}
-        if(!prepared) return;
-        prepared = false;
-        const fast = dy > 22 && (Date.now() - t0) < 280;
-        if(!cancelled && (dy > 70 || fast)){ if(typeof haptic === 'function') haptic([8]); mpSheetCommit(); }
-        else mpSheetCancel();
-    };
-    pill.addEventListener('pointerup', e => finish(e, false));
-    pill.addEventListener('pointercancel', e => finish(e, true));
+    const m = miniMusicEl(); if(!m) return;
+    function wire(el, melt){
+        if(!el) return;
+        let y0 = 0, dy = 0, id = null, t0 = 0, prepared = false, top0 = 0;
+        el.addEventListener('pointerdown', e => {
+            if(e.target.closest && e.target.closest('button') && e.target.closest('button') !== el) return;     // the dock's own buttons keep their taps
+            id = e.pointerId; y0 = e.clientY; dy = 0; t0 = Date.now(); prepared = false;
+            const host = m.parentElement || document.body;
+            top0 = el.getBoundingClientRect().top - host.getBoundingClientRect().top;       // where the sheet's top edge starts: the player's top
+            try{ el.setPointerCapture(id); }catch(_){}
+        });
+        el.addEventListener('pointermove', e => {
+            if(e.pointerId !== id) return;
+            dy = Math.max(0, y0 - e.clientY);                                                // pulling up = positive
+            if(!prepared && dy > 6){ prepared = mpSheetPrepare(); if(!prepared){ id = null; return; } melt.classList.add('dragging'); }
+            if(!prepared) return;
+            const s = mpScr();
+            s.style.transform = `translateY(${Math.max(0, Math.round(top0 - dy))}px)`;
+            melt.style.opacity = String(Math.max(0, 1 - dy / 60));                           // the player melts away as the page rises
+        });
+        const finish = (e, cancelled) => {
+            if(e.pointerId !== id) return; id = null;
+            try{ el.releasePointerCapture(e.pointerId); }catch(_){}
+            if(!prepared) return;
+            prepared = false; el._drag = Date.now();
+            const fast = dy > 22 && (Date.now() - t0) < 280;
+            if(!cancelled && (dy > 70 || fast)){ if(typeof haptic === 'function') haptic([8]); mpSheetCommit(); }
+            else mpSheetCancel();
+            melt.style.opacity = ''; melt.classList.remove('dragging');
+        };
+        el.addEventListener('pointerup', e => finish(e, false));
+        el.addEventListener('pointercancel', e => finish(e, true));
+    }
+    wire(document.getElementById('hmini-pill'), m);
+    const rb = document.getElementById('hmini-restore'); wire(rb, rb);
 })();
 
 (function wireMiniMusic(){

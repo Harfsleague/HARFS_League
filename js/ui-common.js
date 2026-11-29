@@ -363,7 +363,11 @@ function pullRevealMake(cfg){
         S.from = Math.max(0, blockBottom - vh + 28);
         S.to = S.from + MIN;
         const base = sc.scrollHeight - room.offsetHeight;
-        room.style.height = Math.ceil(Math.max(0, S.to + 14 - (base - vh))) + 'px';
+        const want = Math.ceil(Math.max(0, S.to + 14 - (base - vh)));
+        // the extra scroll room must exist the moment it is needed: grow it at once (no slow height transition), only when it really changed
+        if(Math.abs(room.offsetHeight - want) > 1 || room.style.height === ''){
+            room.style.transition = 'none'; room.style.height = want + 'px'; void room.offsetHeight; room.style.transition = '';
+        }
         S.measured = true;
     }
     function set(on, instant){
@@ -402,7 +406,7 @@ function pullRevealMake(cfg){
         if(cfg.applicable && !cfg.applicable()) return;
         const sc = cfg.scroller(), h = cfg.head(); if(!sc || !h) return;
         bindTouch(sc);
-        if(!S.measured) measure();
+        measure();    // every time: if anything above changed height since the last pull (table, form dots, a re-render, closing the section...) the scroll room is re-fitted so the ring can always reach full
         const p = progress(sc);
         const ring = cfg.ring && cfg.ring();
         if(ring) ring.style.strokeDashoffset = String(C * (1 - p));
