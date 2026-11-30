@@ -64,9 +64,9 @@
     </div>
 </div>
 
-<!-- Mini music player: a round bubble (pixel equaliser + scrolling song name) floating above the Profile tab, apart from the bottom bar, while HARFS Music is on.
-     Tap it = the dock with the controls opens; pull it up = full-screen Music page. The tiny button on the dock tucks it away again. It also stays inside the Magazine. -->
-<button type="button" class="hmini-restore" id="hmini-restore" onclick="miniMusicOrbTap()" aria-label="HARFS Music"><span class="hmini-rpx pl-px" id="hmini-rpx" aria-hidden="true"></span><span class="hr-title" aria-hidden="true"><span class="hr-title-in" id="hmini-rtitle" dir="auto"></span></span></button>
+<!-- Mini music player: a small tab that grows out of the top edge of the bottom bar (disc / cover, scrolling song name, pixel equaliser) while HARFS Music is on.
+     Tap it = the dock with the controls opens (in Chat it opens the Music page); pull it up = full-screen Music page. The tiny button on the dock tucks it away again. It also stays inside the Magazine. -->
+<button type="button" class="hmini-restore" id="hmini-restore" onclick="miniMusicOrbTap()" aria-label="HARFS Music"><span class="hr-fil hr-fil-l" aria-hidden="true"></span><span class="hr-fil hr-fil-r" aria-hidden="true"></span><span class="hr-disc" id="hmini-rdisc" aria-hidden="true"><i class="fas fa-music"></i></span><span class="hr-meta" aria-hidden="true"><span class="hr-title"><span class="hr-title-in" id="hmini-rtitle" dir="auto"></span></span><span class="hr-prog"><i id="hmini-rfill"></i></span></span><span class="hmini-rpx pl-px" id="hmini-rpx" aria-hidden="true"></span><i class="fas fa-chevron-up hr-up" aria-hidden="true"></i></button>
 <div class="hmini" id="hmini" aria-hidden="true">
     <button type="button" class="hmini-x" onclick="miniMusicHide()" aria-label="Hide mini player"><i class="fas fa-chevron-down"></i></button>
     <div class="hmini-pill" id="hmini-pill">
@@ -1322,7 +1322,7 @@
             </div>
             <div class="mp-modal-body">
                 <label class="mp-file-drop" for="mp-up-file">
-                    <i class="fas fa-file-audio"></i>
+                    <i class="fas fa-music"></i>
                     <span id="mp-up-file-label">Tap to choose one or multiple audio files (MP3, M4A, WAV, OGG)</span>
                     <input type="file" id="mp-up-file" accept=".mp3,.m4a,.wav,.ogg,.aac,audio/*" multiple style="display:none;" onchange="mpOnUploadFilePicked(this)">
                 </label>
