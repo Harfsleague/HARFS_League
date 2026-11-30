@@ -1251,12 +1251,14 @@ function miniMusicPlace(){
     }
     m.style.setProperty('--hm-bottom', Math.max(60, Math.round(bottom)) + 'px');
     m.style.setProperty('--hm-tuck', Math.round(hr.bottom - nr.top + 24) + 'px');
-    // the tab grows out of the bar's top edge, on its right-hand side (outside the bar, because the bar clips what pokes out of it)
+    // the tab grows out of the bar's top edge (outside the bar, because the bar clips what pokes out of it): centred, and in Season it steps aside to the Profile end
     const rb = document.getElementById('hmini-restore');
     if(rb){
         const tight = document.body.classList.contains('season-subnav-on');
         rb.classList.toggle('compact', tight);
-        rb.style.setProperty('--hm-rest-right', Math.round(hr.right - nr.right + (tight ? 30 : 40)) + 'px');
+        const w = tight ? 82 : 134;
+        const right = tight ? (hr.right - nr.right + 30) : (hr.right - (nr.left + nr.width / 2) - w / 2);
+        rb.style.setProperty('--hm-rest-right', Math.round(right) + 'px');
         rb.style.setProperty('--hm-rest-top', Math.round(nr.top - hr.top - 34) + 'px');      // 42px tall: 34px above the bar, 8px tucked into it
     }
 }
@@ -1433,7 +1435,14 @@ function miniMusicExpand(){ mpSheetOpen(); }
         el.addEventListener('pointerup', e => finish(e, false));
         el.addEventListener('pointercancel', e => finish(e, true));
     }
-    wire(document.getElementById('hmini-pill'), m);
+    const pill = document.getElementById('hmini-pill');
+    wire(pill, m);
+    if(pill) pill.addEventListener('click', e => {
+        if(e.target.closest('.hmini-btn, .hmini-cover')) return;                          // prev / play / next keep their own jobs
+        if(pill._drag && Date.now() - pill._drag < 450) return;             // the end of a pull-up, not a tap
+        if(typeof haptic === 'function') haptic([8]);
+        mpSheetOpen();
+    });
     const rb = document.getElementById('hmini-restore'); wire(rb, rb);
 })();
 

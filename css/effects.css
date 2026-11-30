@@ -53,7 +53,8 @@ body.fx-paused .ambient-orb{ animation-play-state:paused; }
 body:not(.lite-mode):not(.perf-no-blur) :is(
     #hero-logo-container.box-forming,
     #hero-logo-container.in-header,
-    #bottom-navigation.bottom-nav
+    #bottom-navigation.bottom-nav,
+    #hmini-restore.hmini-restore
 ){
     background-color:color-mix(in srgb,var(--bg-to) 28%,rgba(4,8,18,0.24)) !important;
     background-image:
@@ -88,6 +89,7 @@ body:not(.lite-mode):not(.perf-no-blur) :is(
     border-left-color:rgba(255,255,255,0.28) !important;
     border-bottom-color:rgba(255,255,255,0.12) !important;
 }
+body:not(.lite-mode):not(.perf-no-blur) #hmini-restore.hmini-restore{ border-bottom:0 !important; border-radius:20px 20px 0 0 !important; box-shadow:0 -8px 22px -8px rgba(0,0,0,0.5), inset 0 1.5px 1px 0 rgba(255,255,255,0.46), inset 1.5px 0 1.5px 0 rgba(255,255,255,0.2), inset -1.5px 0 1.5px 0 color-mix(in srgb,var(--primary) 22%,rgba(255,255,255,0.10)) !important; }
 body:not(.lite-mode):not(.perf-no-shadow) #bottom-navigation.bottom-nav,
 body:not(.lite-mode):not(.perf-no-shadow) #hero-logo-container.box-forming,
 body:not(.lite-mode):not(.perf-no-shadow) #hero-logo-container.in-header:not([class*="sync-"]){
@@ -3776,18 +3778,15 @@ body.hmini-on .page-screen:not(#chat-screen):not(#ai-chat-screen){ padding-botto
 .hmini-x{ position:absolute; top:-9px; right:8px; z-index:2; width:20px; height:20px; border-radius:50%; padding:0; display:flex; align-items:center; justify-content:center; font-size:.5rem; color:#cbd5e1; cursor:pointer;
     background:rgba(15,23,42,.92); border:1px solid rgba(255,255,255,.2); box-shadow:0 4px 10px rgba(0,0,0,.45); -webkit-tap-highlight-color:transparent; transition:transform .2s ease; }
 .hmini-x:active{ transform:scale(.85); }
-.hmini-restore{ --hr-bg:color-mix(in srgb,var(--bg-to) 34%,rgba(8,14,28,0.84));
-    position:absolute; right:var(--hm-rest-right,40px); top:var(--hm-rest-top,70%); z-index:101; height:42px; box-sizing:border-box; padding:0 11px 8px 8px; border-radius:20px 20px 0 0;
+.hmini-restore{ --hr-bg:color-mix(in srgb,var(--bg-to) 28%,rgba(4,8,18,0.24));
+    position:absolute; right:var(--hm-rest-right,40px); top:var(--hm-rest-top,70%); z-index:101; width:134px; height:42px; box-sizing:border-box; padding:0 11px 8px 8px; justify-content:space-between; border-radius:20px 20px 0 0;
     display:flex; align-items:center; gap:7px; color:#fff; cursor:pointer; touch-action:none; overflow:visible;
-    background-color:var(--hr-bg);
-    background-image:radial-gradient(130% 90% at 14% 0%,rgba(255,255,255,0.20) 0%,rgba(255,255,255,0.03) 34%,transparent 58%), linear-gradient(180deg,rgba(255,255,255,0.10) 0%,rgba(255,255,255,0.01) 30%,rgba(0,0,0,0.10) 100%);
-    -webkit-backdrop-filter:blur(8px) saturate(185%); backdrop-filter:blur(8px) saturate(185%);
-    border:1px solid rgba(255,255,255,0.16); border-bottom:0; border-top-color:rgba(255,255,255,0.46);
-    box-shadow:0 -8px 22px -8px rgba(0,0,0,0.5), inset 0 1.5px 1px rgba(255,255,255,0.40), inset 1px 0 1px rgba(255,255,255,0.14), inset -1px 0 1px color-mix(in srgb,var(--primary) 22%,rgba(255,255,255,0.08));
+    background-color:var(--hr-bg); border:1px solid rgba(255,255,255,0.16); border-bottom:0; border-top-color:rgba(255,255,255,0.44);
+    box-shadow:0 -8px 22px -8px rgba(0,0,0,0.5), inset 0 1.5px 1px rgba(255,255,255,0.40);
     opacity:0; visibility:hidden; transform:translateY(32px) scale(.84,.34); transform-origin:50% 100%; pointer-events:none; -webkit-tap-highlight-color:transparent;
-    transition:opacity .22s ease, transform .42s cubic-bezier(.55,0,.8,.4), visibility 0s linear .42s, right .55s cubic-bezier(.22,1,.36,1), top .5s cubic-bezier(.22,1,.36,1); }
+    transition:opacity .22s ease, transform .42s cubic-bezier(.55,0,.8,.4), visibility 0s linear .42s, right .6s cubic-bezier(.22,1,.36,1), width .6s cubic-bezier(.22,1,.36,1), top .5s cubic-bezier(.22,1,.36,1); }
 body.hmini-hidden .hmini-restore{ opacity:1; visibility:visible; transform:none; pointer-events:auto;
-    transition:opacity .25s ease .05s, transform .8s cubic-bezier(.34,1.5,.5,1) .05s, visibility 0s, right .55s cubic-bezier(.22,1,.36,1), top .5s cubic-bezier(.22,1,.36,1); }
+    transition:opacity .25s ease .05s, transform .8s cubic-bezier(.34,1.5,.5,1) .05s, visibility 0s, right .6s cubic-bezier(.22,1,.36,1), width .6s cubic-bezier(.22,1,.36,1), top .5s cubic-bezier(.22,1,.36,1); }
 body.hmini-hidden .hmini-restore:active{ transform:translateY(2px) scale(.96,.92); transition-duration:.12s; }
 /* the two little curves where the tab melts into the bar's top edge (so it reads as one piece of the bubble) */
 .hr-fil{ position:absolute; bottom:0; width:12px; height:12px; pointer-events:none; }
@@ -3805,7 +3804,7 @@ body.hmini-hidden .hmini-restore:active{ transform:translateY(2px) scale(.96,.92
 .hr-disc i{ display:none; }
 .hmini-restore.playing .hr-disc{ animation:hrSpin 5.5s linear infinite; }
 @keyframes hrSpin{ to{ transform:rotate(360deg); } }
-.hr-meta{ flex:none; display:flex; flex-direction:column; gap:3px; width:54px; max-width:54px; overflow:hidden; transition:max-width .5s cubic-bezier(.22,1,.36,1), opacity .35s ease, margin .5s cubic-bezier(.22,1,.36,1); }
+.hr-meta{ flex:1 1 auto; display:flex; flex-direction:column; gap:3px; width:54px; max-width:54px; overflow:hidden; transition:max-width .5s cubic-bezier(.22,1,.36,1), opacity .35s ease, margin .5s cubic-bezier(.22,1,.36,1); }
 .hr-title{ width:54px; height:12px; overflow:hidden; direction:ltr; display:flex; justify-content:flex-start;
     -webkit-mask-image:linear-gradient(90deg,#000 0,#000 86%,transparent 100%); mask-image:linear-gradient(90deg,#000 0,#000 86%,transparent 100%); }
 .hr-title-in{ display:block; flex:none; white-space:nowrap; font-size:.6rem; line-height:12px; font-weight:800; letter-spacing:.2px; color:#f1f5f9; unicode-bidi:plaintext; }
@@ -3818,6 +3817,7 @@ body.hmini-hidden .hmini-restore:active{ transform:translateY(2px) scale(.96,.92
 .hr-up{ flex:none; font-size:.56rem; opacity:.75; animation:hrNudge 1.8s ease-in-out infinite; }
 @keyframes hrNudge{ 0%,100%{ transform:translateY(1px); } 50%{ transform:translateY(-2px); } }
 /* tight version (Season shows its own League / Cup bar above the bottom bar, so the tab shrinks to disc + equaliser) */
+.hmini-restore.compact{ width:82px; }
 .hmini-restore.compact .hr-meta{ max-width:0; opacity:0; margin-inline:-3.5px; }
 /* the parts pop in one after the other as the tab grows out of the bar */
 body.hmini-hidden .hmini-restore .hr-disc{ animation-name:hrPop; animation-duration:.6s; animation-delay:.22s; animation-fill-mode:backwards; animation-timing-function:cubic-bezier(.34,1.6,.5,1); }
@@ -3881,3 +3881,11 @@ body.perf-no-anim #music-screen.mp-sheet, body.lite-mode #music-screen.mp-sheet{
 #season-history-head .pr-ring{ position:absolute; inset-inline-end:0; top:50%; margin-top:-14px; }
 .season-history-card:has(.pr-collapse.open) #season-history-head{ margin-bottom:12px; }
 body.perf-no-anim #season-history-head{ transition:none; }
+
+/* v139: the whole mini player is a button for the Music page (its own play / prev / next buttons keep their jobs) */
+.hmini-pill{ cursor:pointer; -webkit-tap-highlight-color:transparent; }
+/* v139: melts the bar's top edge line away where the tab joins it, so tab and bar read as one piece of glass */
+.hmini-restore::before{ content:''; position:absolute; left:2px; right:2px; bottom:-2px; height:10px; pointer-events:none; z-index:0;
+    background:linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--bg-to) 36%,rgba(6,12,24,0.62)) 38%,color-mix(in srgb,var(--bg-to) 36%,rgba(6,12,24,0.62)) 62%,transparent 100%); }
+.hmini-restore > *{ position:relative; z-index:1; }
+.hmini-restore > .hr-fil{ position:absolute; }
