@@ -3779,7 +3779,7 @@ body.hmini-on .page-screen:not(#chat-screen):not(#ai-chat-screen){ padding-botto
     background:rgba(15,23,42,.92); border:1px solid rgba(255,255,255,.2); box-shadow:0 4px 10px rgba(0,0,0,.45); -webkit-tap-highlight-color:transparent; transition:transform .2s ease; }
 .hmini-x:active{ transform:scale(.85); }
 .hmini-restore{ --hr-bg:color-mix(in srgb,var(--bg-to) 28%,rgba(4,8,18,0.24));
-    position:absolute; right:var(--hm-rest-right,40px); top:var(--hm-rest-top,70%); z-index:101; width:134px; height:42px; box-sizing:border-box; padding:0 11px 8px 8px; justify-content:space-between; border-radius:20px 20px 0 0;
+    position:absolute; right:var(--hm-rest-right,40px); top:var(--hm-rest-top,70%); z-index:101; width:134px; height:37px; box-sizing:border-box; padding:0 11px 3px 8px; justify-content:space-between; border-radius:20px 20px 0 0;
     display:flex; align-items:center; gap:7px; color:#fff; cursor:pointer; touch-action:none; overflow:visible;
     background-color:var(--hr-bg); border:1px solid rgba(255,255,255,0.16); border-bottom:0; border-top-color:rgba(255,255,255,0.44);
     box-shadow:0 -8px 22px -8px rgba(0,0,0,0.5), inset 0 1.5px 1px rgba(255,255,255,0.40);
@@ -3790,8 +3790,8 @@ body.hmini-hidden .hmini-restore{ opacity:1; visibility:visible; transform:none;
 body.hmini-hidden .hmini-restore:active{ transform:translateY(2px) scale(.96,.92); transition-duration:.12s; }
 /* the two little curves where the tab melts into the bar's top edge (so it reads as one piece of the bubble) */
 .hr-fil{ position:absolute; bottom:0; width:12px; height:12px; pointer-events:none; }
-.hr-fil-l{ left:-12px; background:radial-gradient(circle at 0 0,transparent 11.5px,var(--hr-bg) 12.5px); }
-.hr-fil-r{ right:-12px; background:radial-gradient(circle at 100% 0,transparent 11.5px,var(--hr-bg) 12.5px); }
+.hr-fil-l{ left:-12px; background:radial-gradient(circle at 0 0,transparent 10.8px,rgba(255,255,255,0.30) 11.3px,rgba(255,255,255,0.12) 12px,var(--hr-bg) 12.6px); }
+.hr-fil-r{ right:-12px; background:radial-gradient(circle at 100% 0,transparent 10.8px,rgba(255,255,255,0.30) 11.3px,rgba(255,255,255,0.12) 12px,var(--hr-bg) 12.6px); }
 /* a thin glow runs along the tab's top edge while a song plays */
 .hmini-restore::after{ content:''; position:absolute; left:16px; right:16px; top:-1px; height:2px; border-radius:2px; background:linear-gradient(90deg,transparent,var(--primary),transparent); opacity:0; pointer-events:none; }
 .hmini-restore.playing::after{ animation:hrGlow 2.4s ease-in-out infinite; }
@@ -3827,7 +3827,13 @@ body.hmini-hidden .hmini-restore .hr-meta, body.hmini-hidden .hmini-restore .hmi
 @keyframes hrIn{ from{ opacity:0; transform:translateY(8px); } }
 .hmini-restore.bump .hr-disc{ animation:hrBump .5s cubic-bezier(.34,1.6,.5,1); }
 @keyframes hrBump{ 40%{ transform:scale(1.25); } }
-body.perf-no-blur .hmini-restore, body.lite-mode .hmini-restore{ --hr-bg:var(--bg-mid); background-image:none; -webkit-backdrop-filter:none; backdrop-filter:none; }
+body.perf-no-blur .hmini-restore, body.lite-mode .hmini-restore{ --hr-bg:color-mix(in srgb,var(--bg-mid) 90%,#040710); }
+body.perf-no-blur #hmini-restore.hmini-restore, body.lite-mode #hmini-restore.hmini-restore{
+    border-radius:20px 20px 0 0 !important; -webkit-backdrop-filter:none; backdrop-filter:none;
+    background-color:color-mix(in srgb,var(--bg-mid) 90%,#040710) !important;
+    background-image:radial-gradient(100% 90% at 50% 0%,rgba(255,255,255,0.08),transparent 62%), linear-gradient(165deg,rgba(255,255,255,0.05),transparent 45%,rgba(0,0,0,0.35)) !important;
+    border:1px solid rgba(255,255,255,0.10) !important; border-bottom:0 !important; border-top-color:color-mix(in srgb,var(--primary) 40%,rgba(255,255,255,0.2)) !important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,0.12) !important; }
 body.perf-no-anim .hmini-restore, body.lite-mode .hmini-restore{ transition:opacity .15s ease, visibility 0s !important; }
 body.perf-no-anim .hmini-restore *, body.perf-no-anim .hmini-restore::after, body.lite-mode .hmini-restore *, body.lite-mode .hmini-restore::after{ animation:none !important; }
 .hmini-grab{ position:absolute; top:4px; left:50%; width:30px; height:3px; margin-left:-15px; border-radius:3px; background:rgba(255,255,255,.28); pointer-events:none; }
@@ -3884,8 +3890,14 @@ body.perf-no-anim #season-history-head{ transition:none; }
 
 /* v139: the whole mini player is a button for the Music page (its own play / prev / next buttons keep their jobs) */
 .hmini-pill{ cursor:pointer; -webkit-tap-highlight-color:transparent; }
-/* v139: melts the bar's top edge line away where the tab joins it, so tab and bar read as one piece of glass */
-.hmini-restore::before{ content:''; position:absolute; left:2px; right:2px; bottom:-2px; height:10px; pointer-events:none; z-index:0;
-    background:linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--bg-to) 36%,rgba(6,12,24,0.62)) 38%,color-mix(in srgb,var(--bg-to) 36%,rgba(6,12,24,0.62)) 62%,transparent 100%); }
-.hmini-restore > *{ position:relative; z-index:1; }
-.hmini-restore > .hr-fil{ position:absolute; }
+
+/* v140: ONE shape — while the mini-player tab is out, the bar's top edge (line + highlight) is cut away under the tab (and its two curves),
+   and the tab's own bottom starts exactly there, so there is no band, no second outline and no double tint where they meet. JS (miniMusicHole) sets the hole. */
+body.hmini-hidden #bottom-navigation.bottom-nav{
+    -webkit-mask-image:linear-gradient(#000,#000), linear-gradient(#000,#000); mask-image:linear-gradient(#000,#000), linear-gradient(#000,#000);
+    -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat;
+    -webkit-mask-clip:no-clip; mask-clip:no-clip;
+    -webkit-mask-size:calc(100% + 160px) calc(100% + 160px), var(--hm-hole-w,0px) var(--hm-hole-h,0px); mask-size:calc(100% + 160px) calc(100% + 160px), var(--hm-hole-w,0px) var(--hm-hole-h,0px);
+    -webkit-mask-position:-80px -80px, var(--hm-hole-x,0px) 0; mask-position:-80px -80px, var(--hm-hole-x,0px) 0;
+    -webkit-mask-composite:xor; mask-composite:exclude;
+}

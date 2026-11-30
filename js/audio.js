@@ -1262,6 +1262,21 @@ function miniMusicPlace(){
         rb.style.setProperty('--hm-rest-top', Math.round(nr.top - hr.top - 34) + 'px');      // 42px tall: 34px above the bar, 8px tucked into it
     }
 }
+// The bar's top edge is cut away under the tab (CSS mask hole) so the tab and the bar are one piece of glass. The hole follows the tab while it slides (Season <-> elsewhere).
+let _hmHoleRaf = 0, _hmHoleUntil = 0;
+function miniMusicHole(){
+    const nav = document.getElementById('bottom-navigation'), rb = document.getElementById('hmini-restore'); if(!nav || !rb) return;
+    if(!document.body.classList.contains('hmini-hidden')){ nav.style.removeProperty('--hm-hole-h'); return; }
+    const nr = nav.getBoundingClientRect(), r = rb.getBoundingClientRect();
+    nav.style.setProperty('--hm-hole-x', Math.round(r.left - nr.left - 13) + 'px');
+    nav.style.setProperty('--hm-hole-w', Math.round(r.width + 26) + 'px');
+}
+function miniMusicHoleBurst(ms){
+    _hmHoleUntil = Math.max(_hmHoleUntil, performance.now() + (ms || 900));
+    if(_hmHoleRaf) return;
+    const tick = () => { miniMusicHole(); if(performance.now() < _hmHoleUntil) _hmHoleRaf = requestAnimationFrame(tick); else _hmHoleRaf = 0; };
+    _hmHoleRaf = requestAnimationFrame(tick);
+}
 function miniMusicRefresh(){
     const m = miniMusicEl(); if(!m) return;
     const nav = document.getElementById('bottom-navigation');
@@ -1269,6 +1284,11 @@ function miniMusicRefresh(){
     const want = miniMusicWanted(), inChat = miniMusicInChat(), show = want && !miniHidden && !inChat;
     if(want) miniMusicPlace();
     document.body.classList.toggle('hmini-hidden', want && !show);                // -> the little "bring it back" button on the bar
+    if(nav){
+        clearTimeout(window._hmHoleT);
+        if(want && !show){ miniMusicHoleBurst(900); if(nav.style.getPropertyValue('--hm-hole-h') !== '3px') window._hmHoleT = setTimeout(() => nav.style.setProperty('--hm-hole-h','3px'), 280); }
+        else nav.style.setProperty('--hm-hole-h','0px');
+    }
     document.body.classList.toggle('hmini-on', show);
     if(show){
         miniMusicPlace();
