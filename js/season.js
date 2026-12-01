@@ -468,7 +468,7 @@ function seasonToggleAllTime(){
 
 (function seasonTitleHold(){
     const el = document.querySelector('#league-table-screen > .league-header'); if(!el) return;   // the whole "Season" header bubble
-    const HOLD_MS = 3000;
+    const HOLD_MS = 1500;   // hold the Season header this long for All Time (the ring in css/effects.css runs the same 1.5 s)
     let timer = null, sx = 0, sy = 0;
     function cancel(){ clearTimeout(timer); timer = null; el.classList.remove('holding'); }
     el.addEventListener('pointerdown', e=>{

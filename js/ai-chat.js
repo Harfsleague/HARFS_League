@@ -69,7 +69,7 @@ const seasonMh = pullRevealMake({
     room: ()=>document.getElementById('season-history-room'),
     ring: ()=>document.getElementById('mh-ring-fg'),
     applicable: seasonMhApplicable,
-    min: 76          // ≈ 2 cm of finger travel (1 cm ≈ 37.8 CSS px)
+    min: 120         // ≈ 3.2 cm of finger travel (1 cm ≈ 37.8 CSS px) — a firmer, more deliberate pull (was 76 ≈ 2 cm)
 });
 function seasonMhTap(){ if(typeof haptic==='function') haptic([6]); seasonMh.toggle(); }
 function seasonFabSync(){
