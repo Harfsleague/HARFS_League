@@ -99,8 +99,8 @@ function navigate(route){
     });
 
     currentRouteIndex=ROUTES.indexOf(route);
-    if(route !== 'magazine') document.documentElement.style.setProperty('--mag-p', '0');   // the top CD mini player glides back up
-    document.body.classList.toggle('mag-nav-away', route==='magazine');   // the bottom bar softly fades away inside the Magazine and comes back with the main page
+    document.body.classList.toggle('mag-nav-away', route==='magazine');
+    if(typeof miniMusicRefresh === 'function') miniMusicRefresh();   // the top CD swaps places with the tiny CD in the Magazine bubble   // the bottom bar softly fades away inside the Magazine and comes back with the main page
     const navMap={
         'main-league':'nav-main','league':'nav-season','weird':'nav-main',
         'settings':'nav-settings','admin':'nav-settings',

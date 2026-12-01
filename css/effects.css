@@ -3933,11 +3933,10 @@ body.perf-no-anim .mp-now-react .react-heart .heart-ic i, body.lite-mode .mp-now
 
 /* ===== v141: mini player's second home — a CD beside the HARFS bubble at the top; tap = the dock drops out of the bubble ===== */
 .hmini-cd{ position:absolute; z-index:98; width:44px; height:44px; border-radius:50%; padding:0; cursor:pointer; border:0; background:none; -webkit-tap-highlight-color:transparent;
-    left:var(--hm-cd-left,70%); top:var(--hm-cd-top,14px); translate:0 calc(66px * var(--mag-p,0)); visibility:hidden; opacity:0; transform:translateX(-46px) scale(.3) rotate(-180deg); pointer-events:none;
+    left:var(--hm-cd-left,70%); top:var(--hm-cd-top,14px); visibility:hidden; opacity:0; transform:translateX(-46px) scale(.3) rotate(-180deg); pointer-events:none;
     filter:drop-shadow(0 8px 12px rgba(0,0,0,.5));
-    transition:transform .5s cubic-bezier(.55,0,.8,.4), opacity .2s ease .25s, visibility 0s linear .5s, left .5s cubic-bezier(.22,1,.36,1), top .5s cubic-bezier(.22,1,.36,1), translate .7s cubic-bezier(.4,0,.2,1); }
-body.hmini-cd-on .hmini-cd{ visibility:visible; opacity:1; transform:none; pointer-events:auto; transition:transform .9s cubic-bezier(.34,1.5,.5,1) .05s, opacity .2s ease, visibility 0s, left .5s cubic-bezier(.22,1,.36,1), top .5s cubic-bezier(.22,1,.36,1), translate .7s cubic-bezier(.4,0,.2,1); }
-body.mag-nav-away .hmini-cd{ transition:transform .9s cubic-bezier(.34,1.5,.5,1) .05s, opacity .2s ease, visibility 0s, left .5s, top .5s, translate 0s; }   /* inside the Magazine it follows the bubbles' own eased progress */
+    transition:transform .5s cubic-bezier(.55,0,.8,.4), opacity .2s ease .25s, visibility 0s linear .5s, left .5s cubic-bezier(.22,1,.36,1), top .5s cubic-bezier(.22,1,.36,1); }
+body.hmini-cd-on .hmini-cd{ visibility:visible; opacity:1; transform:none; pointer-events:auto; transition:transform .9s cubic-bezier(.34,1.5,.5,1) .05s, opacity .2s ease, visibility 0s, left .5s cubic-bezier(.22,1,.36,1), top .5s cubic-bezier(.22,1,.36,1); }
 body.hmini-cd-on .hmini-cd:active{ transform:scale(.9); transition-duration:.12s; }
 .hmini-cd::after{ content:''; position:absolute; inset:-3px; border-radius:50%; border:1.5px solid var(--primary); opacity:0; pointer-events:none; }
 .hmini-cd.playing::after{ animation:cdRing 2.4s ease-out infinite; }
@@ -4001,3 +4000,20 @@ body.hmini-top .hmini-x{ top:auto; bottom:-13px; }
 .page-screen:not(#chat-screen):not(#ai-chat-screen)::after{ content:''; flex:none; display:block; width:100%; height:var(--hm-xb); }
 #chat-screen.page-screen, #ai-chat-screen.page-screen{ padding-bottom:calc(100px + var(--hm-xb)); padding-top:calc(96px + var(--hm-xt)); }
 body.perf-no-anim :root, :root.perf-no-anim{ transition:none; }
+
+
+/* ===== v146: in the Magazine the top CD tucks away under the HARFS bubble and a tiny CD grows inside the WEEKLY MAGAZINE bubble; tap = the mini player ===== */
+.isl-title{ transition:scale .2s cubic-bezier(.22,1,.36,1), padding-right .55s cubic-bezier(.22,1,.36,1); }
+body.hmini-icd-on .isl-title{ padding-right:46px; }
+.isl-cd{ position:absolute; right:10px; top:50%; width:26px; height:26px; margin-top:-13px; padding:0; border:0; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent;
+    visibility:hidden; opacity:0; pointer-events:none; transform:scale(.15) rotate(-140deg); filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));
+    transition:transform .45s cubic-bezier(.55,0,.8,.4), opacity .2s ease .15s, visibility 0s linear .45s; }
+body.hmini-icd-on .isl-cd{ visibility:visible; opacity:1; pointer-events:auto; transform:none; transition:transform 1s cubic-bezier(.34,1.5,.5,1) .2s, opacity .3s ease .15s, visibility 0s; }
+body.hmini-icd-on .isl-cd:active{ transform:scale(.88); transition-duration:.12s; transition-delay:0s; }
+.isl-cd .cd-disc{ position:absolute; inset:0; display:block; }
+.isl-cd .cd-disc::before{ inset:6px; }
+.isl-cd .cd-disc::after{ width:5px; height:5px; margin:-2.5px 0 0 -2.5px; box-shadow:0 0 0 1px rgba(255,255,255,.75); }
+.isl-cd .cd-gloss{ display:block; }
+.isl-cd::after{ content:''; position:absolute; inset:-3px; border-radius:50%; border:1.5px solid var(--primary); opacity:0; pointer-events:none; }
+.isl-cd.playing::after{ animation:cdRing 2.4s ease-out infinite; }
+body:not(.hmini-top) .isl-cd{ display:none; }

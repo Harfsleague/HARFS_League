@@ -1372,7 +1372,9 @@ function miniMusicRefresh(){
     document.body.classList.toggle('hmini-top', miniPos === 'top');
     const tabOut = want && !show && miniPos === 'bottom';
     document.body.classList.toggle('hmini-hidden', tabOut);                       // -> the little tab that grows out of the bar
-    document.body.classList.toggle('hmini-cd-on', want && !show && miniPos === 'top');   // -> the CD beside the HARFS bubble
+    const inMag = document.body.classList.contains('mag-nav-away');
+    document.body.classList.toggle('hmini-cd-on', want && !show && miniPos === 'top' && !inMag);    // -> the CD beside the HARFS bubble (it tucks under the bubble inside the Magazine)
+    document.body.classList.toggle('hmini-icd-on', want && !show && miniPos === 'top' && inMag);   // -> the tiny CD inside the WEEKLY MAGAZINE bubble
     if(nav){
         clearTimeout(window._hmHoleT);
         if(tabOut){ miniMusicHoleBurst(900); if(nav.style.getPropertyValue('--hm-hole-h') !== '3px') window._hmHoleT = setTimeout(() => nav.style.setProperty('--hm-hole-h','3px'), 280); }
@@ -1423,6 +1425,11 @@ function miniMusicSync(){
         rb._song = title;
     }
     miniSpin(document.querySelector('#hmini-restore .hr-spin'), playing);
+    const icd = document.getElementById('isl-cd');
+    if(icd){
+        icd.classList.toggle('playing', playing);
+        const idd = document.getElementById('isl-cd-disc'); if(idd){ idd.style.setProperty('--cv', url ? `url('${url}')` : 'none'); miniSpin(idd, playing); }
+    }
     const cdb = document.getElementById('hmini-cd');
     if(cdb){
         miniSpin(document.getElementById('hmini-cd-disc'), playing);
