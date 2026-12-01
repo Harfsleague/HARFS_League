@@ -2268,8 +2268,8 @@ body.perf-no-blur .isl-bubble, body.lite-mode .isl-bubble{ background-color:var(
 .isl-bubble:active{ scale:.92; }
 .isl-back, .isl-numslot .magazine-issue-pill{ width:44px; height:44px; border-radius:50%; font-size:.95rem; }
 /* Back on the right, the issue number on the left; both rise to flank HARFS while you scroll */
-.isl-back{ right:12px; left:auto; top:calc(100px - 66px * var(--p)); --ex:calc(var(--isl-dx,146px) * -1); --ey:calc(-66px + 66px * var(--p)); }
-.isl-numslot{ position:absolute; left:12px; top:calc(100px - 66px * var(--p)); pointer-events:none; --ex:var(--isl-dx,146px); --ey:calc(-66px + 66px * var(--p)); }
+.isl-back{ right:12px; left:auto; top:calc(100px - 18px * var(--p)); --ex:calc(var(--isl-dx,146px) * -1); --ey:calc(-66px + 18px * var(--p)); }
+.isl-numslot{ position:absolute; left:12px; top:calc(100px - 18px * var(--p)); pointer-events:none; --ex:var(--isl-dx,146px); --ey:calc(-66px + 18px * var(--p)); }
 /* title: big at first, then it shrinks and docks right under HARFS; same moving colours as the old header title */
 .isl-title{ left:50%; top:calc(103px - 8px * var(--p)); height:40px; padding:0 22px; border-radius:9999px; white-space:nowrap; cursor:default;
     --ex:0px; --ey:calc(-70px + 8px * var(--p));
@@ -3773,7 +3773,7 @@ body.perf-no-anim .mp-stage-in *, body.lite-mode .mp-stage-in *, body.perf-no-an
 .hmini.dragging{ transition:none !important; }
 body.game-fs #hmini, body.game-fs #hmini-tabwrap, body.game-fs #hmini-cd{ display:none !important; }   /* the Magazine keeps the player (v137) */
 /* a little room so the dock never covers the last rows of a page */
-body.hmini-on:not(.hmini-top) .page-screen:not(#chat-screen):not(#ai-chat-screen){ padding-bottom:176px; }
+/* room for the dock grows / shrinks smoothly (v142): see the --hm-xb / --hm-xt block at the end */
 /* the tab lives in a clipping frame whose bottom edge is the bar's top edge: it grows out from UNDER the bar (and sinks back under it), never over it */
 .hmini-tabwrap{ position:absolute; right:calc(var(--hm-rest-right,40px) - 14px); top:calc(var(--hm-rest-top,70%) - 24px); width:162px; height:61px; overflow:hidden; z-index:101; pointer-events:none;
     transition:right .6s cubic-bezier(.22,1,.36,1), top .5s cubic-bezier(.22,1,.36,1); }
@@ -3805,13 +3805,11 @@ body.hmini-top .hmini-x svg{ transform:rotate(180deg); animation:none; }
 .hmini-restore.playing::after{ animation:hrGlow 2.4s ease-in-out infinite; }
 @keyframes hrGlow{ 0%,100%{ opacity:.25; transform:scaleX(.55); } 50%{ opacity:.95; transform:scaleX(1); } }
 .hr-disc{ flex:none; position:relative; width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.62rem; color:#fff; overflow:hidden;
-    background:var(--cv,none) center/cover no-repeat, conic-gradient(from 0deg,var(--primary),var(--accent),var(--primary));
     box-shadow:0 0 12px var(--primary-glow), inset 0 0 0 1px rgba(255,255,255,.35), inset 0 1px 1px rgba(255,255,255,.5); }
+.hr-spin{ position:absolute; inset:0; border-radius:50%; will-change:transform; background:var(--cv,none) center/cover no-repeat, conic-gradient(from 0deg,var(--primary),var(--accent),var(--primary)); }
 .hr-disc::after{ content:''; position:absolute; width:6px; height:6px; border-radius:50%; background:rgba(4,8,18,.85); box-shadow:0 0 0 1px rgba(255,255,255,.4); }
 .hr-disc i{ position:relative; z-index:1; }
 .hr-disc i{ display:none; }
-.hmini-restore.playing .hr-disc{ animation:hrSpin 5.5s linear infinite; }
-@keyframes hrSpin{ to{ transform:rotate(360deg); } }
 .hr-meta{ flex:1 1 auto; display:flex; flex-direction:column; gap:3px; width:54px; max-width:54px; overflow:hidden; transition:max-width .5s cubic-bezier(.22,1,.36,1), opacity .35s ease, margin .5s cubic-bezier(.22,1,.36,1); }
 .hr-title{ width:54px; height:12px; overflow:hidden; direction:ltr; display:flex; justify-content:flex-start;
     -webkit-mask-image:linear-gradient(90deg,#000 0,#000 86%,transparent 100%); mask-image:linear-gradient(90deg,#000 0,#000 86%,transparent 100%); }
@@ -3829,7 +3827,6 @@ body.hmini-top .hmini-x svg{ transform:rotate(180deg); animation:none; }
 .hmini-restore.compact .hr-meta{ max-width:0; opacity:0; margin-inline:-3.5px; }
 /* the parts pop in one after the other as the tab grows out of the bar */
 body.hmini-hidden .hmini-restore .hr-disc{ animation-name:hrPop; animation-duration:.6s; animation-delay:.22s; animation-fill-mode:backwards; animation-timing-function:cubic-bezier(.34,1.6,.5,1); }
-body.hmini-hidden .hmini-restore.playing .hr-disc{ animation:hrPop .6s cubic-bezier(.34,1.6,.5,1) .22s backwards, hrSpin 5.5s linear .9s infinite; }
 body.hmini-hidden .hmini-restore .hr-meta, body.hmini-hidden .hmini-restore .hmini-rpx, body.hmini-hidden .hmini-restore .hr-up{ animation:hrIn .5s cubic-bezier(.22,1,.36,1) .3s backwards; }
 @keyframes hrPop{ from{ transform:scale(.2) rotate(-90deg); opacity:0; } to{ transform:none; opacity:1; } }
 @keyframes hrIn{ from{ opacity:0; transform:translateY(8px); } }
@@ -3935,22 +3932,24 @@ body.perf-no-anim .mp-now-react .react-heart .heart-ic i, body.lite-mode .mp-now
 .mp-topbar .mp-topbar-gap{ width:38px; height:38px; flex:none; visibility:hidden; }
 
 /* ===== v141: mini player's second home — a CD beside the HARFS bubble at the top; tap = the dock drops out of the bubble ===== */
-.hmini-cd{ position:absolute; z-index:98; width:42px; height:42px; border-radius:50%; padding:0; cursor:pointer; border:0; background:none; -webkit-tap-highlight-color:transparent;
+.hmini-cd{ position:absolute; z-index:98; width:44px; height:44px; border-radius:50%; padding:0; cursor:pointer; border:0; background:none; -webkit-tap-highlight-color:transparent;
     left:var(--hm-cd-left,70%); top:var(--hm-cd-top,14px); visibility:hidden; opacity:0; transform:translateX(-46px) scale(.3) rotate(-180deg); pointer-events:none;
     filter:drop-shadow(0 8px 12px rgba(0,0,0,.5));
     transition:transform .5s cubic-bezier(.55,0,.8,.4), opacity .2s ease .25s, visibility 0s linear .5s, left .5s cubic-bezier(.22,1,.36,1), top .5s cubic-bezier(.22,1,.36,1); }
 body.hmini-cd-on .hmini-cd{ visibility:visible; opacity:1; transform:none; pointer-events:auto; transition:transform .9s cubic-bezier(.34,1.5,.5,1) .05s, opacity .2s ease, visibility 0s, left .5s cubic-bezier(.22,1,.36,1), top .5s cubic-bezier(.22,1,.36,1); }
 body.hmini-cd-on .hmini-cd:active{ transform:scale(.9); transition-duration:.12s; }
-.cd-disc{ position:absolute; inset:0; border-radius:50%; overflow:hidden;
-    background:conic-gradient(from 30deg,#e5e7eb,#a5b4fc,#f5d0fe,#fde68a,#bbf7d0,#a5f3fc,#e5e7eb,#c7d2fe,#f5d0fe,#e5e7eb);
-    box-shadow:inset 0 0 0 1px rgba(255,255,255,.55), inset 0 0 8px rgba(0,0,0,.3), 0 0 14px color-mix(in srgb,var(--primary) 35%,transparent); animation:cdSpin 3.6s linear infinite; animation-play-state:paused; }
-.hmini-cd.playing .cd-disc{ animation-play-state:running; }
-.cd-disc::before{ content:''; position:absolute; inset:7px; border-radius:50%; background:var(--cv,none) center/cover no-repeat, radial-gradient(circle,color-mix(in srgb,var(--primary) 70%,#0b1220),#0b1220); box-shadow:0 0 0 1.5px rgba(255,255,255,.5), inset 0 0 6px rgba(0,0,0,.5); }
-.cd-disc::after{ content:''; position:absolute; left:50%; top:50%; width:8px; height:8px; margin:-4px 0 0 -4px; border-radius:50%; background:#0b1220; box-shadow:0 0 0 2px rgba(255,255,255,.7), inset 0 0 3px rgba(255,255,255,.4); }
-.cd-gloss{ position:absolute; inset:0; border-radius:50%; pointer-events:none; background:conic-gradient(from 0deg,transparent 0 12%,rgba(255,255,255,.55) 16%,transparent 22% 62%,rgba(255,255,255,.4) 66%,transparent 72%); mix-blend-mode:soft-light; }
-@keyframes cdSpin{ to{ transform:rotate(360deg); } }
+.hmini-cd::after{ content:''; position:absolute; inset:-3px; border-radius:50%; border:1.5px solid var(--primary); opacity:0; pointer-events:none; }
+.hmini-cd.playing::after{ animation:cdRing 2.4s ease-out infinite; }
+@keyframes cdRing{ 0%{ opacity:.65; transform:scale(.92); } 100%{ opacity:0; transform:scale(1.22); } }
+.cd-disc{ position:absolute; inset:0; border-radius:50%; overflow:hidden; will-change:transform;
+    background:repeating-radial-gradient(circle at 50% 50%,rgba(255,255,255,0) 0 1.3px,rgba(0,0,0,.10) 1.5px 2.3px),
+               conic-gradient(from 30deg,#e5e7eb,#a5b4fc,#f5d0fe,#fde68a,#bbf7d0,#a5f3fc,#e5e7eb,#c7d2fe,#f5d0fe,#e5e7eb);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.65), inset 0 0 0 3px rgba(255,255,255,.12), inset 0 0 9px rgba(0,0,0,.35), 0 0 16px color-mix(in srgb,var(--primary) 38%,transparent); }
+.cd-disc::before{ content:''; position:absolute; inset:9px; border-radius:50%; background:var(--cv,none) center/cover no-repeat, radial-gradient(circle,color-mix(in srgb,var(--primary) 70%,#0b1220),#0b1220); box-shadow:0 0 0 1.5px rgba(255,255,255,.55), 0 0 0 3.5px rgba(0,0,0,.18), inset 0 0 6px rgba(0,0,0,.5); }
+.cd-disc::after{ content:''; position:absolute; left:50%; top:50%; width:9px; height:9px; margin:-4.5px 0 0 -4.5px; border-radius:50%; background:#0b1220; box-shadow:0 0 0 2px rgba(255,255,255,.75), inset 0 0 3px rgba(255,255,255,.4); }
+.cd-gloss{ position:absolute; inset:0; border-radius:50%; pointer-events:none; background:conic-gradient(from 20deg,transparent 0 10%,rgba(255,255,255,.6) 15%,transparent 21% 60%,rgba(255,255,255,.42) 65%,transparent 71%); mix-blend-mode:soft-light; }
+.hmini-cd.bump .cd-disc{ filter:brightness(1.25); transition:filter .4s ease; }
 .hmini-cd.bump{ animation:hrBump .5s cubic-bezier(.34,1.6,.5,1); }
-body.perf-no-anim .cd-disc, body.lite-mode .cd-disc{ animation:none; }
 /* top mode: the dock hangs below the HARFS bubble and drops out of it */
 body.hmini-top .hmini{ bottom:auto; top:var(--hm-top,66px); z-index:90; transform:translateX(-50%) translateY(-60px) scale(.82,.4); transform-origin:50% 0;
     transition:transform .5s cubic-bezier(.55,0,.8,.4), opacity .22s ease .25s, top .6s cubic-bezier(.22,1,.36,1), visibility 0s linear .5s; }
@@ -3990,3 +3989,14 @@ body.hmini-top .hmini-x{ top:auto; bottom:-13px; }
 /* the liked heart stays plain white: no gold chip around it */
 .mp-now-react .react-chip.react-heart, .mp-now-react .react-chip.react-heart.mine{ background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.18); color:#fff; transition:background .35s ease, border-color .35s ease; }
 .mp-now-react .react-chip.react-heart.mine{ background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.5); }
+
+
+/* ===== v142: room for the dock opens / closes smoothly (no jump) ===== */
+@property --hm-xb{ syntax:'<length>'; inherits:true; initial-value:0px; }
+@property --hm-xt{ syntax:'<length>'; inherits:true; initial-value:0px; }
+:root{ transition:--hm-xb .65s cubic-bezier(.22,1,.36,1), --hm-xt .65s cubic-bezier(.22,1,.36,1); }
+:root.hm-dock-b{ --hm-xb:76px; }
+:root.hm-dock-t{ --hm-xt:76px; }
+.page-screen:not(#chat-screen):not(#ai-chat-screen)::after{ content:''; flex:none; display:block; width:100%; height:var(--hm-xb); }
+#chat-screen.page-screen, #ai-chat-screen.page-screen{ padding-bottom:calc(100px + var(--hm-xb)); padding-top:calc(96px + var(--hm-xt)); }
+body.perf-no-anim :root, :root.perf-no-anim{ transition:none; }

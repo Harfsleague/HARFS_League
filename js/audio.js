@@ -1275,6 +1275,22 @@ try{ miniHidden = sessionStorage.getItem('miniOpenS') !== '1'; localStorage.remo
 // Chat has its own full-height layout: the dock never opens there (it would squeeze the chat and leave an empty gap), the tab is shown instead
 function miniMusicInChat(){ return ['chat-screen','ai-chat-screen'].some(id => document.getElementById(id)?.classList.contains('active')); }
 function miniMusicEl(){ return document.getElementById('hmini'); }
+// A record that keeps turning smoothly: one endless animation that is never restarted; starting / stopping just eases its speed up / down (no jump, no glitch).
+function miniSpin(el, on){
+    if(!el || !el.animate) return;
+    if(document.body.classList.contains('perf-no-anim') || document.body.classList.contains('lite-mode')){ if(el._spin) el._spin.pause(); return; }
+    if(!el._spin){ el._spin = el.animate([{ transform:'rotate(0deg)' }, { transform:'rotate(360deg)' }], { duration: +(el.dataset.dur || 4200), iterations: Infinity, easing:'linear' }); el._spin.pause(); el._rate = 0; }
+    el._target = on ? 1 : 0;
+    if(el._ramp || el._rate === el._target) return;
+    const step = () => {
+        const a = el._spin; el._rate += (el._target - el._rate) * 0.07;
+        if(Math.abs(el._target - el._rate) < 0.01) el._rate = el._target;
+        if(el._rate > 0){ if(a.playState !== 'running') a.play(); a.playbackRate = el._rate; } else a.pause();
+        if(el._rate === el._target){ el._ramp = 0; return; }
+        el._ramp = requestAnimationFrame(step);
+    };
+    el._ramp = requestAnimationFrame(step);
+}
 function miniMusicWanted(){
     if(typeof musicPanelEnabled === 'undefined' || !musicPanelEnabled) return false;
     if(typeof loggedInTeam === 'undefined' || !loggedInTeam) return false;
@@ -1338,7 +1354,7 @@ function miniMusicRefresh(){
     const m = miniMusicEl(); if(!m) return;
     const nav = document.getElementById('bottom-navigation');
     if(nav && m.parentElement !== nav.parentElement){ nav.parentElement.appendChild(m); ['hmini-tabwrap','hmini-cd'].forEach(id => { const e0 = document.getElementById(id); if(e0) nav.parentElement.appendChild(e0); }); }   // same stacking layer as the bar, so it can slide *under* it
-    const want = miniMusicWanted(), inChat = miniMusicInChat(), show = want && !miniHidden && !inChat;
+    const want = miniMusicWanted(), show = want && !miniHidden;
     if(want) miniMusicPlace();
     document.body.classList.toggle('hmini-top', miniPos === 'top');
     const tabOut = want && !show && miniPos === 'bottom';
@@ -1350,6 +1366,8 @@ function miniMusicRefresh(){
         else nav.style.setProperty('--hm-hole-h','0px');
     }
     document.body.classList.toggle('hmini-on', show);
+    document.documentElement.classList.toggle('hm-dock-b', show && miniPos === 'bottom');   // room under the page for the dock (grows smoothly)
+    document.documentElement.classList.toggle('hm-dock-t', show && miniPos === 'top');      // top mode: room above the chat
     if(show){
         miniMusicPlace();
         if(!m.classList.contains('show')){ m.style.removeProperty('--hm-dy'); m.classList.add('show'); }
@@ -1391,8 +1409,10 @@ function miniMusicSync(){
         if(rb._song !== undefined && rb._song !== title){ rb.classList.remove('bump'); void rb.offsetWidth; rb.classList.add('bump'); setTimeout(() => rb.classList.remove('bump'), 520); }
         rb._song = title;
     }
+    miniSpin(document.querySelector('#hmini-restore .hr-spin'), playing);
     const cdb = document.getElementById('hmini-cd');
     if(cdb){
+        miniSpin(document.getElementById('hmini-cd-disc'), playing);
         cdb.classList.toggle('playing', playing);
         const cdd = document.getElementById('hmini-cd-disc'); if(cdd) cdd.style.setProperty('--cv', url ? `url('${url}')` : 'none');
         if(cdb._song !== undefined && cdb._song !== title){ cdb.classList.remove('bump'); void cdb.offsetWidth; cdb.classList.add('bump'); setTimeout(() => cdb.classList.remove('bump'), 520); }
@@ -1420,7 +1440,6 @@ function miniMusicOrbTitle(title){
 function miniMusicOrbTap(){
     const rb = document.getElementById('hmini-restore');
     if(rb && rb._drag && Date.now() - rb._drag < 450) return;        // that was the end of a pull-up, not a tap
-    if(miniMusicInChat()){ if(typeof haptic === 'function') haptic([8]); mpSheetOpen(); return; }   // Chat: straight to the Music page
     miniMusicRestore();
 }
 function miniMusicProgress(){
