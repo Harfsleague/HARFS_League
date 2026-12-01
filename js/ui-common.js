@@ -350,7 +350,10 @@ slidingPill('season-subnav', 'subnav-pill');
 //   cfg = { scroller(), head(), collapse(), room(), ring(), applicable?() }
 // ============================================================
 function pullRevealMake(cfg){
-    const C = 2 * Math.PI * 19, S = { revealed:false, measured:false, from:0, to:560, down:false, snapT:0, closing:false };
+    const C = 2 * Math.PI * 19, S = { revealed:false, measured:false, from:0, to:560, down:false, snapT:0, closing:false, armed:false };
+    // The ring only fills (and the section only opens) when the drag / scroll STARTS on the section's own bubble; scrolling from anywhere else leaves it empty.
+    const zoneOf = ()=>{ const h = cfg.head(); return (cfg.zone && cfg.zone()) || (h && (h.closest('.team-panel-section, .season-history-card') || h)); };
+    const inZone = t => { const z = zoneOf(); return !!(z && t && z.contains(t)); };
     const motionOk = ()=> !document.body.classList.contains('perf-no-anim') && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     // The ring stays EMPTY until the whole visible block (the header and what sits above the folded part) is on screen, and then fills over
     // cfg.min px of scrolling. Enough scroll room is added below so that distance always exists.
@@ -387,18 +390,19 @@ function pullRevealMake(cfg){
         if(S.down || S.revealed) return;
         const sc = cfg.scroller(); if(!sc) return;
         const p = progress(sc);
-        if(p > 0.001 && p < 1) sc.scrollTo({ top:S.from, behavior: motionOk() ? 'smooth' : 'auto' });
+        if(p > 0.001 && (p < 1 || !S.armed)) sc.scrollTo({ top:S.from, behavior: motionOk() ? 'smooth' : 'auto' });   // not pulled from the bubble: it never counts, the page just settles back
     }
     function bindTouch(sc){
         if(sc.dataset[uid]) return; sc.dataset[uid] = '1';
-        sc.addEventListener('touchstart', ()=>{ S.down = true; clearTimeout(S.snapT); }, { passive:true });
-        const up = ()=>{ S.down = false; clearTimeout(S.snapT); snapBack(); };   // finger lifted: go back at once
+        sc.addEventListener('touchstart', e=>{ S.down = true; S.armed = inZone(e.target); clearTimeout(S.snapT); }, { passive:true });
+        sc.addEventListener('wheel', e=>{ S.armed = inZone(e.target); clearTimeout(S.wheelT); S.wheelT = setTimeout(()=>{ S.armed = false; }, 260); }, { passive:true });
+        const up = ()=>{ S.down = false; clearTimeout(S.snapT); snapBack(); S.armed = false; };   // finger lifted: go back at once
         sc.addEventListener('touchend', up, { passive:true });
         sc.addEventListener('touchcancel', up, { passive:true });
     }
     function armSnap(p){                      // wheel / trackpad / momentum: no finger to wait for, only a very short pause
         clearTimeout(S.snapT);
-        if(p <= 0.001 || p >= 1) return;
+        if(p <= 0.001 || (p >= 1 && S.armed)) return;
         S.snapT = setTimeout(snapBack, 110);
     }
     function sync(){
@@ -407,11 +411,11 @@ function pullRevealMake(cfg){
         const sc = cfg.scroller(), h = cfg.head(); if(!sc || !h) return;
         bindTouch(sc);
         measure();    // every time: if anything above changed height since the last pull (table, form dots, a re-render, closing the section...) the scroll room is re-fitted so the ring can always reach full
-        const p = progress(sc);
+        const raw = progress(sc), p = S.armed ? raw : 0;      // the ring only follows a pull that started on the bubble
         const ring = cfg.ring && cfg.ring();
         if(ring) ring.style.strokeDashoffset = String(C * (1 - p));
         h.classList.toggle('pr-full', p >= 1);
-        armSnap(p);
+        armSnap(raw);
         if(p >= 1 && sc.scrollTop > 4){
             set(true, !motionOk());
             if(typeof haptic === 'function') haptic([10]);
