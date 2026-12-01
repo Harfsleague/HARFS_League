@@ -1299,6 +1299,19 @@ function miniMusicWanted(){
     if(document.getElementById('music-screen')?.classList.contains('active')) return false;   // the full player is already on screen
     return true;
 }
+// The header bubble settles after start-up (size / position animate), so the CD is placed again whenever it moves, and for the first seconds on a timer.
+(function watchHeaderForCd(){
+    let raf = 0; const again = () => { if(raf) return; raf = requestAnimationFrame(() => { raf = 0; if(miniPos === 'top') miniMusicPlace(); }); };
+    const start = () => {
+        const hd = document.getElementById('hero-logo-container'); if(!hd) return;
+        try{ new ResizeObserver(again).observe(hd); }catch(e){}
+        try{ new MutationObserver(again).observe(hd, { attributes:true, attributeFilter:['class','style'] }); }catch(e){}
+        hd.addEventListener('transitionend', again); hd.addEventListener('animationend', again);
+        window.addEventListener('resize', again);
+        let n = 0; const t = setInterval(() => { again(); if(++n > 70) clearInterval(t); }, 120);   // ~8 s
+    };
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
 function miniMusicPlace(){
     const m = miniMusicEl(), nav = document.getElementById('bottom-navigation'); if(!m || !nav) return;
     const host = m.parentElement || document.body, hr = host.getBoundingClientRect(), nr = nav.getBoundingClientRect();

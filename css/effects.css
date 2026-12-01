@@ -2268,8 +2268,8 @@ body.perf-no-blur .isl-bubble, body.lite-mode .isl-bubble{ background-color:var(
 .isl-bubble:active{ scale:.92; }
 .isl-back, .isl-numslot .magazine-issue-pill{ width:44px; height:44px; border-radius:50%; font-size:.95rem; }
 /* Back on the right, the issue number on the left; both rise to flank HARFS while you scroll */
-.isl-back{ right:12px; left:auto; top:calc(100px - 18px * var(--p)); --ex:calc(var(--isl-dx,146px) * -1); --ey:calc(-66px + 18px * var(--p)); }
-.isl-numslot{ position:absolute; left:12px; top:calc(100px - 18px * var(--p)); pointer-events:none; --ex:var(--isl-dx,146px); --ey:calc(-66px + 18px * var(--p)); }
+.isl-back{ right:12px; left:auto; top:calc(100px - 66px * var(--p)); --ex:calc(var(--isl-dx,146px) * -1); --ey:calc(-66px + 66px * var(--p)); }
+.isl-numslot{ position:absolute; left:12px; top:calc(100px - 66px * var(--p)); pointer-events:none; --ex:var(--isl-dx,146px); --ey:calc(-66px + 66px * var(--p)); }
 /* title: big at first, then it shrinks and docks right under HARFS; same moving colours as the old header title */
 .isl-title{ left:50%; top:calc(103px - 8px * var(--p)); height:40px; padding:0 22px; border-radius:9999px; white-space:nowrap; cursor:default;
     --ex:0px; --ey:calc(-70px + 8px * var(--p));
@@ -3933,10 +3933,11 @@ body.perf-no-anim .mp-now-react .react-heart .heart-ic i, body.lite-mode .mp-now
 
 /* ===== v141: mini player's second home — a CD beside the HARFS bubble at the top; tap = the dock drops out of the bubble ===== */
 .hmini-cd{ position:absolute; z-index:98; width:44px; height:44px; border-radius:50%; padding:0; cursor:pointer; border:0; background:none; -webkit-tap-highlight-color:transparent;
-    left:var(--hm-cd-left,70%); top:var(--hm-cd-top,14px); visibility:hidden; opacity:0; transform:translateX(-46px) scale(.3) rotate(-180deg); pointer-events:none;
+    left:var(--hm-cd-left,70%); top:var(--hm-cd-top,14px); translate:0 calc(66px * var(--mag-p,0)); visibility:hidden; opacity:0; transform:translateX(-46px) scale(.3) rotate(-180deg); pointer-events:none;
     filter:drop-shadow(0 8px 12px rgba(0,0,0,.5));
-    transition:transform .5s cubic-bezier(.55,0,.8,.4), opacity .2s ease .25s, visibility 0s linear .5s, left .5s cubic-bezier(.22,1,.36,1), top .5s cubic-bezier(.22,1,.36,1); }
-body.hmini-cd-on .hmini-cd{ visibility:visible; opacity:1; transform:none; pointer-events:auto; transition:transform .9s cubic-bezier(.34,1.5,.5,1) .05s, opacity .2s ease, visibility 0s, left .5s cubic-bezier(.22,1,.36,1), top .5s cubic-bezier(.22,1,.36,1); }
+    transition:transform .5s cubic-bezier(.55,0,.8,.4), opacity .2s ease .25s, visibility 0s linear .5s, left .5s cubic-bezier(.22,1,.36,1), top .5s cubic-bezier(.22,1,.36,1), translate .7s cubic-bezier(.4,0,.2,1); }
+body.hmini-cd-on .hmini-cd{ visibility:visible; opacity:1; transform:none; pointer-events:auto; transition:transform .9s cubic-bezier(.34,1.5,.5,1) .05s, opacity .2s ease, visibility 0s, left .5s cubic-bezier(.22,1,.36,1), top .5s cubic-bezier(.22,1,.36,1), translate .7s cubic-bezier(.4,0,.2,1); }
+body.mag-nav-away .hmini-cd{ transition:transform .9s cubic-bezier(.34,1.5,.5,1) .05s, opacity .2s ease, visibility 0s, left .5s, top .5s, translate 0s; }   /* inside the Magazine it follows the bubbles' own eased progress */
 body.hmini-cd-on .hmini-cd:active{ transform:scale(.9); transition-duration:.12s; }
 .hmini-cd::after{ content:''; position:absolute; inset:-3px; border-radius:50%; border:1.5px solid var(--primary); opacity:0; pointer-events:none; }
 .hmini-cd.playing::after{ animation:cdRing 2.4s ease-out infinite; }
@@ -3994,7 +3995,7 @@ body.hmini-top .hmini-x{ top:auto; bottom:-13px; }
 /* ===== v142: room for the dock opens / closes smoothly (no jump) ===== */
 @property --hm-xb{ syntax:'<length>'; inherits:true; initial-value:0px; }
 @property --hm-xt{ syntax:'<length>'; inherits:true; initial-value:0px; }
-:root{ transition:--hm-xb .65s cubic-bezier(.22,1,.36,1), --hm-xt .65s cubic-bezier(.22,1,.36,1); }
+:root{ transition:--hm-xb .9s cubic-bezier(.4,0,.2,1), --hm-xt .9s cubic-bezier(.4,0,.2,1); }
 :root.hm-dock-b{ --hm-xb:76px; }
 :root.hm-dock-t{ --hm-xt:76px; }
 .page-screen:not(#chat-screen):not(#ai-chat-screen)::after{ content:''; flex:none; display:block; width:100%; height:var(--hm-xb); }
