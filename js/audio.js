@@ -290,7 +290,7 @@ const MP_STRINGS = {
     en: {
         title:'MUSIC', upload:'Upload', selectSong:'Select a song to play', homeSub:'Benyamin Bahadori & Community',
         tabBenyamin:'Benyamin Bahadori', tabCommunity:'Community', tabAll:'All',
-        bgGlow:'Background glow', library:'Albums & Search', search:'Search song or artist...', siteDefault:'Site Default Musics', plDefault:'Default', plAlbums:'Albums', benyaminHeroTitle:'Benyamin Bahadori', benyaminHeroSub:'Mr. Love · Official Albums & Singles',
+        bgGlow:'Background glow', back:'Back', personalize:'Personalize', library:'Albums & Search', search:'Search song or artist...', siteDefault:'Site Default Musics', plDefault:'Default', plAlbums:'Albums', benyaminHeroTitle:'Benyamin Bahadori', benyaminHeroSub:'Mr. Love · Official Albums & Singles',
         tapAlbum:'Tap an album to see its songs', coverAdd:'Change cover', coverDone:'Album cover saved', coverFail:'Could not save the cover', playAll:'Play All', addBenyamin:'Add Track', addToAlbum:'Add song to this album', tracks:'tracks', track:'track',
         allAlbums:'All Albums', emptyAlbum:'No songs uploaded in this album yet. Be the first to add one!',
         emptyCommunity:'No community songs yet. Upload your favorite track!', emptySearch:'No matching songs found.',
@@ -302,7 +302,7 @@ const MP_STRINGS = {
     fa: {
         title:'حرفس میوزیک', upload:'آپلود', selectSong:'یک آهنگ برای پخش انتخاب کن', homeSub:'بنیامین بهادری و انتخاب کاربران',
         tabBenyamin:'بنیامین بهادری', tabCommunity:'کاربران', tabAll:'همه',
-        bgGlow:'افکت پس‌زمینه', library:'آلبوم‌ها و جستجو', search:'جستجوی آهنگ یا خواننده...', siteDefault:'Site Default Musics', plDefault:'پیش‌فرض', plAlbums:'آلبوم‌ها', benyaminHeroTitle:'بنیامین بهادری', benyaminHeroSub:'آقای عشق · آلبوم‌ها و تک‌آهنگ‌های رسمی',
+        bgGlow:'افکت پس‌زمینه', back:'بازگشت', personalize:'شخصی‌سازی', library:'آلبوم‌ها و جستجو', search:'جستجوی آهنگ یا خواننده...', siteDefault:'Site Default Musics', plDefault:'پیش‌فرض', plAlbums:'آلبوم‌ها', benyaminHeroTitle:'بنیامین بهادری', benyaminHeroSub:'آقای عشق · آلبوم‌ها و تک‌آهنگ‌های رسمی',
         tapAlbum:'روی یک آلبوم بزن تا آهنگ‌هایش را ببینی', coverAdd:'تغییر کاور', coverDone:'کاور آلبوم ذخیره شد', coverFail:'ذخیره‌ی کاور ناموفق بود', playAll:'پخش همه', addBenyamin:'افزودن آهنگ', addToAlbum:'افزودن آهنگ به این آلبوم', tracks:'آهنگ', track:'آهنگ',
         allAlbums:'همه آلبوم‌ها', emptyAlbum:'هنوز آهنگی در این آلبوم آپلود نشده؛ اولین نفر باش!',
         emptyCommunity:'هنوز آهنگی توسط کاربران آپلود نشده. آهنگ مورد علاقه‌ات را آپلود کن!', emptySearch:'آهنگی با این نام پیدا نشد.',
@@ -314,7 +314,7 @@ const MP_STRINGS = {
     es: {
         title:'MUSIC', upload:'Subir', selectSong:'Elige una canción', homeSub:'Benyamin Bahadori y Comunidad',
         tabBenyamin:'Benyamin Bahadori', tabCommunity:'Comunidad', tabAll:'Todas',
-        bgGlow:'Brillo de fondo', library:'Álbumes y búsqueda', search:'Buscar canción o artista...', siteDefault:'Site Default Musics', plDefault:'Predeterminadas', plAlbums:'Álbumes', benyaminHeroTitle:'Benyamin Bahadori', benyaminHeroSub:'Álbumes oficiales y sencillos',
+        bgGlow:'Brillo de fondo', back:'Atrás', personalize:'Personalizar', library:'Álbumes y búsqueda', search:'Buscar canción o artista...', siteDefault:'Site Default Musics', plDefault:'Predeterminadas', plAlbums:'Álbumes', benyaminHeroTitle:'Benyamin Bahadori', benyaminHeroSub:'Álbumes oficiales y sencillos',
         tapAlbum:'Toca un álbum para ver sus canciones', coverAdd:'Cambiar portada', coverDone:'Portada guardada', coverFail:'No se pudo guardar la portada', playAll:'Reproducir todo', addBenyamin:'Añadir canción', addToAlbum:'Añadir canción a este álbum', tracks:'canciones', track:'canción',
         allAlbums:'Todos los álbumes', emptyAlbum:'Aún no hay canciones en este álbum. ¡Sé el primero en subir una!',
         emptyCommunity:'Aún no hay canciones de la comunidad. ¡Sube tu favorita!', emptySearch:'No se encontraron canciones.',
@@ -455,7 +455,7 @@ function mpUpdateAmbient(coverUrl, playing){
     amb.dataset.url = coverUrl || '';
     const scr = document.getElementById('music-screen') || amb;      // the colours live on the page so the player frame can use them too
     const reset = () => ['--amb1','--amb2','--amb3'].forEach(k => scr.style.removeProperty(k));   // theme colours
-    if(!coverUrl){ reset(); return; }
+    if(!coverUrl || musicColorMode === 'team'){ reset(); return; }
     mpCoverPalette(coverUrl).then(pal => {
         if(amb.dataset.url !== coverUrl) return;   // the song changed meanwhile
         if(!pal){ reset(); return; }
@@ -604,6 +604,8 @@ function mpApplyStaticLabels(){
     set('mp-upload-btn-lbl','upload');
     set('mp-lib-lbl','library');
     set('mp-menu-glow-lbl','bgGlow');
+    set('mp-back-lbl','back');
+    set('mp-menu-pers-lbl','personalize');
     set('mp-tab-benyamin','tabBenyamin');
     set('mp-tab-community','tabCommunity');
     set('mp-tab-all','tabAll');
@@ -1225,6 +1227,49 @@ async function mpDeleteTrack(filename){
 //   * tiny button at its top-right -> it tucks away under the bar
 //   * tiny button at the bar's top-right -> it comes back
 // ============================================================
+// Where the mini player lives: 'bottom' = a tab growing out of the bottom bar, 'top' = a CD beside the HARFS bubble. Saved on this device.
+let miniPos = 'bottom';
+try{ miniPos = localStorage.getItem('miniPos') === 'top' ? 'top' : 'bottom'; }catch(e){}
+document.body.classList.toggle('hmini-top', miniPos === 'top');
+// Player colours: 'cover' = the glow / frame follow the album cover, 'team' = always the team colour.
+let musicColorMode = 'cover';
+try{ musicColorMode = localStorage.getItem('musicColors') === 'team' ? 'team' : 'cover'; }catch(e){}
+const MPS_TXT = {
+    en:{ title:'Personalize', pos:'Mini player', bottom:'Bottom bar', top:'Top (CD)', hint:'A tab on the bottom bar, or a CD beside the HARFS bubble at the top', col:'Player colours', cover:'Album cover', team:'Team colour' },
+    fa:{ title:'شخصی‌سازی', pos:'مینی پلیر', bottom:'نوار پایین', top:'بالا (سی‌دی)', hint:'یک زائده روی نوار پایین، یا یک سی‌دی کنار حباب حرفس در بالا', col:'رنگ پلیر', cover:'کاور آلبوم', team:'رنگ تیم' },
+    es:{ title:'Personalizar', pos:'Mini reproductor', bottom:'Barra inferior', top:'Arriba (CD)', hint:'Una pestaña en la barra inferior, o un CD junto a la burbuja HARFS arriba', col:'Colores del reproductor', cover:'Portada', team:'Color del equipo' }
+};
+function syncMusicPersonalizeUI(){
+    const L = MPS_TXT[(typeof mpLang === 'function' ? mpLang() : 'en')] || MPS_TXT.en;
+    const set = (id, k) => { const el = document.getElementById(id); if(el) el.textContent = L[k]; };
+    set('mp-pers-title','title'); set('mps-pos-lbl','pos'); set('mps-pos-bottom','bottom'); set('mps-pos-top','top'); set('mps-pos-hint','hint');
+    set('mps-col-lbl','col'); set('mps-col-cover','cover'); set('mps-col-team','team');
+    const seg = (id, val, order) => {
+        const el = document.getElementById(id); if(!el) return;
+        el.style.setProperty('--si', String(order.indexOf(val)));
+        el.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.v === val));
+    };
+    seg('mps-pos-seg', miniPos, ['bottom','top']);
+    seg('mps-col-seg', musicColorMode, ['cover','team']);
+    const g = document.getElementById('mp-pers-title'); if(g) g.textContent = L.title;
+}
+function mpSetMiniPos(v){
+    v = v === 'top' ? 'top' : 'bottom'; if(v === miniPos) return;
+    if(typeof haptic === 'function') haptic([8]);
+    miniPos = v; try{ localStorage.setItem('miniPos', v); }catch(e){}
+    document.body.classList.toggle('hmini-top', v === 'top');
+    syncMusicPersonalizeUI(); miniMusicRefresh();
+    const pill = document.getElementById('ap-music-current'); if(pill) pill.textContent = v === 'top' ? 'CD' : '';
+}
+function mpSetColorMode(v){
+    v = v === 'team' ? 'team' : 'cover'; if(v === musicColorMode) return;
+    if(typeof haptic === 'function') haptic([8]);
+    musicColorMode = v; try{ localStorage.setItem('musicColors', v); }catch(e){}
+    syncMusicPersonalizeUI();
+    const amb = document.getElementById('mp-ambient'); if(amb) amb.dataset.url = '\u0000';   // force the colours to be worked out again
+    mpSyncPlayerUI();
+}
+function mpMenuPersonalize(){ mpCloseMenu(); if(typeof openMusicSheet === 'function') openMusicSheet(); }
 let miniHidden = true;   // closed by default at every launch: only its little tab shows (opening it is remembered for this session only)
 try{ miniHidden = sessionStorage.getItem('miniOpenS') !== '1'; localStorage.removeItem('miniOpen'); }catch(e){}
 // Chat has its own full-height layout: the dock never opens there (it would squeeze the chat and leave an empty gap), the tab is shown instead
@@ -1241,6 +1286,18 @@ function miniMusicWanted(){
 function miniMusicPlace(){
     const m = miniMusicEl(), nav = document.getElementById('bottom-navigation'); if(!m || !nav) return;
     const host = m.parentElement || document.body, hr = host.getBoundingClientRect(), nr = nav.getBoundingClientRect();
+    if(miniPos === 'top'){
+        // the dock hangs below the HARFS bubble; the CD sits to its right
+        const hd = document.getElementById('hero-logo-container'), hb = hd ? hd.getBoundingClientRect() : null;
+        const hv = (hb && hb.height) ? hb : { left: hr.left + hr.width / 2 - 100, right: hr.left + hr.width / 2 + 100, top: hr.top + 12, bottom: hr.top + 56, height: 44 };
+        m.style.setProperty('--hm-top', Math.round(hv.bottom - hr.top + 10) + 'px');
+        const cd = document.getElementById('hmini-cd');
+        if(cd){
+            cd.style.setProperty('--hm-cd-left', Math.round(Math.min(hv.right - hr.left + 10, hr.width - 52)) + 'px');
+            cd.style.setProperty('--hm-cd-top', Math.round(hv.top - hr.top + (hv.height - 42) / 2) + 'px');
+        }
+        return;
+    }
     // in Season the little Season / CUP bar sits above the bottom bar: the dock glides up to sit above that one
     let bottom = hr.bottom - nr.top + 10;
     const sub = document.getElementById('season-subnav');
@@ -1251,15 +1308,15 @@ function miniMusicPlace(){
     }
     m.style.setProperty('--hm-bottom', Math.max(60, Math.round(bottom)) + 'px');
     m.style.setProperty('--hm-tuck', Math.round(hr.bottom - nr.top + 24) + 'px');
-    // the tab grows out of the bar's top edge (outside the bar, because the bar clips what pokes out of it): centred, and in Season it steps aside to the Profile end
-    const rb = document.getElementById('hmini-restore');
-    if(rb){
+    // the tab grows out from UNDER the bar's top edge: centred, and in Season it steps aside to the Profile end
+    const rb = document.getElementById('hmini-restore'), wrap = document.getElementById('hmini-tabwrap');
+    if(rb && wrap){
         const tight = document.body.classList.contains('season-subnav-on');
         rb.classList.toggle('compact', tight);
         const w = tight ? 82 : 134;
         const right = tight ? (hr.right - nr.right + 30) : (hr.right - (nr.left + nr.width / 2) - w / 2);
-        rb.style.setProperty('--hm-rest-right', Math.round(right) + 'px');
-        rb.style.setProperty('--hm-rest-top', Math.round(nr.top - hr.top - 34) + 'px');      // 42px tall: 34px above the bar, 8px tucked into it
+        wrap.style.setProperty('--hm-rest-right', Math.round(right) + 'px');
+        wrap.style.setProperty('--hm-rest-top', Math.round(nr.top - hr.top - 34) + 'px');      // 37px tall: 34px above the bar, 3px tucked into it
     }
 }
 // The bar's top edge is cut away under the tab (CSS mask hole) so the tab and the bar are one piece of glass. The hole follows the tab while it slides (Season <-> elsewhere).
@@ -1280,13 +1337,16 @@ function miniMusicHoleBurst(ms){
 function miniMusicRefresh(){
     const m = miniMusicEl(); if(!m) return;
     const nav = document.getElementById('bottom-navigation');
-    if(nav && m.parentElement !== nav.parentElement){ nav.parentElement.appendChild(m); const rb0 = document.getElementById('hmini-restore'); if(rb0) nav.parentElement.appendChild(rb0); }   // same stacking layer as the bar, so it can slide *under* it
+    if(nav && m.parentElement !== nav.parentElement){ nav.parentElement.appendChild(m); ['hmini-tabwrap','hmini-cd'].forEach(id => { const e0 = document.getElementById(id); if(e0) nav.parentElement.appendChild(e0); }); }   // same stacking layer as the bar, so it can slide *under* it
     const want = miniMusicWanted(), inChat = miniMusicInChat(), show = want && !miniHidden && !inChat;
     if(want) miniMusicPlace();
-    document.body.classList.toggle('hmini-hidden', want && !show);                // -> the little "bring it back" button on the bar
+    document.body.classList.toggle('hmini-top', miniPos === 'top');
+    const tabOut = want && !show && miniPos === 'bottom';
+    document.body.classList.toggle('hmini-hidden', tabOut);                       // -> the little tab that grows out of the bar
+    document.body.classList.toggle('hmini-cd-on', want && !show && miniPos === 'top');   // -> the CD beside the HARFS bubble
     if(nav){
         clearTimeout(window._hmHoleT);
-        if(want && !show){ miniMusicHoleBurst(900); if(nav.style.getPropertyValue('--hm-hole-h') !== '3px') window._hmHoleT = setTimeout(() => nav.style.setProperty('--hm-hole-h','3px'), 280); }
+        if(tabOut){ miniMusicHoleBurst(900); if(nav.style.getPropertyValue('--hm-hole-h') !== '3px') window._hmHoleT = setTimeout(() => nav.style.setProperty('--hm-hole-h','3px'), 280); }
         else nav.style.setProperty('--hm-hole-h','0px');
     }
     document.body.classList.toggle('hmini-on', show);
@@ -1330,6 +1390,13 @@ function miniMusicSync(){
         const dc = document.getElementById('hmini-rdisc'); if(dc){ dc.style.setProperty('--cv', url ? `url('${url}')` : 'none'); dc.classList.toggle('has-cover', !!url); }
         if(rb._song !== undefined && rb._song !== title){ rb.classList.remove('bump'); void rb.offsetWidth; rb.classList.add('bump'); setTimeout(() => rb.classList.remove('bump'), 520); }
         rb._song = title;
+    }
+    const cdb = document.getElementById('hmini-cd');
+    if(cdb){
+        cdb.classList.toggle('playing', playing);
+        const cdd = document.getElementById('hmini-cd-disc'); if(cdd) cdd.style.setProperty('--cv', url ? `url('${url}')` : 'none');
+        if(cdb._song !== undefined && cdb._song !== title){ cdb.classList.remove('bump'); void cdb.offsetWidth; cdb.classList.add('bump'); setTimeout(() => cdb.classList.remove('bump'), 520); }
+        cdb._song = title;
     }
     miniPx('hmini-rpx', playing && document.body.classList.contains('hmini-hidden'));
     miniMusicProgress();
@@ -1427,6 +1494,7 @@ function miniMusicExpand(){ mpSheetOpen(); }
         if(!el) return;
         let y0 = 0, dy = 0, id = null, t0 = 0, prepared = false, top0 = 0;
         el.addEventListener('pointerdown', e => {
+            if(document.body.classList.contains('hmini-top') && el === document.getElementById('hmini-pill')) return;
             if(e.target.closest && e.target.closest('button') && e.target.closest('button') !== el) return;     // the dock's own buttons keep their taps
             id = e.pointerId; y0 = e.clientY; dy = 0; t0 = Date.now(); prepared = false;
             const host = m.parentElement || document.body;
@@ -1458,7 +1526,8 @@ function miniMusicExpand(){ mpSheetOpen(); }
     const pill = document.getElementById('hmini-pill');
     wire(pill, m);
     if(pill) pill.addEventListener('click', e => {
-        if(e.target.closest('.hmini-btn, .hmini-cover')) return;                          // prev / play / next keep their own jobs
+        const path = e.composedPath ? e.composedPath() : [e.target];
+        if(path.some(n => n && n.classList && (n.classList.contains('hmini-btn') || n.classList.contains('hmini-cover')))) return;   // prev / play / next keep their own jobs (their icons are re-drawn on tap, so look at the path, not the target)
         if(pill._drag && Date.now() - pill._drag < 450) return;             // the end of a pull-up, not a tap
         if(typeof haptic === 'function') haptic([8]);
         mpSheetOpen();

@@ -66,9 +66,10 @@
 
 <!-- Mini music player: a small tab that grows out of the top edge of the bottom bar (disc / cover, scrolling song name, pixel equaliser) while HARFS Music is on.
      Tap it = the dock with the controls opens (in Chat it opens the Music page); pull it up = full-screen Music page. The tiny button on the dock tucks it away again. It also stays inside the Magazine. -->
-<button type="button" class="hmini-restore" id="hmini-restore" onclick="miniMusicOrbTap()" aria-label="HARFS Music"><span class="hr-fil hr-fil-l" aria-hidden="true"></span><span class="hr-fil hr-fil-r" aria-hidden="true"></span><span class="hr-disc" id="hmini-rdisc" aria-hidden="true"><i class="fas fa-music"></i></span><span class="hr-meta" aria-hidden="true"><span class="hr-title"><span class="hr-title-in" id="hmini-rtitle" dir="auto"></span></span><span class="hr-prog"><i id="hmini-rfill"></i></span></span><span class="hmini-rpx pl-px" id="hmini-rpx" aria-hidden="true"></span><i class="fas fa-chevron-up hr-up" aria-hidden="true"></i></button>
+<div class="hmini-tabwrap" id="hmini-tabwrap"><button type="button" class="hmini-restore" id="hmini-restore" onclick="miniMusicOrbTap()" aria-label="HARFS Music"><span class="hr-fil hr-fil-l" aria-hidden="true"></span><span class="hr-fil hr-fil-r" aria-hidden="true"></span><span class="hr-disc" id="hmini-rdisc" aria-hidden="true"><i class="fas fa-music"></i></span><span class="hr-meta" aria-hidden="true"><span class="hr-title"><span class="hr-title-in" id="hmini-rtitle" dir="auto"></span></span><span class="hr-prog"><i id="hmini-rfill"></i></span></span><span class="hmini-rpx pl-px" id="hmini-rpx" aria-hidden="true"></span><i class="fas fa-chevron-up hr-up" aria-hidden="true"></i></button></div>
+<button type="button" class="hmini-cd" id="hmini-cd" onclick="miniMusicOrbTap()" aria-label="HARFS Music"><span class="cd-disc" id="hmini-cd-disc"></span><span class="cd-gloss"></span></button>
 <div class="hmini" id="hmini" aria-hidden="true">
-    <button type="button" class="hmini-x" onclick="miniMusicHide()" aria-label="Hide mini player"><i class="fas fa-chevron-down"></i></button>
+    <button type="button" class="hmini-x" onclick="miniMusicHide()" aria-label="Hide mini player"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
     <div class="hmini-pill" id="hmini-pill">
         <span class="hmini-grab" aria-hidden="true"></span>
         <button type="button" class="hmini-cover" id="hmini-cover" onclick="miniMusicExpand('cover')" aria-label="Open Music"><i class="fas fa-music"></i></button>
@@ -245,16 +246,22 @@
         <div class="team-picker-title">Music</div>
 
         <div class="ap-card">
-        <div class="appearance-section-label"><i class="fas fa-puzzle-piece"></i><span id="ap-lbl-features">Features</span></div>
-        <div class="perf-option-row" onclick="toggleMusicPanelVisibility()" style="cursor:pointer;">
-            <div class="perf-option-icon"><i class="fas fa-music"></i></div>
-            <div class="perf-option-textcol">
-                <span class="perf-option-title"><span id="music-panel-toggle-lbl">HARFS Music</span> <span class="beta-pill">BETA</span></span>
-                <span class="perf-option-sub">Adds the Music section to the Home page</span>
+        <div class="appearance-section-label"><i class="fas fa-sliders"></i><span id="mp-pers-title">Personalize</span></div>
+        <div class="mps-block">
+            <div class="mps-label"><i class="fas fa-music"></i><span id="mps-pos-lbl">Mini player</span></div>
+            <div class="mp-pl-seg mps-seg" id="mps-pos-seg" style="--si:0"><i aria-hidden="true"></i>
+                <button type="button" data-v="bottom" class="active" onclick="mpSetMiniPos('bottom')"><span id="mps-pos-bottom">Bottom bar</span></button>
+                <button type="button" data-v="top" onclick="mpSetMiniPos('top')"><span id="mps-pos-top">Top (CD)</span></button>
             </div>
-            <div class="perf-toggle" id="music-panel-toggle"></div>
+            <div class="mps-hint" id="mps-pos-hint">A tab on the bottom bar, or a CD beside the HARFS bubble at the top</div>
         </div>
-        <div class="ap-collapse" id="music-glow-wrap"><div class="ap-collapse-in">
+        <div class="mps-block">
+            <div class="mps-label"><i class="fas fa-palette"></i><span id="mps-col-lbl">Player colours</span></div>
+            <div class="mp-pl-seg mps-seg" id="mps-col-seg" style="--si:0"><i aria-hidden="true"></i>
+                <button type="button" data-v="cover" class="active" onclick="mpSetColorMode('cover')"><span id="mps-col-cover">Album cover</span></button>
+                <button type="button" data-v="team" onclick="mpSetColorMode('team')"><span id="mps-col-team">Team colour</span></button>
+            </div>
+        </div>
         <div class="perf-option-row" id="music-glow-row" onclick="toggleMusicAmbient()" style="cursor:pointer;">
             <div class="perf-option-icon"><i class="fas fa-sun"></i></div>
             <div class="perf-option-textcol">
@@ -263,7 +270,6 @@
             </div>
             <div class="perf-toggle on" id="music-ambient-toggle"></div>
         </div>
-        </div></div>
         </div>
     </div>
 </div>
@@ -1251,7 +1257,7 @@
         <div class="mp-ambient" id="mp-ambient" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="mp-wrap">
             <div class="mp-topbar">
-                <button type="button" class="mp-menu-btn mp-back-btn" onclick="mpSheetClose()" aria-label="Close"><i class="fas fa-chevron-down"></i></button>
+                <span class="mp-topbar-gap" aria-hidden="true"></span>
                 <div class="mp-topbar-title">
                     <i class="fas fa-headphones"></i>
                     <span id="mp-header-title">MUSIC</span>
@@ -1259,7 +1265,7 @@
                 <div class="mp-menu-wrap">
                     <button type="button" class="mp-menu-btn" id="mp-menu-btn" onclick="mpToggleMenu(event)" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><i class="fas fa-ellipsis"></i></button>
                     <div class="mp-menu-pop" id="mp-menu-pop" role="menu" onclick="event.stopPropagation()">
-                        <button type="button" class="mp-menu-item" id="mp-upload-btn" role="menuitem" onclick="mpMenuUpload()"><i class="fas fa-cloud-arrow-up"></i><span id="mp-upload-btn-lbl">Upload</span></button>
+                        <button type="button" class="mp-menu-item" role="menuitem" onclick="mpMenuPersonalize()"><i class="fas fa-sliders"></i><span id="mp-menu-pers-lbl">Personalize</span></button>
                         <button type="button" class="mp-menu-item" role="menuitem" onclick="toggleMusicAmbient()"><i class="fas fa-sun"></i><span id="mp-menu-glow-lbl">Background glow</span><span class="perf-toggle on mp-menu-tg" id="mp-menu-ambient-toggle"></span></button>
                     </div>
                 </div>
@@ -1307,6 +1313,10 @@
                         </div>
                     </div>
                 </div>
+            </div>
+            <div class="mp-foot">
+                <button type="button" class="mp-foot-btn" onclick="mpSheetClose()"><i class="fas fa-chevron-down"></i><span id="mp-back-lbl">Back</span></button>
+                <button type="button" class="mp-foot-btn" id="mp-upload-btn" onclick="mpMenuUpload()"><i class="fas fa-cloud-arrow-up"></i><span id="mp-upload-btn-lbl">Upload</span></button>
             </div>
         </div>
         <!-- soft blur veil: sharpens away when the page opens -->

@@ -495,10 +495,10 @@ function toggleAiAssistant(){
 syncAiAssistantUI(); // apply the saved choice on startup
 
 // ============================================================
-// HARFS MUSIC (BETA) — Appearance → Beta. Off by default for everyone; switching it on adds the Music section to the Home page.
+// HARFS MUSIC — always on (it used to be a beta switch). Settings: Appearance → Music.
 // Saved on this device ('musicBeta' = 'on').
 // ============================================================
-let musicPanelEnabled = localStorage.getItem('musicBeta') === 'on';
+let musicPanelEnabled = true;   // HARFS Music is a normal feature now (no beta switch)
 function isMusicAdmin(){   // kept for older callers; the beta switch (not the account) now decides who sees Music
     return true;
 }
@@ -507,13 +507,8 @@ function syncMusicPanelUI(instant){
     const t = document.getElementById('music-panel-toggle');
     if(t) t.classList.toggle('on', musicPanelEnabled);
     if(typeof miniMusicRefresh === 'function') miniMusicRefresh();
-    // the background-glow option only exists while HARFS Music is on — it slides open / closed smoothly
-    const pill = document.getElementById('ap-music-current'); if(pill) pill.textContent = musicPanelEnabled ? 'On' : 'Off';
-    ['music-glow-wrap'].forEach(id => {
-        const wrap = document.getElementById(id); if(!wrap) return;
-        if(instant){ wrap.classList.add('ap-collapse-instant'); wrap.classList.toggle('open', musicPanelEnabled); void wrap.offsetWidth; requestAnimationFrame(() => wrap.classList.remove('ap-collapse-instant')); }
-        else wrap.classList.toggle('open', musicPanelEnabled);
-    });
+    const pill = document.getElementById('ap-music-current'); if(pill) pill.textContent = (typeof miniPos !== 'undefined' && miniPos === 'top') ? 'CD' : '';
+    if(typeof syncMusicPersonalizeUI === 'function') syncMusicPersonalizeUI();
 }
 function toggleMusicPanelVisibility(){
     haptic([8]);

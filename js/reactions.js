@@ -133,7 +133,7 @@ function reactionRowHtml(id, heartOnly){
     if(heartOnly){   // HARFS Music now-playing row: one heart. Tap = like / unlike (animated); WHO liked is shown only while you hold it
         const H = '\u2764\uFE0F', hasMine = mine === H;
         const q = JSON.stringify(String(id)).replace(/"/g, '&quot;');
-        return `<div class="react-chips"><button class="react-chip react-heart${hasMine?' mine':''}${held===H?' who-open':''}" data-react-id="${escapeHtml(String(id))}" data-react-emoji="${H}" aria-label="Heart" onclick="reactChipClick(${q},'${H}')"><span class="heart-ic"><i class="far fa-heart h-off"></i><i class="fas fa-heart h-on"></i></span></button></div>`;
+        return `<div class="react-chips"><button class="react-chip react-heart${hasMine?' mine':''}${held===H?' who-open':''}" data-react-id="${escapeHtml(String(id))}" data-react-emoji="${H}" aria-label="Heart" onclick="reactChipClick(${q},'${H}')"><span class="heart-ic"><svg class="h-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5l-1.4-1.3C5.4 14.5 2 11.4 2 7.6 2 4.5 4.4 2.2 7.5 2.2c1.7 0 3.4.8 4.5 2.1 1.1-1.3 2.8-2.1 4.5-2.1 3.1 0 5.5 2.3 5.5 5.4 0 3.8-3.4 6.9-8.6 11.6L12 20.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg><svg class="h-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5l-1.4-1.3C5.4 14.5 2 11.4 2 7.6 2 4.5 4.4 2.2 7.5 2.2c1.7 0 3.4.8 4.5 2.1 1.1-1.3 2.8-2.1 4.5-2.1 3.1 0 5.5 2.3 5.5 5.4 0 3.8-3.4 6.9-8.6 11.6L12 20.5z" fill="currentColor"/></svg></span></button></div>`;
     }
     // Every reaction chip shows WHO reacted, permanently: up to 3 tiny avatars (+N for the rest).
     const chips = Object.keys(counts).sort((a,b)=>counts[b]-counts[a]).map(e=>{
