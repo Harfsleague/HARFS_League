@@ -1228,16 +1228,16 @@ async function mpDeleteTrack(filename){
 //   * tiny button at the bar's top-right -> it comes back
 // ============================================================
 // Where the mini player lives: 'bottom' = a tab growing out of the bottom bar, 'top' = a CD beside the HARFS bubble. Saved on this device.
-let miniPos = 'bottom';
-try{ miniPos = localStorage.getItem('miniPos') === 'top' ? 'top' : 'bottom'; }catch(e){}
+let miniPos = 'top';   // default: the CD beside the HARFS bubble
+try{ miniPos = localStorage.getItem('miniPos') === 'bottom' ? 'bottom' : 'top'; }catch(e){}
 document.body.classList.toggle('hmini-top', miniPos === 'top');
 // Player colours: 'cover' = the glow / frame follow the album cover, 'team' = always the team colour.
-let musicColorMode = 'cover';
-try{ musicColorMode = localStorage.getItem('musicColors') === 'team' ? 'team' : 'cover'; }catch(e){}
+let musicColorMode = 'team';   // default: the glow follows the theme colour ('cover' = follows the album cover)
+try{ musicColorMode = localStorage.getItem('musicColors') === 'cover' ? 'cover' : 'team'; }catch(e){}
 const MPS_TXT = {
-    en:{ title:'Personalize', pos:'Mini player', bottom:'Bottom bar', top:'Top (CD)', hint:'A tab on the bottom bar, or a CD beside the HARFS bubble at the top', col:'Player colours', cover:'Album cover', team:'Team colour' },
-    fa:{ title:'شخصی‌سازی', pos:'مینی پلیر', bottom:'نوار پایین', top:'بالا (سی‌دی)', hint:'یک زائده روی نوار پایین، یا یک سی‌دی کنار حباب حرفس در بالا', col:'رنگ پلیر', cover:'کاور آلبوم', team:'رنگ تیم' },
-    es:{ title:'Personalizar', pos:'Mini reproductor', bottom:'Barra inferior', top:'Arriba (CD)', hint:'Una pestaña en la barra inferior, o un CD junto a la burbuja HARFS arriba', col:'Colores del reproductor', cover:'Portada', team:'Color del equipo' }
+    en:{ title:'Personalize', pos:'Mini player', bottom:'Bottom bar', top:'Top (CD)', hint:'A tab on the bottom bar, or a CD beside the HARFS bubble at the top', col:'Player colours', cover:'Album cover', team:'Theme colour' },
+    fa:{ title:'شخصی‌سازی', pos:'مینی پلیر', bottom:'نوار پایین', top:'بالا (سی‌دی)', hint:'یک زائده روی نوار پایین، یا یک سی‌دی کنار حباب حرفس در بالا', col:'رنگ پلیر', cover:'کاور آلبوم', team:'تم کالر' },
+    es:{ title:'Personalizar', pos:'Mini reproductor', bottom:'Barra inferior', top:'Arriba (CD)', hint:'Una pestaña en la barra inferior, o un CD junto a la burbuja HARFS arriba', col:'Colores del reproductor', cover:'Portada', team:'Color del tema' }
 };
 function syncMusicPersonalizeUI(){
     const L = MPS_TXT[(typeof mpLang === 'function' ? mpLang() : 'en')] || MPS_TXT.en;

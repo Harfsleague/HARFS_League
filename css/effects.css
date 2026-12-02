@@ -4003,9 +4003,7 @@ body.perf-no-anim :root, :root.perf-no-anim{ transition:none; }
 
 
 /* ===== v146: in the Magazine the top CD tucks away under the HARFS bubble and a tiny CD grows inside the WEEKLY MAGAZINE bubble; tap = the mini player ===== */
-.isl-title{ transition:scale .2s cubic-bezier(.22,1,.36,1), padding-right .55s cubic-bezier(.22,1,.36,1); }
-body.hmini-icd-on .isl-title{ padding-right:46px; }
-.isl-cd{ position:absolute; right:10px; top:50%; width:26px; height:26px; margin-top:-13px; padding:0; border:0; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent;
+.isl-cd{ position:absolute; right:-5px; top:50%; width:26px; height:26px; margin-top:-13px; padding:0; border:0; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent;
     visibility:hidden; opacity:0; pointer-events:none; transform:scale(.15) rotate(-140deg); filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));
     transition:transform .45s cubic-bezier(.55,0,.8,.4), opacity .2s ease .15s, visibility 0s linear .45s; }
 body.hmini-icd-on .isl-cd{ visibility:visible; opacity:1; pointer-events:auto; transform:none; transition:transform 1s cubic-bezier(.34,1.5,.5,1) .2s, opacity .3s ease .15s, visibility 0s; }
