@@ -1335,7 +1335,7 @@ magazineIslandSync();
 
 // ---- Island bubbles while scrolling: leaving the top of the page glides the three bubbles to their docked spots (and back when you return to the top)
 //      with ONE soft, timed ease instead of following the scroll distance 1:1, so a flick or a stuttering scroll can't make them jitter. ----
-function islSetP(layer, v){ layer._pv = v; layer.style.setProperty('--p', v.toFixed(4)); }
+function islSetP(layer, v){ layer._pv = v; layer.style.setProperty('--p', v.toFixed(4)); if(typeof miniMusicPlace === 'function' && document.body.classList.contains('hmini-on') && document.body.classList.contains('hmini-top')) miniMusicPlace(); }   // the open mini player stays under the bubble
 function islSnap(layer){ if(layer._raf){ cancelAnimationFrame(layer._raf); layer._raf = 0; } layer._pt = 0; islSetP(layer, 0); }
 function islFollow(layer, y){
     if(layer.classList.contains('leaving')) return;

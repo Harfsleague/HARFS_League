@@ -1319,9 +1319,17 @@ function miniMusicPlace(){
         // the dock hangs below the HARFS bubble; the CD sits to its right
         const hd = document.getElementById('hero-logo-container'), hb = hd ? hd.getBoundingClientRect() : null;
         const hv = (hb && hb.height) ? hb : { left: hr.left + hr.width / 2 - 100, right: hr.left + hr.width / 2 + 100, top: hr.top + 12, bottom: hr.top + 56, height: 44 };
-        m.style.setProperty('--hm-top', Math.round(hv.bottom - hr.top + 10) + 'px');
+        let dockTop = hv.bottom - hr.top + 10;
+        // inside the Magazine the WEEKLY MAGAZINE bubble hangs right under HARFS: the dock goes under that bubble (it follows the bubble while it shrinks on scroll)
+        if(document.body.classList.contains('mag-nav-away')){
+            const tt = document.querySelector('#mag-isl .isl-title'), tr = tt ? tt.getBoundingClientRect() : null;
+            if(tr && tr.height) dockTop = Math.max(dockTop, tr.bottom - hr.top + 8);
+        }
+        m.style.setProperty('--hm-top', Math.round(dockTop) + 'px');
         const cd = document.getElementById('hmini-cd');
         if(cd){
+            // while the CD is tucked away its place is set instantly (no sliding across the screen); it only glides once it is out
+            if(!document.body.classList.contains('hmini-cd-on')){ cd.classList.add('cd-snap'); clearTimeout(cd._snapT); cd._snapT = setTimeout(() => cd.classList.remove('cd-snap'), 1200); }
             cd.style.setProperty('--hm-cd-left', Math.round(Math.min(hv.right - hr.left + 10, hr.width - 52)) + 'px');
             cd.style.setProperty('--hm-cd-top', Math.round(hv.top - hr.top + (hv.height - 42) / 2) + 'px');
         }
@@ -1373,6 +1381,9 @@ function miniMusicRefresh(){
     const tabOut = want && !show && miniPos === 'bottom';
     document.body.classList.toggle('hmini-hidden', tabOut);                       // -> the little tab that grows out of the bar
     const inMag = document.body.classList.contains('mag-nav-away');
+    // the WEEKLY MAGAZINE bubble is still gliding out while the Magazine opens: keep placing the dock under it until it has settled
+    clearInterval(window._hmMagT);
+    if(inMag && want && miniPos === 'top'){ let n = 0; window._hmMagT = setInterval(() => { miniMusicPlace(); if(++n > 14) clearInterval(window._hmMagT); }, 90); }
     document.body.classList.toggle('hmini-cd-on', want && !show && miniPos === 'top' && !inMag);    // -> the CD beside the HARFS bubble (it tucks under the bubble inside the Magazine)
     document.body.classList.toggle('hmini-icd-on', want && !show && miniPos === 'top' && inMag);   // -> the tiny CD inside the WEEKLY MAGAZINE bubble
     if(nav){

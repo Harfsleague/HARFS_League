@@ -4015,3 +4015,13 @@ body.hmini-icd-on .isl-cd:active{ transform:scale(.88); transition-duration:.12s
 .isl-cd::after{ content:''; position:absolute; inset:-3px; border-radius:50%; border:1.5px solid var(--primary); opacity:0; pointer-events:none; }
 .isl-cd.playing::after{ animation:cdRing 2.4s ease-out infinite; }
 body:not(.hmini-top) .isl-cd{ display:none; }
+
+
+/* ===== v148: CD / mini player fixes ===== */
+/* 1) the tiny CD sits fully INSIDE the WEEKLY MAGAZINE bubble (it used to overhang its right edge) */
+.isl-cd{ right:7px; }
+/* 2) the top CD: while it is tucked away its position changes instantly, so the first time it appears it comes out of the HARFS bubble instead of sliding in from elsewhere */
+.hmini-cd.cd-snap, body.hmini-cd-on .hmini-cd.cd-snap{ transition-property:transform, opacity, visibility; }
+/* 3) inside the Magazine the open mini player follows the WEEKLY MAGAZINE bubble closely, so the two never overlap while it shrinks on scroll */
+body.hmini-top.mag-nav-away .hmini{ transition:transform .5s cubic-bezier(.55,0,.8,.4), opacity .22s ease .25s, top .12s linear, visibility 0s linear .5s; }
+body.hmini-top.mag-nav-away .hmini.show{ transition:transform .8s cubic-bezier(.34,1.35,.5,1), opacity .2s ease, top .12s linear, visibility 0s; }
