@@ -4025,3 +4025,8 @@ body:not(.hmini-top) .isl-cd{ display:none; }
 /* 3) inside the Magazine the open mini player follows the WEEKLY MAGAZINE bubble closely, so the two never overlap while it shrinks on scroll */
 body.hmini-top.mag-nav-away .hmini{ transition:transform .5s cubic-bezier(.55,0,.8,.4), opacity .22s ease .25s, top .12s linear, visibility 0s linear .5s; }
 body.hmini-top.mag-nav-away .hmini.show{ transition:transform .8s cubic-bezier(.34,1.35,.5,1), opacity .2s ease, top .12s linear, visibility 0s; }
+
+
+/* ===== v149 ===== */
+/* Magazine: while the mini player sits at the bottom the back-to-top arrow rides above it (--hm-xb grows / shrinks smoothly with the dock) */
+.mag-top-fab{ bottom:calc(92px + var(--hm-xb, 0px)); }

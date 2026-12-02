@@ -388,6 +388,7 @@ function pullRevealMake(cfg){
     const progress = sc => Math.max(0, Math.min(1, (sc.scrollTop - S.from) / Math.max(1, S.to - S.from)));
     function snapBack(){
         if(S.down || S.revealed) return;
+        if(cfg.applicable && !cfg.applicable()) return;   // e.g. Season > CUP: this section is not on screen, so lifting a finger must never pull the page back up
         const sc = cfg.scroller(); if(!sc) return;
         const p = progress(sc);
         if(p > 0.001 && (p < 1 || !S.armed)) sc.scrollTo({ top:S.from, behavior: motionOk() ? 'smooth' : 'auto' });   // not pulled from the bubble: it never counts, the page just settles back
