@@ -1,7 +1,7 @@
 # Liquid Glass (v151+)
 
-The four glass capsules (top HARFS capsule, bottom nav, season sub-nav, music mini-bar) use real
-Liquid Glass: frost + light bending at the rim (Chromium) + a lit rim, drawn by a **vanilla build of
+These surfaces use real
+Liquid Glass: the four capsules (HARFS, bottom nav, season sub-nav, music mini-bar), the sliding nav highlight pills, the magazine island bubbles + issue drop-down, floating buttons (back-to-top, chat jump, game buttons), the chat bar and the reaction pop-up. Frost + light bending at the rim (Chromium) + a lit rim, drawn by a **vanilla build of
 [Glisse](https://github.com/0kzh/glisse) 1.0.2** (MIT, React removed, classes/vars renamed `lg-*` -> `hg-*`).
 
 | File | Role |
@@ -16,4 +16,6 @@ Behaviour
 - Chrome / Edge / Android: light really bends at the rim. Safari / Firefox: frost + lit rim, no bend (a Glisse limitation).
 - Honors `prefers-reduced-transparency` / `prefers-contrast` (solid surface).
 
-Adding another glass surface: add `{ id:'my-element' }` to `TARGETS` in `js/glass-init.js` and add its selector to the two lists in the "HG" CSS block. The element needs a `border-radius` (the glass takes its shape from it).
+Adding another glass surface: add `{ sel:'#my-element' }` to `TARGETS` in `js/glass-init.js` and The element needs a `border-radius` (the glass takes its shape from it).
+
+Scrolling cards, sheets and modals stay flat on purpose (the app targets a locked frame rate there).

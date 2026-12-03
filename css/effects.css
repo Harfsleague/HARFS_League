@@ -4169,3 +4169,20 @@ body.hg-on:not(.lite-mode):not(.perf-no-shadow) :is(
 ){
     box-shadow:0 10px 30px -8px rgba(0,0,0,0.5) !important;
 }
+
+/* HG, every other glass surface (floating chrome attached by js/glass-init.js).
+   Frosted by default; the nav highlight pills are clear + tinted. Shape, size and motion stay the app's. */
+body.hg-on:not(.lite-mode):not(.perf-no-blur) .hg-glass{
+    background-color:var(--hg-glass) !important;
+    background-image:var(--hg-rim,none) !important;
+    background-size:100% 100% !important;
+    -webkit-backdrop-filter:blur(var(--hg-blur,3px)) var(--hg-filter,var(--hg-finish)) !important;
+    backdrop-filter:blur(var(--hg-blur,3px)) var(--hg-filter,var(--hg-finish)) !important;
+    border-color:transparent !important;
+}
+body.hg-on:not(.lite-mode):not(.perf-no-blur) .hg-glass[data-variant="clear"]{ background-color:var(--hg-glass-clear) !important; }
+body.hg-on:not(.lite-mode):not(.perf-no-blur) .hg-glass[data-tint]{ background-color:color-mix(in srgb,var(--hg-tint) 86%,transparent) !important; }
+body.hg-on:not(.lite-mode):not(.perf-no-blur) .hg-glass[data-tint][data-variant="clear"]{ background-color:color-mix(in srgb,var(--hg-tint) 70%,transparent) !important; }
+body.hg-on:not(.lite-mode):not(.perf-no-shadow) .hg-glass{ box-shadow:0 8px 22px -8px rgba(0,0,0,0.45) !important; }
+body.hg-on:not(.lite-mode):not(.perf-no-shadow) .nav-pill.hg-glass{ box-shadow:0 2px 10px -2px var(--primary-glow) !important; }
+
