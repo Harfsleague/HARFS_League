@@ -48,6 +48,21 @@ function betaNavSync(route){
     betaNavPlace();
     document.body.classList.toggle('hero-prof-on', !!on);
     if(betaNavOn && betaNavRoute === 'main-league') betaNavLoadSeason();
+    betaNavFitHome();
+}
+
+// ---- Home without scrolling: the 4 shortcut rows share the height that is left under the podium (CSS reads --ov-h) ----
+function betaNavFitHome(){
+    const sc = document.getElementById('main-league-screen'), tiles = sc && sc.querySelector('.ov-tiles'); if(!sc || !tiles) return;
+    if(!betaNavOn){ tiles.style.removeProperty('--ov-h'); tiles.classList.remove('ov-compact'); return; }
+    if(getComputedStyle(sc).display === 'none') return;
+    const cs = getComputedStyle(tiles), gap = parseFloat(cs.rowGap) || 8, padB = parseFloat(getComputedStyle(sc).paddingBottom) || 0;
+    const top = tiles.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop;
+    const rows = 4;                                                     // Season · Magazine · Cards + Chat · Moments + Game + Records
+    const avail = sc.clientHeight - top - padB - 4;
+    const h = Math.max(50, Math.min(104, Math.floor((avail - gap * (rows - 1)) / rows)));
+    tiles.style.setProperty('--ov-h', h + 'px');
+    tiles.classList.toggle("ov-compact", h < 80);
 }
 
 // ---- Season card on Home: a little live table (top 3) next to the tile ----
@@ -80,6 +95,7 @@ function ovSeasonRender(){
 function betaNavLoadSeason(force){
     if(!betaNavOn) return;
     ovSeasonRender();
+    betaNavFitHome();
     if(!force && Date.now() - betaSeasonLoadedAt < 45000) return;
     betaSeasonLoadedAt = Date.now();
     if(typeof loadLeagueDataFromGitHub === 'function'){
@@ -102,8 +118,9 @@ function betaNavSet(on){
     if(typeof miniMusicRefresh === 'function') miniMusicRefresh();
     if(betaNavOn) betaNavLoadSeason(true);
     betaNavSyncUI();
+    betaNavFitHome();
     // the bar leaves / returns: the Season | Cup pill and the dock re-measure once it has moved
-    [60, 400, 900].forEach(ms => setTimeout(() => { betaNavPlace(); if(typeof miniMusicPlace === 'function' && typeof miniPos !== 'undefined' && miniPos === 'top') miniMusicPlace(); }, ms));
+    [60, 400, 900].forEach(ms => setTimeout(() => { betaNavPlace(); betaNavFitHome(); if(typeof miniMusicPlace === 'function' && typeof miniPos !== 'undefined' && miniPos === 'top') miniMusicPlace(); }, ms));
 }
 function toggleBetaNav(){
     if(typeof haptic === 'function') haptic([8]);
@@ -143,6 +160,11 @@ function toggleBetaNav(){
         if(nav) try{ new MutationObserver(again).observe(nav, { attributes: true, attributeFilter: ['class'] }); }catch(e){}
         try{ new MutationObserver(again).observe(document.body, { attributes: true, attributeFilter: ['class'] }); }catch(e){}
         window.addEventListener('resize', again);
+        try{
+            const ro = new ResizeObserver(() => betaNavFitHome());
+            const sc = document.getElementById('main-league-screen'), fr = sc && sc.querySelector('.ov-podium-frame');
+            if(sc) ro.observe(sc); if(fr) ro.observe(fr);
+        }catch(e){}
         betaNavSyncUI(); betaNavSync();
         if(betaNavOn) ovSeasonRender();
     };

@@ -277,20 +277,24 @@ const MUSIC_META_FILE = 'music_meta.json';
 const MUSIC_META_LS_KEY = 'harfs_music_meta_v1';
 
 const BENYAMIN_ALBUMS = [
-    { id:'benyamin-85',      year:'1385 · 2006', fa:'آلبوم ۸۵',       en:'Album 85',         es:'Álbum 85',       subFa:'خاطره‌ها، عشق احساسه، آدم آهنی',  subEn:'Khatereha, Eshgh Ehsaseh',     grad:'linear-gradient(135deg,#f59e0b,#b45309)' },
+    { id:'benyamin-85',      year:'1385 · 2006', fa:'بنیامین ۸۵',     en:'Benyamin 85',      es:'Benyamin 85',     subFa:'خاطره‌ها، عشق احساسه، آدم آهنی',  subEn:'Khatereha, Eshgh Ehsaseh',     grad:'linear-gradient(135deg,#f59e0b,#b45309)' },
     { id:'benyamin-88',      year:'1388 · 2009', fa:'آلبوم ۸۸',       en:'Album 88',         es:'Álbum 88',       subFa:'کجای دنیایی، شناسنامه، لیلی در پاییز', subEn:'Kojaye Donyayi, Shenasnameh', grad:'linear-gradient(135deg,#ef4444,#991b1b)' },
     { id:'benyamin-93',      year:'1392 · 2014', fa:'آلبوم ۹۳',       en:'Album 93',         es:'Álbum 93',       subFa:'قهوه، هفته عشق، مدار',            subEn:'Ghahveh, Hafteye Eshgh',       grad:'linear-gradient(135deg,#3b82f6,#1d4ed8)' },
     { id:'benyamin-94',      year:'1394 · 2015', fa:'آلبوم ۹۴',       en:'Album 94',         es:'Álbum 94',       subFa:'عشق داغ من، تظاهر، حوای من',      subEn:'Eshghe Daghe Man, Tazahor',    grad:'linear-gradient(135deg,#10b981,#047857)' },
     { id:'benyamin-tl',      year:'1398 · 2019', fa:'آلبوم تی‌ال',     en:'Album TL',         es:'Álbum TL',       subFa:'تنظیم‌های مدرن و قطعات ویژه',     subEn:'TL Studio Collection',         grad:'linear-gradient(135deg,#8b5cf6,#5b21b6)' },
     { id:'benyamin-mah',     year:'ویژه محرم',    fa:'ماه مهربون',     en:'Mahe Mehraboon',   es:'Mahe Mehraboon', subFa:'آلبوم عاشورایی و ماندگار',         subEn:'Special Spiritual Album',      grad:'linear-gradient(135deg,#64748b,#1e293b)' },
     { id:'benyamin-singles', year:'2006 – 2025', fa:'تک‌آهنگ‌ها',      en:'Singles',          es:'Sencillos',      subFa:'جهنم، پیرهن، رفیق، لالایی‌هامون', subEn:'Jahannam, Pirhan, Rafigh',     grad:'linear-gradient(135deg,#ec4899,#9d174d)' },
+    { id:'rayman-legends',  year:'Ubisoft · 2013', fa:'Rayman Legends', en:'Rayman Legends',   es:'Rayman Legends', subFa:'موسیقی بازی',                    subEn:'Game soundtrack',              grad:'linear-gradient(135deg,#fb923c,#7c3aed)' },
 ];
+
+// the album cards that always show (even while empty); every other album only shows once it has songs
+const MP_ALBUMS_ALWAYS = ['benyamin-85', 'rayman-legends'];
 
 const MP_STRINGS = {
     en: {
         title:'MUSIC', upload:'Upload', selectSong:'Select a song to play', homeSub:'Benyamin Bahadori & Community',
         tabBenyamin:'Benyamin Bahadori', tabCommunity:'Community', tabAll:'All',
-        bgGlow:'Background glow', back:'Back', personalize:'Personalize', library:'Albums & Search', search:'Search song or artist...', siteDefault:'Site Default Musics', plDefault:'Default', plAlbums:'Albums', benyaminHeroTitle:'Benyamin Bahadori', benyaminHeroSub:'Mr. Love · Official Albums & Singles',
+        bgGlow:'Background glow', back:'Back', personalize:'Personalize', library:'Albums & Search', search:'Search song or artist...', siteDefault:'Main Theme', plDefault:'Main Theme', plBtn:'Playlist', plAlbums:'Others', benyaminHeroTitle:'Benyamin Bahadori', benyaminHeroSub:'Mr. Love · Official Albums & Singles',
         tapAlbum:'Tap an album to see its songs', coverAdd:'Change cover', coverDone:'Album cover saved', coverFail:'Could not save the cover', playAll:'Play All', addBenyamin:'Add Track', addToAlbum:'Add song to this album', tracks:'tracks', track:'track',
         allAlbums:'All Albums', emptyAlbum:'No songs uploaded in this album yet. Be the first to add one!',
         emptyCommunity:'No community songs yet. Upload your favorite track!', emptySearch:'No matching songs found.',
@@ -302,7 +306,7 @@ const MP_STRINGS = {
     fa: {
         title:'حرفس میوزیک', upload:'آپلود', selectSong:'یک آهنگ برای پخش انتخاب کن', homeSub:'بنیامین بهادری و انتخاب کاربران',
         tabBenyamin:'بنیامین بهادری', tabCommunity:'کاربران', tabAll:'همه',
-        bgGlow:'افکت پس‌زمینه', back:'بازگشت', personalize:'شخصی‌سازی', library:'آلبوم‌ها و جستجو', search:'جستجوی آهنگ یا خواننده...', siteDefault:'Site Default Musics', plDefault:'پیش‌فرض', plAlbums:'آلبوم‌ها', benyaminHeroTitle:'بنیامین بهادری', benyaminHeroSub:'آقای عشق · آلبوم‌ها و تک‌آهنگ‌های رسمی',
+        bgGlow:'افکت پس‌زمینه', back:'بازگشت', personalize:'شخصی‌سازی', library:'آلبوم‌ها و جستجو', search:'جستجوی آهنگ یا خواننده...', siteDefault:'تم اصلی', plDefault:'تم اصلی', plBtn:'پلی‌لیست', plAlbums:'سایر', benyaminHeroTitle:'بنیامین بهادری', benyaminHeroSub:'آقای عشق · آلبوم‌ها و تک‌آهنگ‌های رسمی',
         tapAlbum:'روی یک آلبوم بزن تا آهنگ‌هایش را ببینی', coverAdd:'تغییر کاور', coverDone:'کاور آلبوم ذخیره شد', coverFail:'ذخیره‌ی کاور ناموفق بود', playAll:'پخش همه', addBenyamin:'افزودن آهنگ', addToAlbum:'افزودن آهنگ به این آلبوم', tracks:'آهنگ', track:'آهنگ',
         allAlbums:'همه آلبوم‌ها', emptyAlbum:'هنوز آهنگی در این آلبوم آپلود نشده؛ اولین نفر باش!',
         emptyCommunity:'هنوز آهنگی توسط کاربران آپلود نشده. آهنگ مورد علاقه‌ات را آپلود کن!', emptySearch:'آهنگی با این نام پیدا نشد.',
@@ -314,7 +318,7 @@ const MP_STRINGS = {
     es: {
         title:'MUSIC', upload:'Subir', selectSong:'Elige una canción', homeSub:'Benyamin Bahadori y Comunidad',
         tabBenyamin:'Benyamin Bahadori', tabCommunity:'Comunidad', tabAll:'Todas',
-        bgGlow:'Brillo de fondo', back:'Atrás', personalize:'Personalizar', library:'Álbumes y búsqueda', search:'Buscar canción o artista...', siteDefault:'Site Default Musics', plDefault:'Predeterminadas', plAlbums:'Álbumes', benyaminHeroTitle:'Benyamin Bahadori', benyaminHeroSub:'Álbumes oficiales y sencillos',
+        bgGlow:'Brillo de fondo', back:'Atrás', personalize:'Personalizar', library:'Álbumes y búsqueda', search:'Buscar canción o artista...', siteDefault:'Tema principal', plDefault:'Tema principal', plBtn:'Lista', plAlbums:'Otros', benyaminHeroTitle:'Benyamin Bahadori', benyaminHeroSub:'Álbumes oficiales y sencillos',
         tapAlbum:'Toca un álbum para ver sus canciones', coverAdd:'Cambiar portada', coverDone:'Portada guardada', coverFail:'No se pudo guardar la portada', playAll:'Reproducir todo', addBenyamin:'Añadir canción', addToAlbum:'Añadir canción a este álbum', tracks:'canciones', track:'canción',
         allAlbums:'Todos los álbumes', emptyAlbum:'Aún no hay canciones en este álbum. ¡Sé el primero en subir una!',
         emptyCommunity:'Aún no hay canciones de la comunidad. ¡Sube tu favorita!', emptySearch:'No se encontraron canciones.',
@@ -350,6 +354,7 @@ function mpTrackReactId(filename){
 
 function mpGuessBenyaminInfo(filename, title){
     const raw = (String(filename||'') + ' ' + String(title||'')).toLowerCase();
+    if(/rayman/.test(raw)) return 'rayman-legends';
     const isBen = /benyamin|بنیامین|بنيامين/.test(raw);
     if(!isBen) return null;
     if(/(^|[^0-9])85([^0-9]|$)|۸۵/.test(raw)) return 'benyamin-85';
@@ -607,6 +612,7 @@ function mpApplyStaticLabels(){
     set('mp-back-lbl','back');
     set('mp-menu-pers-lbl','personalize');
     set('mp-tab-benyamin','tabBenyamin');
+    set('hmp-pl-lbl','plBtn');
     set('mp-tab-community','tabCommunity');
     set('mp-tab-all','tabAll');
     const srch = document.getElementById('mp-search'); if(srch) srch.placeholder = mpT('search');
@@ -779,7 +785,8 @@ function renderMusicPage(){
     } else if(sel === 'all'){
         // the albums, one by one, each with its cover
         queue = benAll;
-        const cards = BENYAMIN_ALBUMS.map((al,i) => {
+        const shownAlbums = BENYAMIN_ALBUMS.filter(al => MP_ALBUMS_ALWAYS.includes(al.id) || benAll.some(t => t.albumId === al.id));
+        const cards = shownAlbums.map((al,i) => {
             const name = l === 'fa' ? al.fa : (l === 'es' ? al.es : al.en);
             const n = benAll.filter(t => t.albumId === al.id).length;
             const cover = mpAlbumCoverUrl(al.id);
@@ -787,7 +794,7 @@ function renderMusicPage(){
             const edit = canCover ? `<span class="mp-al-edit" role="button" tabindex="0" title="${escapeHtml(mpT('coverAdd'))}" onclick="event.stopPropagation();mpPickAlbumCover('${al.id}')"><i class="fas fa-camera"></i></span>` : '';
             return `<button type="button" class="mp-al-card" style="--i:${i}" onclick="mpSelectAlbum('${al.id}')"><span class="mp-al-art" style="${artStyle}">${cover ? '' : '<i class="fas fa-compact-disc"></i>'}<span class="mp-al-cnt">${n}</span>${edit}</span><span class="mp-al-name" dir="auto">${escapeHtml(name)}</span></button>`;
         }).join('');
-        const comm = `<button type="button" class="mp-al-card" style="--i:${BENYAMIN_ALBUMS.length}" onclick="mpSelectAlbum('community')"><span class="mp-al-art" style="background:linear-gradient(135deg,var(--primary),var(--accent));"><i class="fas fa-users"></i><span class="mp-al-cnt">${commAll.length}</span></span><span class="mp-al-name" dir="auto">${escapeHtml(mpT('tabCommunity'))}</span></button>`;
+        const comm = !commAll.length ? '' : `<button type="button" class="mp-al-card" style="--i:${shownAlbums.length}" onclick="mpSelectAlbum('community')"><span class="mp-al-art" style="background:linear-gradient(135deg,var(--primary),var(--accent));"><i class="fas fa-users"></i><span class="mp-al-cnt">${commAll.length}</span></span><span class="mp-al-name" dir="auto">${escapeHtml(mpT('tabCommunity'))}</span></button>`;
         html = `<div class="mp-al-grid">${cards}${comm}</div>`;
     } else if(sel === 'community'){
         const uploaders = [...new Set(commAll.map(t => t.uploader).filter(Boolean))];

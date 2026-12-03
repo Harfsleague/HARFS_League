@@ -4141,8 +4141,7 @@ body.beta-nav .season-fab.back-to-top-fab{ bottom:calc(20px + var(--hm-xb,0px));
 body.beta-nav.season-subnav-on .season-fab.back-to-top-fab{ bottom:calc(84px + var(--hm-xb,0px)); }
 body.beta-nav .mag-top-fab{ bottom:calc(24px + var(--hm-xb,0px)); }
 
-/* ==============================================================
-   HG - real Liquid Glass (js/glass-init.js + js/vendor/harfs-glass.js)
+/* =======================================================   HG - real Liquid Glass (js/glass-init.js + js/vendor/harfs-glass.js)
    Glisse paints the frost, the bend and the lit rim; the app keeps the shape, size and motion.
    Only while body.hg-on (Liquid Glass ON, bundle loaded); otherwise the gradient look above stays.
    ============================================================== */
@@ -4186,3 +4185,121 @@ body.hg-on:not(.lite-mode):not(.perf-no-blur) .hg-glass[data-tint][data-variant=
 body.hg-on:not(.lite-mode):not(.perf-no-shadow) .hg-glass{ box-shadow:0 8px 22px -8px rgba(0,0,0,0.45) !important; }
 body.hg-on:not(.lite-mode):not(.perf-no-shadow) .nav-pill.hg-glass{ box-shadow:0 2px 10px -2px var(--primary-glow) !important; }
 
+=======
+/* =====================================================================================================
+   v151
+   ===================================================================================================== */
+
+/* ---- 1) the back-to-top arrows keep clear of the little mini-player bubble that floats over the bottom bar while the dock is closed ---- */
+.season-fab.back-to-top-fab{ transition:opacity .25s ease, bottom .35s cubic-bezier(.22,1,.36,1); }
+.mag-top-fab{ transition:opacity .25s ease, transform .35s cubic-bezier(.34,1.4,.5,1), bottom .35s cubic-bezier(.22,1,.36,1); }
+body.hmini-hidden:not(.season-subnav-on) .season-fab.back-to-top-fab{ bottom:calc(130px + var(--hm-xb, 0px)); }
+body.hmini-hidden .mag-top-fab{ bottom:calc(130px + var(--hm-xb, 0px)); }
+body.perf-no-anim .season-fab.back-to-top-fab{ transition:none; }
+
+/* ---- 2) HARFS Music player: [play mode] [PLAYLIST] [volume] — the playlist button sits in the middle and is the special one ---- */
+.mp-hmp-top{ justify-content:center; }
+.mp-hmp .mpx-transport{ justify-content:center; gap:30px; padding:2px 0 0; }
+.mpx-util{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 2px; margin-top:2px; }
+.mpx-util .mpx-vol{ position:relative; display:flex; align-items:center; justify-content:center; }
+.mpx-pl-mid{ flex:1; justify-content:center; }
+.mpx-plbtn{
+    position:relative; display:inline-flex; align-items:center; justify-content:center; gap:9px; height:46px; min-width:148px; padding:0 22px; border:0; border-radius:999px; cursor:pointer;
+    color:#fff; font-family:inherit; font-size:.78rem; font-weight:900; letter-spacing:.5px; -webkit-tap-highlight-color:transparent; isolation:isolate;
+    background:
+        radial-gradient(120% 140% at 50% -20%, rgba(255,255,255,.34), transparent 55%),
+        linear-gradient(135deg, color-mix(in srgb,var(--primary) 78%,#0b1220), color-mix(in srgb,var(--accent) 70%,#0b1220));
+    box-shadow:0 10px 24px -6px var(--primary-glow), 0 0 0 1px rgba(255,255,255,.22) inset, 0 1px 0 rgba(255,255,255,.38) inset;
+    transition:transform .2s cubic-bezier(.34,1.5,.5,1), box-shadow .25s ease, filter .25s ease;
+}
+.mpx-plbtn::before{                                  /* a slow glossy sweep across the button */
+    content:''; position:absolute; inset:0; border-radius:inherit; z-index:-1; pointer-events:none; opacity:.55;
+    background:linear-gradient(105deg, transparent 30%, rgba(255,255,255,.4) 48%, transparent 66%) -140% 0 / 60% 100% no-repeat;
+}
+@media (prefers-reduced-motion:no-preference){ body:not(.perf-no-anim) .mpx-plbtn::before{ animation:plSweep 3.6s ease-in-out 1s infinite; } }
+@keyframes plSweep{ 0%,55%{ background-position:-140% 0; } 100%{ background-position:260% 0; } }
+.mpx-plbtn svg{ width:22px; height:22px; flex:none; filter:drop-shadow(0 2px 6px rgba(0,0,0,.35)); }
+.mpx-pl-lbl{ text-shadow:0 1px 6px rgba(0,0,0,.35); white-space:nowrap; }
+.mpx-plbtn:active{ transform:scale(.93); }
+.mpx-plbtn.on{ filter:brightness(1.12) saturate(1.1); box-shadow:0 12px 30px -4px var(--primary-glow), 0 0 0 2px rgba(255,255,255,.55) inset; }
+@media (prefers-reduced-motion:no-preference){
+    body:not(.perf-no-anim):not(.lite-mode) #music-screen.mp-enter .mp-hmp .mpx-util > *{ animation:mpxPop .6s cubic-bezier(.34,1.4,.5,1) both; }
+    body:not(.perf-no-anim):not(.lite-mode) #music-screen.mp-enter .mp-hmp .mpx-util > *:nth-child(1){ animation-delay:.82s; }
+    body:not(.perf-no-anim):not(.lite-mode) #music-screen.mp-enter .mp-hmp .mpx-util > *:nth-child(2){ animation-delay:.9s; }
+    body:not(.perf-no-anim):not(.lite-mode) #music-screen.mp-enter .mp-hmp .mpx-util > *:nth-child(3){ animation-delay:.98s; }
+}
+
+/* ---- 3) PROFILE page: a big account hero, colourful quick-access tiles, calmer admin / account buttons ---- */
+#settings-screen .league-header.settings-screen-header{ position:relative; padding:12px 14px 16px; }
+#settings-screen .account-card{
+    flex-direction:column; align-items:center; text-align:center; gap:10px; width:100%; max-width:none; margin-top:10px; padding:20px 14px 16px; border-radius:26px; position:relative; overflow:hidden;
+    background:
+        radial-gradient(120% 90% at 50% 0%, color-mix(in srgb,var(--primary) 36%,transparent), transparent 66%),
+        linear-gradient(170deg, rgba(255,255,255,.07), rgba(0,0,0,.32));
+    border:1px solid rgba(255,255,255,.1); border-top-color:color-mix(in srgb,var(--primary) 60%,rgba(255,255,255,.22));
+    box-shadow:0 16px 32px -10px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.16);
+}
+#settings-screen .account-avatar{
+    width:96px; height:96px; border:3px solid var(--primary);
+    box-shadow:0 0 0 5px color-mix(in srgb,var(--primary) 26%,transparent), 0 12px 28px rgba(0,0,0,.55), 0 0 30px -4px var(--primary-glow);
+}
+#settings-screen .account-avatar-edit-btn{ width:30px; height:30px; font-size:.72rem; right:-2px; bottom:-2px; }
+#settings-screen .account-textcol{ align-items:center; text-align:center; gap:4px; }
+#settings-screen .account-name{ font-size:1.3rem; letter-spacing:.8px; line-height:1.15; }
+#settings-screen .account-subtitle{ font-size:.62rem; letter-spacing:1.2px; text-transform:uppercase; color:#94a3b8; }
+#settings-screen .settings-section-label{ display:flex; align-items:center; gap:10px; }
+#settings-screen .settings-section-label::after{ content:''; flex:1; height:1px; background:linear-gradient(90deg, rgba(255,255,255,.16), transparent); }
+/* quick access: tiles */
+#settings-screen .pf-quick{ display:grid; grid-template-columns:repeat(auto-fit,minmax(76px,1fr)); gap:10px; }
+#settings-screen .pf-quick .pf-card.pf-tile{
+    flex-direction:column; justify-content:center; align-items:center; gap:8px; min-height:92px; padding:14px 6px 11px; border-radius:22px; text-align:center; position:relative; overflow:hidden;
+    background-image:radial-gradient(90% 80% at 50% 0%, color-mix(in srgb,var(--acc,var(--primary)) 26%,transparent), transparent 72%), linear-gradient(165deg, rgba(255,255,255,.05), transparent 50%, rgba(0,0,0,.34));
+    border-top-color:color-mix(in srgb,var(--acc,var(--primary)) 55%,rgba(255,255,255,.18));
+}
+#settings-screen .pf-tile > span{ flex:none; width:100%; font-size:.64rem; font-weight:800; text-align:center; }
+#settings-screen .pf-tile .pf-ic{
+    width:42px; height:42px; border-radius:15px;
+    background:linear-gradient(145deg, color-mix(in srgb,var(--acc,var(--primary)) 55%,transparent), color-mix(in srgb,var(--acc,var(--primary)) 16%,transparent));
+    border:1px solid color-mix(in srgb,var(--acc,var(--primary)) 60%,transparent); box-shadow:0 8px 16px -6px color-mix(in srgb,var(--acc,var(--primary)) 65%,transparent), inset 0 1px 0 rgba(255,255,255,.25);
+    transition:transform .25s cubic-bezier(.34,1.5,.5,1);
+}
+#settings-screen .pf-tile .pf-ic i{ font-size:1.05rem; color:#fff; }
+#settings-screen .pf-tile:active .pf-ic{ transform:scale(1.12) rotate(-4deg); }
+#settings-lite-tile{ --acc:#f87171; } #settings-notif-tile{ --acc:#fbbf24; } #settings-devices-tile{ --acc:#38bdf8; } #settings-tools-section{ --acc:#a78bfa; }
+/* admin + account buttons */
+#settings-screen .pf-card.pf-admin{ min-height:56px; border-top-color:rgba(167,139,250,.5); background-image:radial-gradient(110% 130% at 0% 0%, rgba(167,139,250,.2), transparent 62%), linear-gradient(165deg, rgba(255,255,255,.04), transparent 50%, rgba(0,0,0,.3)); }
+#settings-screen .pf-card.pf-wide{ min-height:54px; justify-content:center; }
+#settings-screen .pf-card.pf-wide > span{ flex:none; }
+#settings-screen .settings-page-tile.ap-hero-tile{ min-height:74px; border-top-color:color-mix(in srgb,var(--primary) 55%,rgba(255,255,255,.2)); }
+
+/* ---- 4) Floating Header (beta): back-to-Home buttons on Profile and Season ---- */
+.beta-home-btn, #league-table-screen #season-home-btn{ display:none; }
+body.beta-nav #settings-home-btn{ display:flex; }
+body.beta-nav[data-season-view="main"] #league-table-screen #season-home-btn{ display:flex; }
+#settings-screen .league-header .season-back-btn{ position:absolute; left:14px; top:14px; margin:0; z-index:3; width:38px; height:38px; border-radius:13px;
+    background:color-mix(in srgb,var(--primary) 12%,rgba(255,255,255,.05)); border:1px solid color-mix(in srgb,var(--primary) 30%,rgba(255,255,255,.14)); border-top-color:rgba(255,255,255,.26); }
+#settings-screen .league-header .season-back-btn:active{ transform:scale(.9); }
+
+/* ---- 5) Floating Header (beta): Home fits the screen — the shortcut rows share the height that is left (set by js/beta-nav.js) ---- */
+body.beta-nav .ov-tiles{ gap:8px !important; margin-top:12px !important; margin-bottom:0 !important; }
+body.beta-nav .ov-tiles{ grid-auto-rows:var(--ov-h,97px); }
+body.beta-nav .ov-wide{ height:var(--ov-h,97px); min-height:0; }
+body.beta-nav .ov-tile{
+    aspect-ratio:auto !important; height:var(--ov-h,97px); padding:4px 6px !important; justify-content:center;
+    gap:clamp(3px, calc(var(--ov-h,97px) * .06), 8px) !important;
+}
+body.beta-nav .ov-tile i, body.beta-nav .ov-tile svg{ font-size:clamp(16px, calc(var(--ov-h,97px) * .21), 22px); }
+body.beta-nav .ov-tile span{ padding:2px 8px; }
+body.beta-nav .ov-ext{ padding-top:5px; padding-bottom:5px; }
+body.beta-nav .ovc-fan, body.beta-nav .ovc-stack{ min-height:0; }
+body.beta-nav .ov-ext-season{ padding:5px 10px 5px 32px; gap:clamp(2px, calc(var(--ov-h,97px) * .045), 5px); }
+body.beta-nav .ovs-chip{ padding:clamp(3px, calc(var(--ov-h,97px) * .06), 7px) 4px clamp(2px, calc(var(--ov-h,97px) * .05), 5px); gap:1px; }
+body.beta-nav .ovs-chip img{ width:clamp(18px, calc(var(--ov-h,97px) * .27), 26px); height:clamp(18px, calc(var(--ov-h,97px) * .27), 26px); }
+body.beta-nav .ov-tiles.ov-compact .ovs-head{ display:none; }
+body.beta-nav .ov-tiles.ov-compact .ovs-chip i small{ display:none; }
+body.beta-nav .ov-tiles.ov-compact .ovs-rk{ top:2px; left:3px; width:12px; height:12px; font-size:.44rem; }
+
+/* admin row: the Edit Mode label fits next to its switch */
+#settings-screen .pf-card.pf-admin{ gap:9px; padding:6px 11px; }
+#settings-screen .pf-card.pf-admin > span{ font-size:.72rem; }
+#settings-screen .pf-toggle .perf-toggle{ transform:scale(.86); transform-origin:right center; margin-right:-3px; }
