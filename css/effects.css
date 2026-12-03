@@ -4330,3 +4330,23 @@ body.beta-nav.mag-nav-away .hero-prof, body.beta-nav.hero-prof-on.mag-nav-away .
 }
 #settings-home-btn{ display:none; }
 body.beta-nav #settings-home-btn{ display:flex; }
+
+/* =====================================================================================================
+   v155
+   ===================================================================================================== */
+/* Music: the three-dot button is the same round 3-D button as Back on the left */
+.mp-menu-btn.btn3d-round{ width:38px; height:38px; border-radius:50%; font-size:.95rem; color:var(--primary);
+    background-color:color-mix(in srgb,var(--bg-mid) 86%,#050811);
+    background-image:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--primary) 18%,transparent),transparent 60%), linear-gradient(145deg,rgba(255,255,255,.06),transparent 55%,rgba(0,0,0,.24));
+    border:1px solid rgba(255,255,255,.1); border-top-color:color-mix(in srgb,var(--primary) 34%,rgba(255,255,255,.18));
+    box-shadow:0 8px 16px -6px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.1); }
+.mp-menu-btn.btn3d-round.on{ border-color:var(--primary); box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 26%,transparent), 0 8px 16px -6px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.1); color:#fff; }
+
+/* Profile (beta): the Back button sits in its own title row of the Profile bubble — never on top of the team card */
+body.beta-nav #settings-screen .settings-screen-header h2{ width:100%; min-height:40px; margin:0; display:flex; align-items:center; justify-content:center; }
+body.beta-nav #settings-screen .league-header .season-back-btn.btn3d-round{ top:10px; }
+body.beta-nav #settings-screen .account-card{ margin-top:8px; }
+
+/* Home → Season table preview: every column title sits exactly above its numbers (same column widths in the title row and in the rows) */
+.ovs-th{ font-size:inherit; border-left:2px solid transparent; padding-right:2px; }
+.ovs-th > span{ font-size:.84em; }
