@@ -179,6 +179,18 @@
             </button>
         </div>
 
+        <!-- Floating Header (BETA): no bottom bar — Profile sits beside the HARFS capsule, Season is the first card on Home (js/beta-nav.js) -->
+        <div class="ap-card ap-beta-card">
+            <div class="perf-option-row ap-beta-row" id="ap-beta-nav-row" onclick="toggleBetaNav()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleBetaNav();}" role="switch" aria-checked="false" tabindex="0">
+                <div class="perf-option-icon"><i class="fas fa-wand-magic-sparkles"></i></div>
+                <div class="perf-option-textcol">
+                    <span class="perf-option-title">Floating Header <em class="ap-beta-tag">BETA</em></span>
+                    <span class="perf-option-sub">No bottom bar · Profile beside HARFS · Season on Home</span>
+                </div>
+                <div class="perf-toggle" id="perf-toggle-betanav"></div>
+            </div>
+        </div>
+
         <div class="ap-card ap-lang-card">
             <button type="button" class="lang-toggle-btn" id="appearance-lang-btn" onclick="toggleLanguageOptions()" aria-expanded="false">
                 <div class="perf-option-icon"><i class="fas fa-globe"></i></div>
@@ -359,6 +371,9 @@
         <div class="nav-item" data-tab="cup" onclick="seasonSetTab('cup')"><i class="fas fa-trophy"></i><span>Cup</span></div>
     </div>
 
+    <!-- Floating Header (BETA): the Profile bubble beside the HARFS capsule, same size as the music CD on the other side -->
+    <button type="button" class="hero-prof" id="hero-prof" onclick="navigate('settings')" aria-label="Profile"><i class="fas fa-user" id="hero-prof-icon"></i><img id="hero-prof-logo" alt="" src=""></button>
+
     <!-- ============ MAIN LEAGUE ============ -->
     <div id="main-league-screen" class="page-screen">
 
@@ -376,6 +391,13 @@
             </div>
             <!-- Overall shortcuts: rounded-square icons in one row -->
             <div class="ov-tiles">
+                <!-- Floating Header (BETA): Season is the first shortcut (only visible while the beta is on) -->
+                <div class="ov-wide ov-wide-season" onclick="navigate('league')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();navigate('league');}" role="button" tabindex="0" aria-label="Season">
+                    <button class="ov-tile ov-tile-season" tabindex="-1" aria-hidden="true">
+                        <i class="fas fa-futbol"></i><span id="ov-season-label">Season</span>
+                    </button>
+                    <div class="ov-ext ov-ext-season" id="ov-season-ext"></div>
+                </div>
                 <!-- Row 1: Magazine — the tile + an extension that slides out from under it to the end of the row (this week's poster + title). Tapping anywhere on it opens the magazine. -->
                 <div class="ov-wide ov-wide-mag" onclick="openMagazinePanel()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openMagazinePanel();}" role="button" tabindex="0" aria-label="HARFS Weekly Magazine">
                     <button class="ov-tile ov-tile-mag" tabindex="-1" aria-hidden="true">
@@ -1463,6 +1485,7 @@
 <script src="js/flow.js" defer></script>
 <script src="js/cards.js" defer></script>
 <script src="js/season-layout.js" defer></script>
+<script src="js/beta-nav.js" defer></script>
 <script src="js/verify.js" defer></script>
 <script src="js/admin-music.js" defer></script>
 <script src="js/chat.js" defer></script>

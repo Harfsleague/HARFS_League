@@ -90,6 +90,7 @@ function renderMainLeagueTable(){
 
     pod.innerHTML = podiumHtml + (restHtml ? `<div class="hof-rest-list">${restHtml}</div>` : '');
     document.getElementById('main-league-body').innerHTML='';
+    if(typeof betaNavLoadSeason==='function') betaNavLoadSeason();
 }
 
 // ============================================================

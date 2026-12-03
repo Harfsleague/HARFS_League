@@ -4030,3 +4030,113 @@ body.hmini-top.mag-nav-away .hmini.show{ transition:transform .8s cubic-bezier(.
 /* ===== v149 ===== */
 /* Magazine: while the mini player sits at the bottom the back-to-top arrow rides above it (--hm-xb grows / shrinks smoothly with the dock) */
 .mag-top-fab{ bottom:calc(92px + var(--hm-xb, 0px)); }
+
+/* ===== v150: back-to-top arrows ride above the mini player when it sits at the bottom (Season + Schedule) ===== */
+.season-fab.back-to-top-fab{ bottom:calc(84px + var(--hm-xb, 0px)); }
+body.season-subnav-on .season-fab.back-to-top-fab{ bottom:calc(150px + var(--hm-xb, 0px)); }
+
+/* =====================================================================================================
+   v150 · FLOATING HEADER (BETA) — Settings → Appearance → Floating Header · js/beta-nav.js
+   No bottom bar. Profile = a round bubble on the left of the HARFS capsule (same size as the music CD on the right).
+   Season = the first card on Home. Everything below only applies under body.beta-nav.
+   ===================================================================================================== */
+/* the Appearance row */
+.ap-beta-card{ padding:2px 4px; }
+.ap-beta-row{ cursor:pointer; border:none; background:none; box-shadow:none; -webkit-tap-highlight-color:transparent; }
+.ap-beta-tag{ font-style:normal; font-size:.46rem; font-weight:900; letter-spacing:.9px; padding:2px 6px; margin-left:5px; border-radius:99px; vertical-align:middle;
+    color:#0b1220; background:linear-gradient(135deg,#fde68a,#fbbf24); box-shadow:0 0 10px rgba(251,191,36,.35); }
+
+/* the bottom bar leaves softly (kept in the DOM so nothing that measures it breaks) */
+body.beta-nav #bottom-navigation.bottom-nav{
+    opacity:0 !important; visibility:hidden !important; pointer-events:none !important;
+    transform:translateX(-50%) translateY(34px) scale(.9) !important;
+    transition:opacity .35s ease, transform .5s cubic-bezier(.4,0,.6,1), visibility 0s linear .5s !important;
+}
+
+/* ---- Profile bubble ---- */
+.hero-prof{
+    position:absolute; z-index:98; width:44px; height:44px; padding:0; border-radius:50%; cursor:pointer; overflow:hidden;
+    display:none; align-items:center; justify-content:center; color:#cbd5e1; font-size:1rem; -webkit-tap-highlight-color:transparent;
+    left:var(--hp-left,12px); top:var(--hp-top,14px);
+    background:radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.16),transparent 62%), rgba(10,18,30,.8);
+    border:1.5px solid rgba(255,255,255,.17);
+    box-shadow:0 8px 18px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.2);
+    visibility:hidden; opacity:0; pointer-events:none; transform:translateX(46px) scale(.3);        /* tucked behind the HARFS capsule: it slides out of it */
+    transition:transform .5s cubic-bezier(.55,0,.8,.4), opacity .2s ease .25s, visibility 0s linear .5s,
+               left .5s cubic-bezier(.22,1,.36,1), top .5s cubic-bezier(.22,1,.36,1), border-color .25s ease, box-shadow .25s ease;
+}
+body.beta-nav .hero-prof{ display:flex; }
+body.beta-nav.hero-prof-on .hero-prof{
+    visibility:visible; opacity:1; transform:none; pointer-events:auto;
+    transition:transform .8s cubic-bezier(.34,1.5,.5,1) .05s, opacity .2s ease, visibility 0s,
+               left .5s cubic-bezier(.22,1,.36,1), top .5s cubic-bezier(.22,1,.36,1), border-color .25s ease, box-shadow .25s ease;
+}
+.hero-prof.hp-snap, body.beta-nav.hero-prof-on .hero-prof.hp-snap{ transition-property:transform, opacity, visibility, border-color, box-shadow; }
+body.beta-nav.hero-prof-on .hero-prof:active{ transform:scale(.9); transition-duration:.12s; transition-delay:0s; }
+.hero-prof img{ display:none; width:100%; height:100%; object-fit:cover; border-radius:50%; background:rgba(255,255,255,.1); }
+.hero-prof.has-logo img{ display:block; }
+.hero-prof.has-logo i{ display:none; }
+.hero-prof::after{                               /* a soft ring while the Profile page is open */
+    content:''; position:absolute; inset:0; border-radius:50%; pointer-events:none; opacity:0; transition:opacity .3s ease;
+    box-shadow:inset 0 0 0 2px var(--primary), inset 0 0 14px color-mix(in srgb,var(--primary) 55%,transparent);
+}
+.hero-prof.active{ border-color:color-mix(in srgb,var(--primary) 80%,#fff 10%); box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 28%,transparent), 0 8px 18px rgba(0,0,0,.5), 0 0 18px -2px var(--primary-glow); }
+.hero-prof.active::after{ opacity:.9; }
+.hero-prof.hp-disabled{ pointer-events:none !important; filter:saturate(.4) brightness(.8); }
+body:not(.lite-mode):not(.perf-no-blur) .hero-prof{ -webkit-backdrop-filter:blur(14px) saturate(160%); backdrop-filter:blur(14px) saturate(160%); }
+body.game-fs .hero-prof{ display:none !important; }
+body.perf-no-anim .hero-prof, body.perf-no-anim.beta-nav.hero-prof-on .hero-prof{ transition:opacity .01s !important; }
+
+/* ---- Season card on Home (first shortcut) ---- */
+.ov-wide-season{ display:none; grid-column:1 / -1; --tile-accent:#38bdf8; }
+body.beta-nav .ov-wide-season{ display:flex; }
+.ov-tile-season{ --tile-accent:#38bdf8; color:#38bdf8; }
+.ov-wide-season .ov-tile{ width:calc((100% - 20px) / 3); }
+.ov-ext-season{ padding:8px 10px 8px 32px; gap:5px; }
+.ov-ext-season::before{                            /* a faint pitch-line sweep behind the table */
+    content:''; position:absolute; inset:0; pointer-events:none; opacity:.55;
+    background:
+        radial-gradient(60% 120% at 100% 100%, color-mix(in srgb,var(--tile-accent) 16%,transparent), transparent 70%),
+        repeating-linear-gradient(115deg, transparent 0 14px, rgba(255,255,255,.018) 14px 28px);
+}
+.ovs-head, .ovs-row{ position:relative; z-index:1; }
+.ovs-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.ovs-head span{ font-size:.5rem; font-weight:900; letter-spacing:1.3px; color:color-mix(in srgb,var(--tile-accent) 75%,#fff); }
+.ovs-head em{ font-style:normal; display:inline-flex; align-items:center; gap:4px; font-size:.5rem; font-weight:800; color:#94a3b8; }
+.ovs-head em i{ font-size:.5rem; transition:transform .25s ease; }
+.ov-wide-season:active .ovs-head em i{ transform:translateX(3px); }
+.ovs-row{ display:flex; gap:6px; align-items:stretch; }
+.ovs-chip{
+    position:relative; flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:7px 4px 5px;
+    border-radius:13px; background:linear-gradient(170deg,rgba(255,255,255,.07),rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.09);
+    animation:ovsIn .5s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes ovsIn{ from{ opacity:0; transform:translateY(8px) scale(.94); } to{ opacity:1; transform:none; } }
+.ovs-chip img{ width:26px; height:26px; border-radius:50%; object-fit:contain; background:rgba(255,255,255,.92); box-shadow:0 3px 8px rgba(0,0,0,.4); transition:opacity .3s ease; }
+.ovs-chip b{ max-width:100%; font-size:.5rem; font-weight:800; letter-spacing:.3px; color:#e2e8f0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ovs-chip i{ font-style:normal; font-size:.7rem; font-weight:900; color:#fff; line-height:1; }
+.ovs-chip i small{ font-size:.38rem; font-weight:800; letter-spacing:.6px; color:#94a3b8; margin-left:2px; }
+.ovs-rk{ position:absolute; top:4px; left:5px; width:14px; height:14px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:.5rem; font-weight:900; color:#0b1220; background:#94a3b8; z-index:2; }
+.ovs-chip.r1{ border-color:rgba(251,191,36,.55); background:linear-gradient(170deg,rgba(251,191,36,.20),rgba(251,191,36,.04)); box-shadow:0 0 14px -4px rgba(251,191,36,.45); }
+.ovs-chip.r1 .ovs-rk{ background:linear-gradient(135deg,#fde68a,#f59e0b); }
+.ovs-chip.r2{ border-color:rgba(203,213,225,.38); }
+.ovs-chip.r2 .ovs-rk{ background:linear-gradient(135deg,#f1f5f9,#94a3b8); }
+.ovs-chip.r3{ border-color:rgba(217,119,6,.38); }
+.ovs-chip.r3 .ovs-rk{ background:linear-gradient(135deg,#fdba74,#b45309); }
+.ovs-chip.ovs-link{ gap:5px; padding:10px 4px 8px; }
+.ovs-chip.ovs-link i{ font-size:1rem; color:color-mix(in srgb,var(--tile-accent) 80%,#fff); filter:drop-shadow(0 3px 8px color-mix(in srgb,var(--tile-accent) 50%,transparent)); }
+@media (prefers-reduced-motion:reduce){ .ovs-chip{ animation:none; } }
+body.perf-no-anim .ovs-chip{ animation:none; }
+
+/* ---- no bottom bar: pages need far less room at the bottom ---- */
+body.beta-nav #main-league-screen, body.beta-nav #music-screen, body.beta-nav #settings-screen, body.beta-nav #weird-screen, body.beta-nav #admin-screen{ padding-bottom:calc(36px + var(--hm-xb,0px)); }
+body.beta-nav #league-table-screen{ padding-bottom:36px; }
+body.beta-nav.season-subnav-on #league-table-screen{ padding-bottom:104px; }
+body.beta-nav #chat-screen.page-screen, body.beta-nav #ai-chat-screen.page-screen{ padding-bottom:calc(24px + var(--hm-xb,0px)); }
+body.beta-nav #magazine-screen .magazine-inner{ padding-bottom:72px; }
+/* the League | Cup bar takes the bar's place, and the floating arrows come down with it */
+body.beta-nav .season-subnav{ bottom:16px; }
+body.beta-nav .season-fab.back-to-top-fab{ bottom:calc(20px + var(--hm-xb,0px)); }
+body.beta-nav.season-subnav-on .season-fab.back-to-top-fab{ bottom:calc(84px + var(--hm-xb,0px)); }
+body.beta-nav .mag-top-fab{ bottom:calc(24px + var(--hm-xb,0px)); }

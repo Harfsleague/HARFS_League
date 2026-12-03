@@ -235,6 +235,7 @@ function renderFontGrid(){
 }
 
 function openAppearanceSheet(){
+    if(typeof betaNavSyncUI==='function') betaNavSyncUI();
     renderPaletteGrid();
     renderFontGrid();
     syncAppearanceUI();
@@ -1490,6 +1491,7 @@ function applyAppLanguage(){
         // 1. Bottom nav & Season subnav
         setTxt('#nav-main span', 'nav_home');
         setTxt('#nav-season span', 'nav_season');
+        setTxt('#ov-season-label', 'nav_season');
         setTxt('#nav-admin-label', 'nav_music');
         setTxt('#ov-ai-tile-label', 'nav_assistant');
         setTxt('#nav-settings span', 'nav_profile');

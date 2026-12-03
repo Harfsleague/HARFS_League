@@ -1,0 +1,150 @@
+// ============================================================
+// FLOATING HEADER  (BETA)            Settings → Appearance → Floating Header
+// ------------------------------------------------------------
+// When it is on (body.beta-nav):
+//   • the bottom bar is gone;
+//   • Profile is a round bubble (the team picture) on the LEFT of the HARFS capsule — exactly as big as the music CD on its right;
+//   • Season is the first shortcut on Home, right under "Overall Ranking and Trophies";
+//   • tapping the HARFS capsule goes Home (holding it for 2 s still opens Federation);
+//   • the mini player always lives at the top (the CD) — see miniPosSync() in js/audio.js.
+// Saved on this device. Switch it off and everything is back as it was.
+// ============================================================
+const BETA_NAV_KEY = 'harfsBetaNav';
+let betaNavOn = false;
+let betaNavRoute = '';
+try{ betaNavOn = localStorage.getItem(BETA_NAV_KEY) === '1'; }catch(e){}
+document.body.classList.toggle('beta-nav', betaNavOn);
+
+// ---- the Profile bubble: placed from the HARFS capsule (same maths as the CD, mirrored) ----
+function betaNavPlace(){
+    const b = document.getElementById('hero-prof'), hd = document.getElementById('hero-logo-container');
+    if(!b || !hd || !betaNavOn) return;
+    const host = b.parentElement || document.body, hr = host.getBoundingClientRect(), hb = hd.getBoundingClientRect();
+    const hv = (hb && hb.height) ? hb : { left: hr.left + hr.width / 2 - 100, top: hr.top + 12, height: 44 };
+    const left = Math.max(8, hv.left - hr.left - 10 - 44);
+    // while the bubble is tucked away its place changes instantly, so it always comes out of the HARFS capsule (never slides in from elsewhere)
+    if(!document.body.classList.contains('hero-prof-on')){
+        b.classList.add('hp-snap'); clearTimeout(b._snapT); b._snapT = setTimeout(() => b.classList.remove('hp-snap'), 1200);
+    }
+    b.style.setProperty('--hp-left', Math.round(left) + 'px');
+    b.style.setProperty('--hp-top', Math.round(hv.top - hr.top + (hv.height - 42) / 2) + 'px');
+}
+
+// ---- show / hide the bubble, team picture, active ring ----
+function betaNavSync(route){
+    if(typeof route === 'string') betaNavRoute = route;
+    const b = document.getElementById('hero-prof'); if(!b) return;
+    const nav = document.getElementById('bottom-navigation');
+    const logged = (typeof loggedInTeam !== 'undefined') && !!loggedInTeam;
+    const on = betaNavOn && logged && !!nav && nav.classList.contains('active') && !document.body.classList.contains('game-fs');
+    const img = document.getElementById('hero-prof-logo');
+    if(logged && img){
+        const src = (typeof teamLogoUrl === 'function') ? teamLogoUrl(loggedInTeam) : '';
+        if(src && img.getAttribute('src') !== src) img.src = src;
+    }
+    b.classList.toggle('has-logo', logged);
+    b.classList.toggle('active', betaNavRoute === 'settings' || betaNavRoute === 'admin');
+    b.classList.toggle('hp-disabled', betaNavRoute === 'admin');            // the admin panel can only be left with its own exit button
+    betaNavPlace();
+    document.body.classList.toggle('hero-prof-on', !!on);
+    if(betaNavOn && betaNavRoute === 'main-league') betaNavLoadSeason();
+}
+
+// ---- Season card on Home: a little live table (top 3) next to the tile ----
+let betaSeasonLoadedAt = 0;
+function ovSeasonRender(){
+    const box = document.getElementById('ov-season-ext'); if(!box) return;
+    let rows = [];
+    try{
+        rows = Object.values(leagueData || {}).filter(t => t && t.name)
+            .sort((a, b) => (b.Pts - a.Pts) || ((b.GF - b.GA) - (a.GF - a.GA)));
+    }catch(e){ rows = []; }
+    const played = rows.some(t => t.P > 0);
+    let html;
+    if(played){
+        const chips = rows.slice(0, 3).map((t, i) => `<div class="ovs-chip r${i + 1}" style="animation-delay:${i * 70}ms">
+            <span class="ovs-rk">${i + 1}</span>
+            <img src="${teamLogoUrl(t.name)}" alt="" draggable="false" onerror="this.style.opacity='.3'">
+            <b>${escapeHtml(teamShort(t.name))}</b>
+            <i>${t.Pts}<small>PTS</small></i>
+        </div>`).join('');
+        html = `<div class="ovs-head"><span>LEAGUE TABLE</span><em>Open <i class="fas fa-chevron-right"></i></em></div><div class="ovs-row">${chips}</div>`;
+    } else {
+        const link = (ic, tx, i) => `<div class="ovs-chip ovs-link" style="animation-delay:${i * 70}ms"><i class="fas ${ic}"></i><b>${tx}</b></div>`;
+        html = `<div class="ovs-head"><span>THE SEASON</span><em>Open <i class="fas fa-chevron-right"></i></em></div>
+                <div class="ovs-row">${link('fa-table', 'League', 0)}${link('fa-trophy', 'Cup', 1)}${link('fa-calendar-days', 'Schedule', 2)}</div>`;
+    }
+    if(box._h === html) return;          // unchanged → keep the DOM (no flicker)
+    box._h = html; box.innerHTML = html;
+}
+function betaNavLoadSeason(force){
+    if(!betaNavOn) return;
+    ovSeasonRender();
+    if(!force && Date.now() - betaSeasonLoadedAt < 45000) return;
+    betaSeasonLoadedAt = Date.now();
+    if(typeof loadLeagueDataFromGitHub === 'function'){
+        try{ Promise.resolve(loadLeagueDataFromGitHub(() => ovSeasonRender())).then(ovSeasonRender).catch(() => {}); }catch(e){}
+    }
+}
+
+// ---- the switch in Appearance ----
+function betaNavSyncUI(){
+    const t = document.getElementById('perf-toggle-betanav'), r = document.getElementById('ap-beta-nav-row');
+    if(t) t.classList.toggle('on', betaNavOn);
+    if(r) r.setAttribute('aria-checked', betaNavOn ? 'true' : 'false');
+}
+function betaNavSet(on){
+    betaNavOn = !!on;
+    try{ localStorage.setItem(BETA_NAV_KEY, betaNavOn ? '1' : '0'); }catch(e){}
+    document.body.classList.toggle('beta-nav', betaNavOn);
+    if(typeof miniPosSync === 'function') miniPosSync();
+    betaNavSync();
+    if(typeof miniMusicRefresh === 'function') miniMusicRefresh();
+    if(betaNavOn) betaNavLoadSeason(true);
+    betaNavSyncUI();
+    // the bar leaves / returns: the Season | Cup pill and the dock re-measure once it has moved
+    [60, 400, 900].forEach(ms => setTimeout(() => { betaNavPlace(); if(typeof miniMusicPlace === 'function' && typeof miniPos !== 'undefined' && miniPos === 'top') miniMusicPlace(); }, ms));
+}
+function toggleBetaNav(){
+    if(typeof haptic === 'function') haptic([8]);
+    betaNavSet(!betaNavOn);
+    if(typeof showToast === 'function') showToast(betaNavOn ? 'Floating Header on (beta)' : 'Floating Header off', 'info', 1800);
+}
+
+// ---- tap the HARFS capsule = Home (a hold of 2 s still opens Federation: a tap is short and does not move) ----
+(function betaNavCapsuleTap(){
+    const el = document.getElementById('hero-logo-container'); if(!el) return;
+    let sx = 0, sy = 0, t0 = 0, moved = false, armed = false;
+    el.addEventListener('pointerdown', e => {
+        armed = betaNavOn && el.classList.contains('in-header') && !el.classList.contains('showing-notif') && !el.classList.contains('capsule-locked') && (typeof loggedInTeam !== 'undefined') && !!loggedInTeam;
+        if(e.pointerType === 'mouse' && e.button !== 0) armed = false;
+        sx = e.clientX; sy = e.clientY; t0 = Date.now(); moved = false;
+    });
+    el.addEventListener('pointermove', e => { if(Math.hypot(e.clientX - sx, e.clientY - sy) > 10) moved = true; });
+    el.addEventListener('pointerup', () => {
+        if(!armed || moved || Date.now() - t0 > 450) { armed = false; return; }
+        armed = false;
+        if(betaNavRoute === 'main-league'){
+            const sc = document.getElementById('main-league-screen');
+            if(sc && sc.scrollTo) sc.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if(typeof navigate === 'function'){
+            navigate('main-league');
+        }
+    });
+    el.addEventListener('pointercancel', () => { armed = false; });
+})();
+
+// ---- keep in step with the rest of the app ----
+(function betaNavWatch(){
+    let raf = 0;
+    const again = () => { if(raf) return; raf = requestAnimationFrame(() => { raf = 0; betaNavSync(); }); };
+    const start = () => {
+        const nav = document.getElementById('bottom-navigation');
+        if(nav) try{ new MutationObserver(again).observe(nav, { attributes: true, attributeFilter: ['class'] }); }catch(e){}
+        try{ new MutationObserver(again).observe(document.body, { attributes: true, attributeFilter: ['class'] }); }catch(e){}
+        window.addEventListener('resize', again);
+        betaNavSyncUI(); betaNavSync();
+        if(betaNavOn) ovSeasonRender();
+    };
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();

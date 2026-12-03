@@ -1301,7 +1301,7 @@ function miniMusicWanted(){
 }
 // The header bubble settles after start-up (size / position animate), so the CD is placed again whenever it moves, and for the first seconds on a timer.
 (function watchHeaderForCd(){
-    let raf = 0; const again = () => { if(raf) return; raf = requestAnimationFrame(() => { raf = 0; if(miniPos === 'top') miniMusicPlace(); }); };
+    let raf = 0; const again = () => { if(raf) return; raf = requestAnimationFrame(() => { raf = 0; if(miniPos === 'top') miniMusicPlace(); if(typeof betaNavPlace === 'function') betaNavPlace(); }); };
     const start = () => {
         const hd = document.getElementById('hero-logo-container'); if(!hd) return;
         try{ new ResizeObserver(again).observe(hd); }catch(e){}
@@ -1371,8 +1371,15 @@ function miniMusicHoleBurst(ms){
     const tick = () => { miniMusicHole(); if(performance.now() < _hmHoleUntil) _hmHoleRaf = requestAnimationFrame(tick); else _hmHoleRaf = 0; };
     _hmHoleRaf = requestAnimationFrame(tick);
 }
+// Floating Header (beta): there is no bottom bar, so the mini player always lives at the top (the saved choice comes back when the beta is switched off)
+function miniPosSync(){
+    let want = 'top';
+    if(!document.body.classList.contains('beta-nav')){ try{ want = localStorage.getItem('miniPos') === 'bottom' ? 'bottom' : 'top'; }catch(e){} }
+    if(want !== miniPos){ miniPos = want; document.body.classList.toggle('hmini-top', miniPos === 'top'); }
+}
 function miniMusicRefresh(){
     const m = miniMusicEl(); if(!m) return;
+    miniPosSync();
     const nav = document.getElementById('bottom-navigation');
     if(nav && m.parentElement !== nav.parentElement){ nav.parentElement.appendChild(m); ['hmini-tabwrap','hmini-cd'].forEach(id => { const e0 = document.getElementById(id); if(e0) nav.parentElement.appendChild(e0); }); }   // same stacking layer as the bar, so it can slide *under* it
     const want = miniMusicWanted(), show = want && !miniHidden;

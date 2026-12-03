@@ -136,6 +136,7 @@ function logoutTeam(){
 // indicator) — the top HARFS capsule stays untouched/decorative.
 function updateHeaderForLogin(){
     refreshMyPerms();
+    if(typeof betaNavSync==='function') betaNavSync();
     if(typeof syncMusicPanelUI==='function') syncMusicPanelUI(); // what may this account do? (music / moments tools granted by the admin)
     const iconEl=document.getElementById('nav-settings-icon');
     const logoEl=document.getElementById('nav-settings-team-logo');
