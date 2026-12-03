@@ -50,7 +50,7 @@ body.fx-paused .ambient-orb{ animation-play-state:paused; }
    - Darker smoked tint with higher optical transparency (no milky white wash in the center)
    - Apple glass refraction pattern: curved top/bottom meniscus caustics + diagonal specular glass bands
    - Crisp 12px optical blur + saturation/contrast boost so scrolling content visibly refracts through the capsule */
-body:not(.lite-mode):not(.perf-no-blur) :is(
+body:not(.lite-mode):not(.perf-no-blur):not(.hg-on) :is(
     #hero-logo-container.box-forming,
     #hero-logo-container.in-header,
     #bottom-navigation.bottom-nav,
@@ -90,9 +90,9 @@ body:not(.lite-mode):not(.perf-no-blur) :is(
     border-bottom-color:rgba(255,255,255,0.12) !important;
 }
 body:not(.lite-mode):not(.perf-no-blur) #hmini-restore.hmini-restore{ border-bottom:0 !important; border-radius:20px 20px 0 0 !important; box-shadow:0 -8px 22px -8px rgba(0,0,0,0.5), inset 0 1.5px 1px 0 rgba(255,255,255,0.46), inset 1.5px 0 1.5px 0 rgba(255,255,255,0.2), inset -1.5px 0 1.5px 0 color-mix(in srgb,var(--primary) 22%,rgba(255,255,255,0.10)) !important; }
-body:not(.lite-mode):not(.perf-no-shadow) #bottom-navigation.bottom-nav,
-body:not(.lite-mode):not(.perf-no-shadow) #hero-logo-container.box-forming,
-body:not(.lite-mode):not(.perf-no-shadow) #hero-logo-container.in-header:not([class*="sync-"]){
+body:not(.lite-mode):not(.perf-no-shadow):not(.hg-on) #bottom-navigation.bottom-nav,
+body:not(.lite-mode):not(.perf-no-shadow):not(.hg-on) #hero-logo-container.box-forming,
+body:not(.lite-mode):not(.perf-no-shadow):not(.hg-on) #hero-logo-container.in-header:not([class*="sync-"]){
     box-shadow:
         0 14px 36px -4px rgba(0,0,0,0.58),
         inset 0 1.5px 1px 0 rgba(255,255,255,0.46),
@@ -103,7 +103,7 @@ body:not(.lite-mode):not(.perf-no-shadow) #hero-logo-container.in-header:not([cl
 }
 
 /* Subtle diagonal glass lens sheen on both capsules */
-body:not(.lite-mode):not(.perf-no-blur) #bottom-navigation.bottom-nav::before{
+body:not(.lite-mode):not(.perf-no-blur):not(.hg-on) #bottom-navigation.bottom-nav::before{
     content:'';
     position:absolute; inset:0; border-radius:inherit; pointer-events:none;
     background:linear-gradient(
@@ -242,7 +242,7 @@ body:not(.lite-mode) .app-container{
 }
 
 /* Also give .season-subnav the same dark Apple Liquid Glass as the bottom nav */
-body:not(.lite-mode):not(.perf-no-blur) .season-subnav{
+body:not(.lite-mode):not(.perf-no-blur):not(.hg-on) .season-subnav{
     background-color:color-mix(in srgb,var(--bg-to) 32%,rgba(4,8,18,0.32)) !important;
     background-image:
         radial-gradient(120% 90% at 20% 0%,rgba(255,255,255,0.18) 0%,transparent 55%),
@@ -4140,3 +4140,32 @@ body.beta-nav .season-subnav{ bottom:16px; }
 body.beta-nav .season-fab.back-to-top-fab{ bottom:calc(20px + var(--hm-xb,0px)); }
 body.beta-nav.season-subnav-on .season-fab.back-to-top-fab{ bottom:calc(84px + var(--hm-xb,0px)); }
 body.beta-nav .mag-top-fab{ bottom:calc(24px + var(--hm-xb,0px)); }
+
+/* ==============================================================
+   HG - real Liquid Glass (js/glass-init.js + js/vendor/harfs-glass.js)
+   Glisse paints the frost, the bend and the lit rim; the app keeps the shape, size and motion.
+   Only while body.hg-on (Liquid Glass ON, bundle loaded); otherwise the gradient look above stays.
+   ============================================================== */
+body.hg-on:not(.lite-mode):not(.perf-no-blur) :is(
+    #hero-logo-container.box-forming,
+    #hero-logo-container.in-header,
+    #bottom-navigation.bottom-nav,
+    #season-subnav.season-subnav,
+    #hmini-restore.hmini-restore
+){
+    background-color:var(--hg-glass) !important;
+    background-image:var(--hg-rim,none) !important;
+    background-size:100% 100% !important;
+    -webkit-backdrop-filter:blur(var(--hg-blur,3px)) var(--hg-filter,var(--hg-finish)) !important;
+    backdrop-filter:blur(var(--hg-blur,3px)) var(--hg-filter,var(--hg-finish)) !important;
+    border-color:transparent !important;      /* keep the 1px so sizes do not move; the rim is drawn by the glass */
+}
+body.hg-on:not(.lite-mode):not(.perf-no-shadow) :is(
+    #bottom-navigation.bottom-nav,
+    #season-subnav.season-subnav,
+    #hero-logo-container.box-forming,
+    #hero-logo-container.in-header:not([class*="sync-"]),
+    #hmini-restore.hmini-restore
+){
+    box-shadow:0 10px 30px -8px rgba(0,0,0,0.5) !important;
+}
