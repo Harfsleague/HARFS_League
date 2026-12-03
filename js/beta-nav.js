@@ -72,22 +72,21 @@ function ovSeasonRender(){
     let rows = [];
     try{
         rows = Object.values(leagueData || {}).filter(t => t && t.name)
-            .sort((a, b) => (b.Pts - a.Pts) || ((b.GF - b.GA) - (a.GF - a.GA)));
+            .sort((a, b) => (b.Pts - a.Pts) || ((b.GF - b.GA) - (a.GF - a.GA)) || (b.GF - a.GF)).slice(0, 4);
     }catch(e){ rows = []; }
-    const played = rows.some(t => t.P > 0);
     let html;
-    if(played){
-        const chips = rows.slice(0, 3).map((t, i) => `<div class="ovs-chip r${i + 1}" style="animation-delay:${i * 70}ms">
-            <span class="ovs-rk">${i + 1}</span>
-            <img src="${teamLogoUrl(t.name)}" alt="" draggable="false" onerror="this.style.opacity='.3'">
-            <b>${escapeHtml(teamShort(t.name))}</b>
-            <i>${t.Pts}<small>PTS</small></i>
-        </div>`).join('');
-        html = `<div class="ovs-head"><span>LEAGUE TABLE</span><em>Open <i class="fas fa-chevron-right"></i></em></div><div class="ovs-row">${chips}</div>`;
+    if(!rows.length){
+        html = '<div class="ovs-empty"><i class="fas fa-table"></i><span>League table</span></div>';
     } else {
-        const link = (ic, tx, i) => `<div class="ovs-chip ovs-link" style="animation-delay:${i * 70}ms"><i class="fas ${ic}"></i><b>${tx}</b></div>`;
-        html = `<div class="ovs-head"><span>THE SEASON</span><em>Open <i class="fas fa-chevron-right"></i></em></div>
-                <div class="ovs-row">${link('fa-table', 'League', 0)}${link('fa-trophy', 'Cup', 1)}${link('fa-calendar-days', 'Schedule', 2)}</div>`;
+        const head = '<div class="ovs-tr ovs-th"><span class="k">#</span><span class="n">TEAM</span><span class="p">P</span><span class="w">W</span><span class="d">D</span><span class="l">L</span><span class="g">GD</span><span class="t">PT</span></div>';
+        const body = rows.map((t, i) => {
+            const gd = (t.GF || 0) - (t.GA || 0);
+            return `<div class="ovs-tr r${i + 1}"><span class="k"><b>${i + 1}</b></span>
+                <span class="n"><img src="${teamLogoUrl(t.name)}" alt="" draggable="false" onerror="this.style.opacity='.3'"><em>${escapeHtml(teamShort(t.name))}</em></span>
+                <span class="p">${t.P || 0}</span><span class="w">${t.W || 0}</span><span class="d">${t.D || 0}</span><span class="l">${t.L || 0}</span>
+                <span class="g ${gd > 0 ? 'pos' : gd < 0 ? 'neg' : ''}">${gd > 0 ? '+' : ''}${gd}</span><span class="t"><b>${t.Pts || 0}</b></span></div>`;
+        }).join('');
+        html = `<div class="ovs-table">${head}${body}</div>`;
     }
     if(box._h === html) return;          // unchanged → keep the DOM (no flicker)
     box._h = html; box.innerHTML = html;
