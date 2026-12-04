@@ -47,6 +47,7 @@ function betaNavSync(route){
     b.classList.toggle('hp-disabled', betaNavRoute === 'admin');            // the admin panel can only be left with its own exit button
     betaNavPlace();
     document.body.classList.toggle('hero-prof-on', !!on);
+    document.body.classList.toggle('prof-away', betaNavOn && (betaNavRoute === 'settings' || betaNavRoute === 'admin'));   // you are already on Profile: the bubble goes back under the HARFS capsule
     if(betaNavOn && betaNavRoute === 'main-league') betaNavLoadSeason();
     betaNavFitHome();
 }

@@ -1307,14 +1307,14 @@ html.lite-mode .rec-card::after, html.lite-mode .rec-logo-wrap, html.lite-mode .
 }
 .mp-vol-pop.open{ opacity:1; visibility:visible; pointer-events:auto; transform:translate(50%,0) scale(1); transition:opacity .2s ease, transform .28s cubic-bezier(.2,1.3,.4,1), visibility 0s; }
 .mp-vol-pop::after{ content:''; position:absolute; bottom:-6px; left:50%; width:12px; height:12px; background:rgba(10,14,26,.98); border-right:1px solid color-mix(in srgb,var(--primary) 40%,rgba(255,255,255,.14)); border-bottom:1px solid color-mix(in srgb,var(--primary) 40%,rgba(255,255,255,.14)); transform:translateX(-50%) rotate(45deg); }
-.mp-vol-pct{ font-size:.62rem; font-weight:900; color:#fbbf24; font-variant-numeric:tabular-nums; line-height:1; }
+.mp-vol-pct{ font-size:.62rem; font-weight:900; color:var(--primary); font-variant-numeric:tabular-nums; line-height:1; }
 .mp-vol-track{ position:relative; flex:1; width:100%; }
 .mp-vol-track .mp-range{ position:absolute; left:50%; top:50%; width:112px; height:24px; margin:0; transform:translate(-50%,-50%) rotate(-90deg); }
-.mp-vol-pop .mp-range::-webkit-slider-runnable-track{ height:4px; border-radius:99px; background:linear-gradient(90deg,#fbbf24 var(--p),rgba(251,191,36,0.2) var(--p)); }
-.mp-vol-pop .mp-range::-moz-range-track{ height:4px; border-radius:99px; background:rgba(251,191,36,0.2); }
-.mp-vol-pop .mp-range::-moz-range-progress{ height:4px; border-radius:99px; background:#fbbf24; }
-.mp-vol-pop .mp-range::-webkit-slider-thumb{ width:14px; height:14px; border-radius:50%; margin-top:-5px; background:#fbbf24; box-shadow:0 1px 6px rgba(0,0,0,.5),0 0 0 4px rgba(251,191,36,.18); }
-.mp-vol-pop .mp-range::-moz-range-thumb{ width:14px; height:14px; border-radius:50%; background:#fbbf24; border:none; box-shadow:0 1px 6px rgba(0,0,0,.5); }
+.mp-vol-pop .mp-range::-webkit-slider-runnable-track{ height:4px; border-radius:99px; background:linear-gradient(90deg,var(--primary) var(--p),color-mix(in srgb,var(--primary) 20%,transparent) var(--p)); }
+.mp-vol-pop .mp-range::-moz-range-track{ height:4px; border-radius:99px; background:color-mix(in srgb,var(--primary) 20%,transparent); }
+.mp-vol-pop .mp-range::-moz-range-progress{ height:4px; border-radius:99px; background:var(--primary); }
+.mp-vol-pop .mp-range::-webkit-slider-thumb{ width:14px; height:14px; border-radius:50%; margin-top:-5px; background:var(--primary); box-shadow:0 1px 6px rgba(0,0,0,.5),0 0 0 4px color-mix(in srgb,var(--primary) 18%,transparent); }
+.mp-vol-pop .mp-range::-moz-range-thumb{ width:14px; height:14px; border-radius:50%; background:var(--primary); border:none; box-shadow:0 1px 6px rgba(0,0,0,.5); }
 @media (prefers-reduced-motion:reduce){ .mp-vol-pop{ transition:opacity .01s; } }
 
 /* HARFS capsule stays tappable (triple tap → Federation) */
@@ -4350,3 +4350,54 @@ body.beta-nav #settings-screen .account-card{ margin-top:8px; }
 /* Home → Season table preview: every column title sits exactly above its numbers (same column widths in the title row and in the rows) */
 .ovs-th{ font-size:inherit; border-left:2px solid transparent; padding-right:2px; }
 .ovs-th > span{ font-size:.84em; }
+
+/* =====================================================================================================
+   v156
+   ===================================================================================================== */
+
+/* ---- back buttons live on the RIGHT everywhere (Season, Profile, Moments, Music; Magazine / chat already did) ---- */
+#league-table-screen .season-back-btn{ left:auto; right:14px; }
+#league-table-screen .season-header-actions{ right:auto; left:14px; }
+#settings-screen .league-header .season-back-btn.btn3d-round, body.beta-nav #settings-screen .league-header .season-back-btn.btn3d-round{ left:auto; right:14px; }
+#weird-screen .league-header .season-back-btn{ left:auto; right:14px; }
+.mp-topbar .mp-menu-wrap{ order:1; } .mp-topbar .mp-topbar-title{ order:2; } .mp-topbar .mp-back-top{ order:3; }
+.mp-menu-pop{ right:auto; left:0; transform-origin:0 0; }
+
+/* ---- the round 3-D button also wins over the Season / Moments button styles ---- */
+#league-table-screen .season-icon-btn.btn3d-round, #weird-screen .season-icon-btn.btn3d-round{
+    width:40px; height:40px; border-radius:50%; color:var(--primary);
+    background-color:color-mix(in srgb,var(--bg-mid) 86%,#050811);
+    background-image:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--primary) 18%,transparent),transparent 60%), linear-gradient(145deg,rgba(255,255,255,.06),transparent 55%,rgba(0,0,0,.24));
+    border:1px solid rgba(255,255,255,.1); border-top-color:color-mix(in srgb,var(--primary) 34%,rgba(255,255,255,.18));
+    box-shadow:0 8px 16px -6px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.1);
+}
+#league-table-screen .season-icon-btn.btn3d-round i, #weird-screen .season-icon-btn.btn3d-round i{ color:var(--primary); font-size:.95rem; }
+#league-table-screen .season-icon-btn.btn3d-round svg{ color:var(--primary); }
+
+/* ---- Profile (beta): while the Profile page is open its bubble goes back under the HARFS capsule ---- */
+body.beta-nav.prof-away .hero-prof, body.beta-nav.hero-prof-on.prof-away .hero-prof{
+    visibility:hidden; opacity:0; pointer-events:none; transform:translateX(46px) scale(.3);
+    transition:transform .5s cubic-bezier(.55,0,.8,.4), opacity .2s ease .25s, visibility 0s linear .5s, left .5s cubic-bezier(.22,1,.36,1), top .5s cubic-bezier(.22,1,.36,1);
+}
+
+/* ---- the Season header and the Match History bar get the look of the HARFS capsule: a glassy, lit, 3-D bubble ---- */
+#league-table-screen > .league-header,
+body:not(.lite-mode) #season-history-section .season-history-card:not(:has(.pr-collapse.open)){
+    border-radius:28px; position:relative; overflow:hidden;
+    background-color:rgba(255,255,255,.04);
+    background-image:linear-gradient(112deg,transparent 22%,rgba(255,255,255,.075) 44%,rgba(255,255,255,.025) 56%,transparent 76%);
+    border:1px solid rgba(255,255,255,.1); border-top:1px solid rgba(255,255,255,.22); border-left:1px solid rgba(255,255,255,.22);
+    box-shadow:
+        0 14px 36px -4px rgba(0,0,0,.58),
+        inset 0 1.5px 1px 0 rgba(255,255,255,.46),
+        inset 0 -1.5px 1.5px 0 rgba(255,255,255,.14),
+        inset 1.5px 0 1.5px 0 rgba(255,255,255,.20),
+        inset -1.5px 0 1.5px 0 color-mix(in srgb,var(--primary) 22%,rgba(255,255,255,.10)),
+        inset 0 0 16px 0 rgba(0,0,0,.38);
+}
+body:not(.lite-mode):not(.perf-no-blur) #league-table-screen > .league-header,
+body:not(.lite-mode):not(.perf-no-blur) #season-history-section .season-history-card:not(:has(.pr-collapse.open)){
+    -webkit-backdrop-filter:blur(16px) saturate(160%); backdrop-filter:blur(16px) saturate(160%);
+}
+#season-history-section .season-history-card{ transition:border-radius 1s ease, box-shadow 1s ease, background-color 1s ease, border-color 1s ease; }
+#season-history-section .season-history-card:not(:has(.pr-collapse.open)){ padding:14px 18px; }

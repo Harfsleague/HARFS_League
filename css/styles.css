@@ -2041,16 +2041,16 @@ body.lite-mode .mp-art.playing::after,body.lite-mode .mp-art.playing .mp-eq b{ a
 .mp-volume .mp-range{ height:18px; }
 .mp-volume .mp-range::-webkit-slider-runnable-track{
     height:3px; border-radius:99px;
-    background:linear-gradient(90deg,#fbbf24 var(--p),rgba(251,191,36,0.20) var(--p));
+    background:linear-gradient(90deg,var(--primary) var(--p),color-mix(in srgb,var(--primary) 20%,transparent) var(--p));
 }
-.mp-volume .mp-range::-moz-range-track{ height:3px; border-radius:99px; background:rgba(251,191,36,0.20); }
-.mp-volume .mp-range::-moz-range-progress{ height:3px; border-radius:99px; background:#fbbf24; }
+.mp-volume .mp-range::-moz-range-track{ height:3px; border-radius:99px; background:color-mix(in srgb,var(--primary) 20%,transparent); }
+.mp-volume .mp-range::-moz-range-progress{ height:3px; border-radius:99px; background:var(--primary); }
 .mp-volume .mp-range::-webkit-slider-thumb{
     width:12px; height:12px; border-radius:4px; margin-top:-4.5px;
-    background:#fbbf24; box-shadow:0 1px 5px rgba(0,0,0,.45),0 0 0 3px rgba(251,191,36,.16);
+    background:var(--primary); box-shadow:0 1px 5px rgba(0,0,0,.45),0 0 0 3px color-mix(in srgb,var(--primary) 16%,transparent);
 }
-.mp-volume .mp-range::-moz-range-thumb{ width:12px; height:12px; border-radius:4px; background:#fbbf24; box-shadow:0 1px 5px rgba(0,0,0,.45); }
-.mp-volume i{ color:#d4a017; }
+.mp-volume .mp-range::-moz-range-thumb{ width:12px; height:12px; border-radius:4px; background:var(--primary); box-shadow:0 1px 5px rgba(0,0,0,.45); }
+.mp-volume i{ color:var(--primary); }
 
 /* =====================================================
    GLASS REMOVED (css/liquid-glass.css + js/glass-fx.js are gone).

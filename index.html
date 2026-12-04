@@ -439,8 +439,8 @@
     <div id="league-table-screen" class="page-screen">
 
         <div class="league-header" style="position:relative;">
-            <button type="button" id="season-home-btn" class="season-icon-btn season-back-btn season-home-btn" onclick="navigate('main-league')" aria-label="Back to Home"><i class="fas fa-chevron-left"></i></button>
-            <button id="season-back-btn" class="season-icon-btn season-back-btn" onclick="seasonShowView('main')" aria-label="Back" style="display:none;"><i class="fas fa-chevron-left"></i></button>
+            <button type="button" id="season-home-btn" class="season-icon-btn season-back-btn season-home-btn btn3d-round" onclick="navigate('main-league')" aria-label="Back to Home"><i class="fas fa-chevron-right"></i></button>
+            <button id="season-back-btn" class="season-icon-btn season-back-btn btn3d-round" onclick="seasonShowView('main')" aria-label="Back" style="display:none;"><i class="fas fa-chevron-right"></i></button>
             <h2 id="season-screen-title" class="season-title">Season</h2>
             <div class="season-date" id="current-datetime">...</div>
             <!-- Hidden original select (for compatibility) -->
@@ -449,7 +449,7 @@
             </select>
             <!-- Season page → Schedule (calendar). Icon only. (Results were merged into the Season page.) -->
             <div class="season-header-actions" id="season-header-actions">
-                <button class="season-icon-btn" onclick="seasonShowView('schedule')" aria-label="Schedule"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button>
+                <button class="season-icon-btn btn3d-round" onclick="seasonShowView('schedule')" aria-label="Schedule"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button>
             </div>
         </div>
 
@@ -726,7 +726,7 @@
     <!-- ============ GOLDEN MOMENTS ============ -->
     <div id="weird-screen" class="page-screen">
         <div class="league-header" style="position:relative;">
-            <button class="season-icon-btn season-back-btn" onclick="navigate('main-league')" aria-label="Back"><i class="fas fa-chevron-left"></i></button>
+            <button class="season-icon-btn season-back-btn btn3d-round" onclick="navigate('main-league')" aria-label="Back"><i class="fas fa-chevron-right"></i></button>
             <h2 class="text-base font-black uppercase tracking-widest" style="background:linear-gradient(90deg,#fbbf24,#f59e0b,#fde68a);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">⭐ Golden Moments ⭐</h2>
         </div>
         <div class="w-full px-4">
@@ -741,7 +741,7 @@
     <!-- ============ SETTINGS (promoted from the old capsule-hold modal) ============ -->
     <div id="settings-screen" class="page-screen">
         <div class="league-header settings-screen-header">
-            <button type="button" id="settings-home-btn" class="season-icon-btn season-back-btn beta-home-btn btn3d-round" onclick="navigate('main-league')" aria-label="Back to Home"><i class="fas fa-chevron-left"></i></button>
+            <button type="button" id="settings-home-btn" class="season-icon-btn season-back-btn beta-home-btn btn3d-round" onclick="navigate('main-league')" aria-label="Back to Home"><i class="fas fa-chevron-right"></i></button>
             <h2 class="text-base font-black uppercase tracking-widest mb-1" style="color:var(--header-text);">Profile</h2>
             <div class="account-card" role="button" tabindex="0" onclick="openTeamEditSheet()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTeamEditSheet();}" aria-label="Edit profile">
                 <div class="account-avatar-wrap">
