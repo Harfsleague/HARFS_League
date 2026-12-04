@@ -299,8 +299,10 @@ const MP_STRINGS = {
         allAlbums:'All Albums', emptyAlbum:'No songs uploaded in this album yet. Be the first to add one!',
         emptyCommunity:'No community songs yet. Upload your favorite track!', emptySearch:'No matching songs found.',
         allUsers:'All Users', uploadedBy:'Uploaded by', upHeading:'Upload Song', upFile:'Tap to choose an audio file (MP3, M4A, WAV, OGG)',
-        upTitle:'Song Title', upSection:'Section', upAlbum:'Benyamin Album', upArtist:'Artist', upSubmit:'Upload to Music Library',
-        secBenyamin:'Benyamin Bahadori', secCommunity:'Community (User Picks)', uploading:'Uploading...',
+        upTitle:'Song Title', upSection:'Section', upAlbum:'Album', upArtist:'Artist', upSubmit:'Upload to Music Library',
+        secBenyamin:'Albums', secCommunity:'Community', uploading:'Uploading...',
+        upCoverLbl:'Song cover', upUseAlbum:'Use the album cover for this song?', upYes:'Yes', upNo:'No', upPickCover:'Upload song cover', upCoverPicked:'Cover selected — tap to change',
+        cvHead:'Change covers', cvAlbum:'Album cover', cvSong:'Song cover', cvChange:'Change', cvNoSongs:'No songs yet', coverSongDone:'Song cover saved',
         delConfirm:'Delete this song from the music library?'
     },
     fa: {
@@ -311,8 +313,10 @@ const MP_STRINGS = {
         allAlbums:'همه آلبوم‌ها', emptyAlbum:'هنوز آهنگی در این آلبوم آپلود نشده؛ اولین نفر باش!',
         emptyCommunity:'هنوز آهنگی توسط کاربران آپلود نشده. آهنگ مورد علاقه‌ات را آپلود کن!', emptySearch:'آهنگی با این نام پیدا نشد.',
         allUsers:'همه کاربران', uploadedBy:'آپلود توسط', upHeading:'آپلود آهنگ جدید', upFile:'برای انتخاب فایل صوتی لمس کن (MP3, M4A, WAV, OGG)',
-        upTitle:'نام آهنگ', upSection:'بخش', upAlbum:'آلبوم بنیامین', upArtist:'خواننده', upSubmit:'آپلود در کتابخانه موزیک',
-        secBenyamin:'بنیامین بهادری', secCommunity:'انتخاب کاربران (عمومی)', uploading:'در حال آپلود...',
+        upTitle:'نام آهنگ', upSection:'بخش', upAlbum:'آلبوم', upArtist:'خواننده', upSubmit:'آپلود در کتابخانه موزیک',
+        secBenyamin:'آلبوم‌ها', secCommunity:'کاربران', uploading:'در حال آپلود...',
+        upCoverLbl:'کاور آهنگ', upUseAlbum:'از کاور آلبوم برای این آهنگ استفاده شود؟', upYes:'بله', upNo:'نه', upPickCover:'آپلود کاور آهنگ', upCoverPicked:'کاور انتخاب شد — برای تغییر لمس کن',
+        cvHead:'تغییر کاورها', cvAlbum:'کاور آلبوم', cvSong:'کاور آهنگ', cvChange:'تغییر', cvNoSongs:'هنوز آهنگی نیست', coverSongDone:'کاور آهنگ ذخیره شد',
         delConfirm:'این آهنگ از کتابخانه موزیک حذف شود؟'
     },
     es: {
@@ -323,8 +327,10 @@ const MP_STRINGS = {
         allAlbums:'Todos los álbumes', emptyAlbum:'Aún no hay canciones en este álbum. ¡Sé el primero en subir una!',
         emptyCommunity:'Aún no hay canciones de la comunidad. ¡Sube tu favorita!', emptySearch:'No se encontraron canciones.',
         allUsers:'Todos', uploadedBy:'Subido por', upHeading:'Subir canción', upFile:'Toca para elegir un archivo de audio (MP3, M4A, WAV, OGG)',
-        upTitle:'Título', upSection:'Sección', upAlbum:'Álbum de Benyamin', upArtist:'Artista', upSubmit:'Subir a la biblioteca',
-        secBenyamin:'Benyamin Bahadori', secCommunity:'Comunidad', uploading:'Subiendo...',
+        upTitle:'Título', upSection:'Sección', upAlbum:'Álbum', upArtist:'Artista', upSubmit:'Subir a la biblioteca',
+        secBenyamin:'Álbumes', secCommunity:'Comunidad', uploading:'Subiendo...',
+        upCoverLbl:'Portada de la canción', upUseAlbum:'¿Usar la portada del álbum para esta canción?', upYes:'Sí', upNo:'No', upPickCover:'Subir portada de la canción', upCoverPicked:'Portada elegida — toca para cambiar',
+        cvHead:'Cambiar portadas', cvAlbum:'Portada del álbum', cvSong:'Portada de la canción', cvChange:'Cambiar', cvNoSongs:'Aún no hay canciones', coverSongDone:'Portada de la canción guardada',
         delConfirm:'¿Eliminar esta canción de la biblioteca?'
     }
 };
@@ -354,7 +360,7 @@ function mpTrackReactId(filename){
 
 function mpGuessBenyaminInfo(filename, title){
     const raw = (String(filename||'') + ' ' + String(title||'')).toLowerCase();
-    if(/rayman/.test(raw)) return 'rayman-legends';
+    if(/rayman|hades[\s'’._-]*s?[\s'’._-]*hand/.test(raw)) return 'rayman-legends';
     const isBen = /benyamin|بنیامین|بنيامين/.test(raw);
     if(!isBen) return null;
     if(/(^|[^0-9])85([^0-9]|$)|۸۵/.test(raw)) return 'benyamin-85';
@@ -472,7 +478,24 @@ function mpUpdateAmbient(coverUrl, playing){
 function mpCanEditCovers(){ return !!loggedInTeam && (harfsIsAdmin || loggedInTeam === 'Bayern'); }
 function mpAlbumCoverUrl(albumId){
     const c = musicMeta && musicMeta.albums && musicMeta.albums[albumId];
-    return (c && c.cover) ? `${MUSIC_RAW_BASE}${encodeURIComponent(c.cover)}?v=${c.ts || 0}` : '';
+    if(c && c.cover) return `${MUSIC_RAW_BASE}${encodeURIComponent(c.cover)}?v=${c.ts || 0}`;
+    const seed = window.MP_SEED_COVERS && window.MP_SEED_COVERS.albums && window.MP_SEED_COVERS.albums[albumId];   // built-in default (js/music-covers.js)
+    return seed || '';
+}
+// A song's own cover: 1) one picked for that song  2) the built-in one for a known song (Hades Hand)  3) its album's cover (unless "No" was chosen when it was uploaded)
+function mpResolveCover(file, title, albumId){
+    const m = (musicMeta && musicMeta.tracks && musicMeta.tracks[file]) || {};
+    if(m.cover) return `${MUSIC_RAW_BASE}${encodeURIComponent(m.cover)}?v=${m.coverTs || 0}`;
+    const seeds = (window.MP_SEED_COVERS && window.MP_SEED_COVERS.tracks) || [];
+    const hay = String(file || '') + ' ' + String(title || '');
+    for(const sd of seeds){ if(sd && sd.re && sd.re.test(hay)) return sd.url; }
+    if(m.noAlbumCover) return '';
+    return albumId ? mpAlbumCoverUrl(albumId) : '';
+}
+function mpCoverOf(t){
+    if(!t) return '';
+    if(typeof t.cover === 'string') return t.cover;
+    return mpResolveCover(t.file || (t.src ? mpExtractFilename(t.src) : ''), t.title, t.albumId);
 }
 function mpSquareJpegB64(file, size){
     return new Promise((resolve, reject) => {
@@ -503,7 +526,35 @@ function mpPickAlbumCover(albumId){
             musicMeta.albums[albumId] = { cover: name, ts: Date.now() };
             await saveMusicMetaToGitHub('Album cover: ' + albumId);
             showToast(mpT('coverDone'), 'success', 2000);
-            renderMusicPage(); mpSyncPlayerUI();
+            renderMusicPage(); mpSyncPlayerUI(); if(typeof mpCvRefresh === 'function') mpCvRefresh(); if(typeof mpUpRefreshCoverUI === 'function') mpUpRefreshCoverUI();
+        }catch(e){ showToast(mpT('coverFail') + (e && e.message ? ' — ' + e.message : ''), 'error', 3200); }
+    };
+    inp.click();
+}
+// one square cover picture -> the music folder; returns the file name
+async function mpUploadCoverFile(file, tag){
+    const b64 = await mpSquareJpegB64(file, 640);
+    const name = `cover_${tag}_${Date.now()}.jpg`;
+    const r = await ghPutContent(`${MUSIC_FOLDER}/${encodeURIComponent(name)}`, b64, 'Cover: ' + tag);
+    if(!r.ok) throw new Error(lastSaveFileError || 'upload failed');
+    return name;
+}
+// change the cover of one song (from the Upload panel's "Change covers" block)
+function mpPickTrackCover(file, done){
+    if(!mpCanEditCovers()){ showToast(GH_LOGIN_MSG, 'info', 2200); return; }
+    if(!file) return;
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+    inp.onchange = async () => {
+        const f = inp.files && inp.files[0]; if(!f) return;
+        try{
+            const name = await mpUploadCoverFile(f, 'song');
+            if(!musicMeta || typeof musicMeta !== 'object') musicMeta = { v:1, tracks:{} };
+            if(!musicMeta.tracks) musicMeta.tracks = {};
+            const m = musicMeta.tracks[file] || (musicMeta.tracks[file] = {});
+            m.cover = name; m.coverTs = Date.now(); delete m.noAlbumCover;
+            await saveMusicMetaToGitHub('Song cover: ' + file);
+            showToast(mpT('coverSongDone'), 'success', 2000);
+            renderMusicPage(); mpSyncPlayerUI(); if(typeof done === 'function') done();
         }catch(e){ showToast(mpT('coverFail') + (e && e.message ? ' — ' + e.message : ''), 'error', 3200); }
     };
     inp.click();
@@ -527,12 +578,13 @@ function mpGetEnrichedTracks(){
             file,
             src: t.src,
             title: (m.title && m.title.trim()) || t.title || filenameToTitle(file),
-            artist: (m.artist && m.artist.trim()) || (section === 'benyamin' ? (mpLang()==='fa' ? 'بنیامین بهادری' : 'Benyamin Bahadori') : ''),
+            artist: (m.artist && m.artist.trim()) || ((section === 'benyamin' && /^benyamin/.test(albumId || '')) ? (mpLang()==='fa' ? 'بنیامین بهادری' : 'Benyamin Bahadori') : ''),
             section,
             albumId,
             uploader: m.uploader || null,
             ts: m.ts || 0,
-            reactId: mpTrackReactId(file)
+            reactId: mpTrackReactId(file),
+            cover: mpResolveCover(file, (m.title && m.title.trim()) || t.title || filenameToTitle(file), albumId)
         };
     });
     // Sort newest uploads first, keeping alphabetical tie-break
@@ -620,6 +672,10 @@ function mpApplyStaticLabels(){
     set('mp-up-section-lbl','upSection');
     set('mp-up-album-lbl','upAlbum');
     set('mp-up-artist-lbl','upArtist');
+    set('mp-up-cover-lbl','upCoverLbl'); set('mp-up-usealbum-q','upUseAlbum'); set('mp-up-yes','upYes'); set('mp-up-no','upNo');
+    set('mp-cv-head-lbl','cvHead'); set('mp-cv-album-lbl','cvAlbum'); set('mp-cv-song-lbl','cvSong');
+    document.querySelectorAll('#music-upload-modal .mp-cv-btn-t').forEach(e => e.textContent = mpT('cvChange'));
+    mpUpRefreshCoverUI();
     set('mp-up-submit-lbl','upSubmit');
     const secSel = document.getElementById('mp-up-section');
     if(secSel && secSel.options.length >= 2){
@@ -939,9 +995,15 @@ function mpSyncPlayerUI(){
     
     const stage = document.getElementById('hmp-stage'); if(stage) stage.classList.toggle('playing', playing);   // drives the LED equaliser
     // a song with a cover shows its picture (whole, rounded) and the pixel effect is switched off
-    const coverUrl = (enriched && enriched.albumId) ? mpAlbumCoverUrl(enriched.albumId) : '';
+    const coverUrl = mpCoverOf(enriched);
     const sc = document.getElementById('mp-stage-cover');
-    if(sc) sc.style.setProperty('--cv', coverUrl ? `url('${coverUrl}')` : 'none');
+    if(sc){
+        if((sc.dataset.cu || '') !== coverUrl){                // another picture (or none): the new one pops in softly
+            const had = !!sc.dataset.cu; sc.dataset.cu = coverUrl;
+            if(coverUrl){ sc.style.setProperty('--cv', `url('${coverUrl}')`); if(had){ sc.classList.remove('swap'); void sc.offsetWidth; sc.classList.add('swap'); } }
+            else { clearTimeout(sc._t); sc._t = setTimeout(() => { if(!sc.dataset.cu) sc.style.setProperty('--cv', 'none'); }, 700); }   // keep the old picture while it fades out
+        }
+    }
     if(stage){ stage.classList.toggle('has-cover', !!coverUrl); stage.classList.toggle('playing', playing && !coverUrl); }
     mpUpdateAmbient(coverUrl, playing);
     const rr = document.getElementById('mp-now-react');
@@ -976,13 +1038,35 @@ function updateHomeMusicTile(){
     // while a song plays: pixel equaliser over the whole tile, the song name in a small bubble, and the album cover (if the album has one) behind it
     const ext = document.getElementById('ov-music-ext');
     const stage = document.getElementById('ov-music-stage');
-    const coverUrl = (cur && cur.albumId) ? mpAlbumCoverUrl(cur.albumId) : '';
+    const coverUrl = mpCoverOf(cur);
     const cv = document.getElementById('ov-music-cover');
     if(cv) cv.style.setProperty('--cv', coverUrl ? `url('${coverUrl}')` : 'none');
     if(stage) stage.classList.toggle('playing', playing && !coverUrl);   // a song with a cover: the picture replaces the pixel effect
     if(ext){ ext.classList.toggle('is-playing', playing); ext.classList.toggle('has-cover', !!coverUrl); }
     const bt = document.getElementById('ov-music-bubble-t'); if(bt) bt.textContent = songTitle;
 }
+
+// ---- smooth progress: the bars follow the clock on every frame while a song plays (timeupdate only fires a few times a second) ----
+let mpSeekDrag = false;       // a finger is on the Music page's seek bar
+let miniSeekDrag = false;     // a finger is on the mini player's bar
+let mpProgRaf = 0;
+function mpProgTick(){
+    mpProgRaf = 0;
+    if(!bgMusic) return;
+    const d = bgMusic.duration, ok = isFinite(d) && d > 0;
+    if(!mpSeekDrag){
+        const seek = document.getElementById('hmp-seek');
+        if(seek && ok){
+            const v = Math.min(100, (bgMusic.currentTime / d) * 100);
+            if(Math.abs(Number(seek.value) - v) > 0.004){ seek.value = v; if(typeof setRangeFill === 'function') setRangeFill(seek, v); }
+            const cur = document.getElementById('mp-time-cur'); const t = mpFmtTime(bgMusic.currentTime);
+            if(cur && cur.textContent !== t) cur.textContent = t;
+        }
+    }
+    if(typeof miniMusicProgress === 'function') miniMusicProgress();
+    if(!bgMusic.paused && !document.hidden) mpProgRaf = requestAnimationFrame(mpProgTick);
+}
+function mpProgStart(){ if(!mpProgRaf) mpProgRaf = requestAnimationFrame(mpProgTick); }
 
 // Wire audio progress, seek bar, volume slider & track events
 if(bgMusic){
@@ -992,11 +1076,13 @@ if(bgMusic){
         const dur = document.getElementById('mp-time-dur');
         if(cur) cur.textContent = mpFmtTime(bgMusic.currentTime);
         if(dur) dur.textContent = mpFmtTime(bgMusic.duration);
-        if(seek && isFinite(bgMusic.duration) && bgMusic.duration > 0){
+        if(seek && !mpSeekDrag && isFinite(bgMusic.duration) && bgMusic.duration > 0){
             seek.value = (bgMusic.currentTime / bgMusic.duration) * 100;
             if(typeof setRangeFill === 'function') setRangeFill(seek, seek.value);
         }
     });
+    ['play','playing','seeked','loadedmetadata'].forEach(ev => bgMusic.addEventListener(ev, mpProgStart));
+    document.addEventListener('visibilitychange', () => { if(!document.hidden) mpProgStart(); });
     ['play','pause','ended','loadedmetadata'].forEach(ev => bgMusic.addEventListener(ev, ()=>{
         mpSyncPlayerUI();
         if(document.getElementById('music-screen')?.classList.contains('active')) renderMusicPage();
@@ -1005,6 +1091,10 @@ if(bgMusic){
 document.addEventListener('harfs-track', mpSyncPlayerUI);
 document.addEventListener('DOMContentLoaded', ()=>{
     const seek = document.getElementById('hmp-seek');
+    if(seek){
+        ['pointerdown','touchstart','mousedown'].forEach(ev => seek.addEventListener(ev, () => { mpSeekDrag = true; }, { passive:true }));
+        ['pointerup','pointercancel','touchend','touchcancel','mouseup','change','blur'].forEach(ev => seek.addEventListener(ev, () => { mpSeekDrag = false; mpProgStart(); }));
+    }
     if(seek) seek.addEventListener('input', ()=>{
         if(typeof setRangeFill === 'function') setRangeFill(seek, seek.value);
         if(bgMusic && isFinite(bgMusic.duration) && bgMusic.duration > 0){
@@ -1043,9 +1133,11 @@ function openMusicUploadModal(defaultSection, defaultAlbum){
     const alb = document.getElementById('mp-up-album');
     if(alb && defaultAlbum) alb.value = defaultAlbum;
     const aIn = document.getElementById('mp-up-artist');
-    if(aIn) aIn.value = (sec && sec.value === 'benyamin') ? (mpLang()==='fa' ? 'بنیامین بهادری' : 'Benyamin Bahadori') : '';
+    if(aIn) aIn.value = mpUpDefaultArtist();
     const prog = document.getElementById('mp-up-prog'); if(prog) prog.style.display = 'none';
+    mpUpResetCover();
     mpOnUploadSectionChange();
+    mpCvFill();
     const drop = document.querySelector('#music-upload-modal .mp-file-drop'); if(drop) drop.classList.remove('has-file');
     const ov = document.getElementById('music-upload-modal');
     if(ov){ clearTimeout(ov._ct); ov.classList.remove('closing'); ov.hidden = false; ov.classList.add('open'); }
@@ -1057,13 +1149,96 @@ function closeMusicUploadModal(){
     clearTimeout(ov._ct);
     ov._ct = setTimeout(() => { ov.classList.remove('open', 'closing'); ov.hidden = true; }, 260);
 }
+// the artist that goes with the chosen album: Benyamin's albums -> Benyamin, every other album (Rayman Legends…) -> empty
+function mpUpDefaultArtist(){
+    const sec = document.getElementById('mp-up-section')?.value || 'benyamin';
+    const alb = document.getElementById('mp-up-album')?.value || '';
+    return (sec === 'benyamin' && /^benyamin/.test(alb)) ? (mpLang()==='fa' ? 'بنیامین بهادری' : 'Benyamin Bahadori') : '';
+}
+let mpUpArtistAuto = '';   // the artist the form filled in by itself (so a changed album can replace it, but never a typed name)
+function mpUpAutoArtist(){
+    const aIn = document.getElementById('mp-up-artist'); if(!aIn) return;
+    const cur = aIn.value.trim();
+    if(!cur || cur === mpUpArtistAuto){ aIn.value = mpUpDefaultArtist(); }
+    mpUpArtistAuto = aIn.value.trim();
+}
 function mpOnUploadSectionChange(){
     const sec = document.getElementById('mp-up-section')?.value || 'benyamin';
     const wrap = document.getElementById('mp-up-album-wrap');
     if(wrap) wrap.style.display = sec === 'benyamin' ? '' : 'none';
-    const aIn = document.getElementById('mp-up-artist');
-    if(aIn && sec === 'benyamin' && !aIn.value.trim()) aIn.value = mpLang()==='fa' ? 'بنیامین بهادری' : 'Benyamin Bahadori';
+    mpUpAutoArtist();
+    mpUpRefreshCoverUI();
 }
+function mpOnUploadAlbumChange(){ mpUpAutoArtist(); mpUpRefreshCoverUI(); }
+
+// ---- cover of the new song(s) ----
+let mpUpUseAlbum = true;        // "use the album cover for this song?"
+let mpUpCoverFile = null;       // a picture picked for the new song(s)
+let mpUpCoverUrl = '';
+function mpUpAlbumHasCover(){
+    const sec = document.getElementById('mp-up-section')?.value || 'benyamin';
+    const alb = document.getElementById('mp-up-album')?.value || '';
+    return sec === 'benyamin' && !!alb && !!mpAlbumCoverUrl(alb);
+}
+function mpUpResetCover(){
+    mpUpUseAlbum = true; mpUpCoverFile = null;
+    if(mpUpCoverUrl){ try{ URL.revokeObjectURL(mpUpCoverUrl); }catch(e){} mpUpCoverUrl = ''; }
+    mpUpRefreshCoverUI();
+}
+function mpUpRefreshCoverUI(){
+    const yn = document.getElementById('mp-up-yn'), pick = document.getElementById('mp-up-cover-pick'); if(!yn || !pick) return;
+    const hasAlbum = mpUpAlbumHasCover();
+    yn.hidden = !hasAlbum;
+    const showPick = !hasAlbum || !mpUpUseAlbum;                 // an album without a cover, or "No": the cover button is there
+    pick.hidden = !showPick;
+    const seg = document.getElementById('mp-up-yn-seg');
+    if(seg){ seg.style.setProperty('--si', mpUpUseAlbum ? 0 : 1); seg.querySelectorAll('button').forEach(b => b.classList.toggle('active', (b.dataset.v === 'yes') === mpUpUseAlbum)); }
+    const th = document.getElementById('mp-up-cover-thumb');
+    if(th){ th.style.backgroundImage = mpUpCoverUrl ? `url('${mpUpCoverUrl}')` : ''; th.classList.toggle('has', !!mpUpCoverUrl); }
+    const lb = document.getElementById('mp-up-cover-btn-lbl'); if(lb) lb.textContent = mpUpCoverUrl ? mpT('upCoverPicked') : mpT('upPickCover');
+}
+function mpUpSetUseAlbum(v){
+    mpUpUseAlbum = !!v;
+    if(typeof haptic === 'function') haptic([6]);
+    mpUpRefreshCoverUI();
+}
+function mpUpPickCover(){
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+    inp.onchange = () => {
+        const f = inp.files && inp.files[0]; if(!f) return;
+        if(mpUpCoverUrl){ try{ URL.revokeObjectURL(mpUpCoverUrl); }catch(e){} }
+        mpUpCoverFile = f; mpUpCoverUrl = URL.createObjectURL(f);
+        mpUpRefreshCoverUI();
+    };
+    inp.click();
+}
+
+// ---- "Change covers": the cover of an existing album / song ----
+function mpCvFill(){
+    const box = document.getElementById('mp-cv-manage'); if(!box) return;
+    const ok = mpCanEditCovers();
+    box.hidden = !ok; if(!ok) return;
+    const l = mpLang();
+    const aSel = document.getElementById('mp-cv-album'), sSel = document.getElementById('mp-cv-song');
+    if(aSel){ const keep = aSel.value; aSel.innerHTML = BENYAMIN_ALBUMS.map(al => `<option value="${al.id}">${escapeHtml(l === 'fa' ? al.fa : (l === 'es' ? al.es : al.en))}</option>`).join(''); if(keep) aSel.value = keep; }
+    if(sSel){
+        const keep = sSel.value, list = mpGetEnrichedTracks();
+        sSel.innerHTML = list.length ? list.map(t => `<option value="${escapeHtml(t.file)}">${escapeHtml(t.title)}</option>`).join('') : `<option value="">${escapeHtml(mpT('cvNoSongs'))}</option>`;
+        if(keep && list.some(t => t.file === keep)) sSel.value = keep;
+    }
+    mpCvRefresh();
+}
+function mpCvRefresh(){
+    const aSel = document.getElementById('mp-cv-album'), sSel = document.getElementById('mp-cv-song');
+    const at = document.getElementById('mp-cv-album-thumb'), st = document.getElementById('mp-cv-song-thumb');
+    const au = aSel && aSel.value ? mpAlbumCoverUrl(aSel.value) : '';
+    if(at){ at.style.backgroundImage = au ? `url('${au}')` : ''; at.classList.toggle('has', !!au); }
+    let su = '';
+    if(sSel && sSel.value){ const t = mpGetEnrichedTracks().find(x => x.file === sSel.value); su = t ? t.cover : ''; }
+    if(st){ st.style.backgroundImage = su ? `url('${su}')` : ''; st.classList.toggle('has', !!su); }
+}
+function mpCvChangeAlbum(){ const v = document.getElementById('mp-cv-album')?.value; if(v) mpPickAlbumCover(v); }
+function mpCvChangeSong(){ const v = document.getElementById('mp-cv-song')?.value; if(v) mpPickTrackCover(v, mpCvRefresh); }
 function mpRenderUploadQueue(statuses){
     const qEl = document.getElementById('mp-up-queue');
     if(!qEl) return;
@@ -1114,7 +1289,9 @@ async function mpSubmitUpload(){
     if(!token){ showToast(GH_LOGIN_MSG, 'error', 2400); return; }
     const section = document.getElementById('mp-up-section')?.value || 'community';
     const albumId = section === 'benyamin' ? (document.getElementById('mp-up-album')?.value || 'benyamin-singles') : null;
-    const artist = (document.getElementById('mp-up-artist')?.value || '').trim() || (section === 'benyamin' ? 'بنیامین بهادری' : '');
+    const isBenAlbum = section === 'benyamin' && /^benyamin/.test(albumId || '');
+    const artist = (document.getElementById('mp-up-artist')?.value || '').trim() || (isBenAlbum ? 'بنیامین بهادری' : '');
+    const albumHadCover = mpUpAlbumHasCover();
     const customSingleTitle = (document.getElementById('mp-up-title')?.value || '').trim();
     const existingNames = new Set((PLAYLIST || []).map(t => mpExtractFilename(t.src)));
 
@@ -1132,6 +1309,14 @@ async function mpSubmitUpload(){
     let uploadedCount = 0, failedCount = 0, lastErr = '';
     if(!musicMeta || !musicMeta.tracks) musicMeta = { v:1, tracks:{} };
 
+    // a picture picked for the new song(s) goes up once, before the songs
+    let coverName = '';
+    if(mpUpCoverFile && (!albumHadCover || !mpUpUseAlbum)){
+        try{ if(txtEl) txtEl.textContent = mpLang()==='fa' ? 'در حال آپلود کاور...' : 'Uploading cover...'; coverName = await mpUploadCoverFile(mpUpCoverFile, 'song'); }
+        catch(err){ showToast(mpT('coverFail') + (err && err.message ? ' — ' + err.message : ''), 'error', 3000); }
+    }
+    const noAlbumCover = albumHadCover && !mpUpUseAlbum;     // "No" was chosen: this song does not borrow the album's picture
+
     try{
         for(let i = 0; i < total; i++){
             const file = mpUploadPickedFiles[i];
@@ -1139,7 +1324,7 @@ async function mpSubmitUpload(){
             const extMatch = file.name.match(/\.[^/.]+$/);
             const ext = extMatch ? extMatch[0].toLowerCase() : '.mp3';
             const safeBase = title.replace(/[\\/:*?"<>|#%]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 70) || ('track_' + Date.now());
-            const prefix = section === 'benyamin' ? 'Benyamin - ' : '';
+            const prefix = isBenAlbum ? 'Benyamin - ' : '';
             let finalName = (prefix && !/^benyamin|بنیامین/i.test(safeBase) ? prefix : '') + safeBase + ext;
             if(existingNames.has(finalName)) finalName = finalName.replace(ext, ` (${Date.now().toString().slice(-4)}_${i+1})${ext}`);
             existingNames.add(finalName);
@@ -1159,6 +1344,8 @@ async function mpSubmitUpload(){
                     uploadedCount++;
                     if(stEl) stEl.textContent = '✅';
                     musicMeta.tracks[finalName] = { title, artist, section, albumId, uploader: loggedInTeam, ts: Date.now() + i };
+                    if(coverName){ musicMeta.tracks[finalName].cover = coverName; musicMeta.tracks[finalName].coverTs = Date.now(); }
+                    else if(noAlbumCover){ musicMeta.tracks[finalName].noAlbumCover = true; }
                     const newSrc = MUSIC_RAW_BASE + encodeURIComponent(finalName);
                     if(!PLAYLIST.some(x => x.src === newSrc)) PLAYLIST.push({ title, src: newSrc });
                 } else {
@@ -1242,26 +1429,29 @@ document.body.classList.toggle('hmini-top', miniPos === 'top');
 let musicColorMode = 'team';   // default: the glow follows the theme colour ('cover' = follows the album cover)
 try{ musicColorMode = localStorage.getItem('musicColors') === 'cover' ? 'cover' : 'team'; }catch(e){}
 const MPS_TXT = {
-    en:{ title:'Personalize', pos:'Mini player', bottom:'Bottom bar', top:'Top (CD)', hint:'A tab on the bottom bar, or a CD beside the HARFS bubble at the top', col:'Player colours', cover:'Album cover', team:'Theme colour' },
-    fa:{ title:'شخصی‌سازی', pos:'مینی پلیر', bottom:'نوار پایین', top:'بالا (سی‌دی)', hint:'یک زائده روی نوار پایین، یا یک سی‌دی کنار حباب حرفس در بالا', col:'رنگ پلیر', cover:'کاور آلبوم', team:'تم کالر' },
-    es:{ title:'Personalizar', pos:'Mini reproductor', bottom:'Barra inferior', top:'Arriba (CD)', hint:'Una pestaña en la barra inferior, o un CD junto a la burbuja HARFS arriba', col:'Colores del reproductor', cover:'Portada', team:'Color del tema' }
+    en:{ title:'Personalize', pos:'Mini player', bottom:'Bottom bar', top:'Top (CD)', hint:'A tab on the bottom bar, or a CD beside the HARFS bubble at the top', hintTop:'The mini player is a CD beside the HARFS bubble at the top', col:'Player colours', cover:'Album cover', team:'Theme colour' },
+    fa:{ title:'شخصی‌سازی', pos:'مینی پلیر', bottom:'نوار پایین', top:'بالا (سی‌دی)', hint:'یک زائده روی نوار پایین، یا یک سی‌دی کنار حباب حرفس در بالا', hintTop:'مینی پلیر یک سی‌دی کنار حباب حرفس در بالاست', col:'رنگ پلیر', cover:'کاور آلبوم', team:'تم کالر' },
+    es:{ title:'Personalizar', pos:'Mini reproductor', bottom:'Barra inferior', top:'Arriba (CD)', hint:'Una pestaña en la barra inferior, o un CD junto a la burbuja HARFS arriba', hintTop:'El mini reproductor es un CD junto a la burbuja HARFS arriba', col:'Colores del reproductor', cover:'Portada', team:'Color del tema' }
 };
 function syncMusicPersonalizeUI(){
     const L = MPS_TXT[(typeof mpLang === 'function' ? mpLang() : 'en')] || MPS_TXT.en;
     const set = (id, k) => { const el = document.getElementById(id); if(el) el.textContent = L[k]; };
-    set('mp-pers-title','title'); set('mps-pos-lbl','pos'); set('mps-pos-bottom','bottom'); set('mps-pos-top','top'); set('mps-pos-hint','hint');
+    set('mp-pers-title','title'); set('mps-pos-lbl','pos'); set('mps-pos-bottom','bottom'); set('mps-pos-top','top');
+    const floating = document.body.classList.contains('beta-nav');      // floating header: no bottom bar, so only the CD is offered
+    const hintEl = document.getElementById('mps-pos-hint'); if(hintEl) hintEl.textContent = floating ? L.hintTop : L.hint;
     set('mps-col-lbl','col'); set('mps-col-cover','cover'); set('mps-col-team','team');
     const seg = (id, val, order) => {
         const el = document.getElementById(id); if(!el) return;
         el.style.setProperty('--si', String(order.indexOf(val)));
         el.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.v === val));
     };
-    seg('mps-pos-seg', miniPos, ['bottom','top']);
+    seg('mps-pos-seg', floating ? 'top' : miniPos, floating ? ['top'] : ['bottom','top']);
     seg('mps-col-seg', musicColorMode, ['cover','team']);
     const g = document.getElementById('mp-pers-title'); if(g) g.textContent = L.title;
 }
 function mpSetMiniPos(v){
     v = v === 'top' ? 'top' : 'bottom'; if(v === miniPos) return;
+    if(v === 'bottom' && document.body.classList.contains('beta-nav')) return;   // floating header: there is no bottom bar
     if(typeof haptic === 'function') haptic([8]);
     miniPos = v; try{ localStorage.setItem('miniPos', v); }catch(e){}
     document.body.classList.toggle('hmini-top', v === 'top');
@@ -1422,7 +1612,7 @@ function miniMusicHide(){ miniHidden = true; try{ sessionStorage.setItem('miniOp
 function miniMusicRestore(){ miniHidden = false; try{ sessionStorage.setItem('miniOpenS','1'); }catch(e){} if(typeof haptic === 'function') haptic([8]); miniMusicRefresh(); }
 function miniMusicCoverUrl(){
     const cur = (bgMusic && bgMusic.src && typeof mpCurrentTrackInfo === 'function') ? mpCurrentTrackInfo() : null;
-    return (cur && cur.albumId) ? mpAlbumCoverUrl(cur.albumId) : '';
+    return mpCoverOf(cur);
 }
 function miniMusicSync(){
     const m = miniMusicEl(); if(!m) return;
@@ -1487,12 +1677,42 @@ function miniMusicOrbTap(){
     if(rb && rb._drag && Date.now() - rb._drag < 450) return;        // that was the end of a pull-up, not a tap
     miniMusicRestore();
 }
-function miniMusicProgress(){
-    const f = document.getElementById('hmini-fill'); if(!f || !bgMusic) return;
-    const k = (isFinite(bgMusic.duration) && bgMusic.duration > 0) ? Math.min(1, bgMusic.currentTime / bgMusic.duration) : 0;
+function miniMusicPaint(k){
+    const f = document.getElementById('hmini-fill'); if(!f) return;
     f.style.transform = `scaleX(${k})`;
+    if(f.parentElement) f.parentElement.style.setProperty('--k', k.toFixed(4));      // the little dot rides on the end of the bar
     const rf = document.getElementById('hmini-rfill'); if(rf) rf.style.transform = `scaleX(${k})`;
 }
+function miniMusicProgress(){
+    if(!bgMusic || miniSeekDrag) return;
+    const k = (isFinite(bgMusic.duration) && bgMusic.duration > 0) ? Math.min(1, bgMusic.currentTime / bgMusic.duration) : 0;
+    miniMusicPaint(k);
+}
+// drag or tap the mini player's bar to jump to that time (the song moves when the finger lifts; the bar follows the finger meanwhile)
+(function wireMiniSeek(){
+    const bar = document.querySelector('#hmini .hmini-prog'); if(!bar) return;
+    let id = null, rect = null, k = 0;
+    const kOf = e => Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+    bar.addEventListener('pointerdown', e => {
+        if(!bgMusic || !isFinite(bgMusic.duration) || bgMusic.duration <= 0) return;
+        e.stopPropagation();                                           // not the pill's pull-up
+        id = e.pointerId; rect = bar.getBoundingClientRect(); miniSeekDrag = true; bar.classList.add('seeking');
+        try{ bar.setPointerCapture(id); }catch(_){}
+        k = kOf(e); miniMusicPaint(k);
+        if(typeof haptic === 'function') haptic([5]);
+    });
+    bar.addEventListener('pointermove', e => { if(e.pointerId !== id) return; e.stopPropagation(); k = kOf(e); miniMusicPaint(k); });
+    const end = (e, cancel) => {
+        if(e.pointerId !== id) return; e.stopPropagation(); id = null;
+        try{ bar.releasePointerCapture(e.pointerId); }catch(_){}
+        if(!cancel && bgMusic && isFinite(bgMusic.duration) && bgMusic.duration > 0){ bgMusic.currentTime = k * bgMusic.duration; }
+        bar._seek = Date.now();
+        miniSeekDrag = false; bar.classList.remove('seeking'); mpProgStart();
+    };
+    bar.addEventListener('pointerup', e => end(e, false));
+    bar.addEventListener('pointercancel', e => end(e, true));
+    bar.addEventListener('click', e => e.stopPropagation());           // never counts as a tap on the pill (which opens the Music page)
+})();
 function miniMusicPlay(){ mpTogglePlay(); miniMusicSync(); }
 function miniMusicNext(){ if(!mpQueue.length) renderMusicPage(); mpNext(); }
 function miniMusicPrev(){ if(!mpQueue.length) renderMusicPage(); mpPrev(); }
@@ -1560,6 +1780,7 @@ function miniMusicExpand(){ mpSheetOpen(); }
         el.addEventListener('pointerdown', e => {
             if(document.body.classList.contains('hmini-top') && el === document.getElementById('hmini-pill')) return;
             if(e.target.closest && e.target.closest('button') && e.target.closest('button') !== el) return;     // the dock's own buttons keep their taps
+            if(e.target.closest && e.target.closest('.hmini-prog')) return;                                       // the progress bar is for seeking
             id = e.pointerId; y0 = e.clientY; dy = 0; t0 = Date.now(); prepared = false;
             const host = m.parentElement || document.body;
             top0 = el.getBoundingClientRect().top - host.getBoundingClientRect().top;       // where the sheet's top edge starts: the player's top

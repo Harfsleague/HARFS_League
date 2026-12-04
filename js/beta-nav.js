@@ -1,18 +1,20 @@
 // ============================================================
-// FLOATING HEADER  (BETA)            Settings → Appearance → Floating Header
+// FLOATING HEADER  (the main mode)   Settings → Appearance → "Previous theme" goes back to the old look
 // ------------------------------------------------------------
-// When it is on (body.beta-nav):
+// It used to be a beta switch (off by default); since v157 it is ON for everybody and the old look (with the bottom bar)
+// is one button away: Appearance → "Previous theme". The choice is saved on this device.
+// While it is on (body.beta-nav):
 //   • the bottom bar is gone;
 //   • Profile is a round bubble (the team picture) on the LEFT of the HARFS capsule — exactly as big as the music CD on its right;
 //   • Season is the first shortcut on Home, right under "Overall Ranking and Trophies";
 //   • tapping the HARFS capsule goes Home (holding it for 2 s still opens Federation);
 //   • the mini player always lives at the top (the CD) — see miniPosSync() in js/audio.js.
-// Saved on this device. Switch it off and everything is back as it was.
+// Switch to the previous theme and everything is back as it was.
 // ============================================================
-const BETA_NAV_KEY = 'harfsBetaNav';
-let betaNavOn = false;
+const BETA_NAV_KEY = 'harfsClassicNav';     // '1' = this device went back to the previous theme (the old beta key 'harfsBetaNav' is not used any more)
+let betaNavOn = true;                      // floating header = the main mode
 let betaNavRoute = '';
-try{ betaNavOn = localStorage.getItem(BETA_NAV_KEY) === '1'; }catch(e){}
+try{ betaNavOn = localStorage.getItem(BETA_NAV_KEY) !== '1'; }catch(e){}
 document.body.classList.toggle('beta-nav', betaNavOn);
 
 // ---- the Profile bubble: placed from the HARFS capsule (same maths as the CD, mirrored) ----
@@ -104,16 +106,28 @@ function betaNavLoadSeason(force){
 }
 
 // ---- the switch in Appearance ----
+const BETA_NAV_TXT = {
+    en:{ prevT:'Previous theme', prevS:'Bring back the bottom bar', prevB:'Switch', newT:'New theme (Floating header)', newS:'No bottom bar · Profile beside HARFS · Season on Home', newB:'Switch back', toastPrev:'Previous theme is on', toastNew:'New theme is on' },
+    fa:{ prevT:'قالب قبلی', prevS:'برگشت به نوار پایین و ظاهر قبلی', prevB:'تغییر', newT:'قالب جدید (هدر شناور)', newS:'بدون نوار پایین · پروفایل کنار حرفس · فصل در خانه', newB:'برگشت', toastPrev:'قالب قبلی فعال شد', toastNew:'قالب جدید فعال شد' },
+    es:{ prevT:'Tema anterior', prevS:'Recupera la barra inferior', prevB:'Cambiar', newT:'Tema nuevo (cabecera flotante)', newS:'Sin barra inferior · Perfil junto a HARFS · Temporada en Inicio', newB:'Volver', toastPrev:'Tema anterior activado', toastNew:'Tema nuevo activado' }
+};
+function betaNavTxt(){ const l = (typeof getAppLanguage === 'function') ? getAppLanguage() : 'en'; return BETA_NAV_TXT[l] || BETA_NAV_TXT.en; }
 function betaNavSyncUI(){
-    const t = document.getElementById('perf-toggle-betanav'), r = document.getElementById('ap-beta-nav-row');
-    if(t) t.classList.toggle('on', betaNavOn);
-    if(r) r.setAttribute('aria-checked', betaNavOn ? 'true' : 'false');
+    const r = document.getElementById('ap-beta-nav-row'); if(!r) return;
+    const L = betaNavTxt();
+    // floating = the main mode, so the button offers the OLD look; once on the old look it offers the way back
+    const set = (id, v) => { const el = document.getElementById(id); if(el && el.textContent !== v) el.textContent = v; };
+    set('ap-beta-nav-title', betaNavOn ? L.prevT : L.newT);
+    set('ap-beta-nav-sub', betaNavOn ? L.prevS : L.newS);
+    set('ap-beta-nav-btn-t', betaNavOn ? L.prevB : L.newB);
+    const ic = document.getElementById('ap-beta-nav-ic'); if(ic) ic.className = betaNavOn ? 'fas fa-clock-rotate-left' : 'fas fa-wand-magic-sparkles';
 }
 function betaNavSet(on){
     betaNavOn = !!on;
-    try{ localStorage.setItem(BETA_NAV_KEY, betaNavOn ? '1' : '0'); }catch(e){}
+    try{ localStorage.setItem(BETA_NAV_KEY, betaNavOn ? '0' : '1'); }catch(e){}
     document.body.classList.toggle('beta-nav', betaNavOn);
     if(typeof miniPosSync === 'function') miniPosSync();
+    if(typeof syncMusicPersonalizeUI === 'function') syncMusicPersonalizeUI();     // the "Bottom bar" mini-player choice exists only on the previous theme
     betaNavSync();
     if(typeof miniMusicRefresh === 'function') miniMusicRefresh();
     if(betaNavOn) betaNavLoadSeason(true);
@@ -125,7 +139,7 @@ function betaNavSet(on){
 function toggleBetaNav(){
     if(typeof haptic === 'function') haptic([8]);
     betaNavSet(!betaNavOn);
-    if(typeof showToast === 'function') showToast(betaNavOn ? 'Floating Header on (beta)' : 'Floating Header off', 'info', 1800);
+    if(typeof showToast === 'function'){ const L = betaNavTxt(); showToast(betaNavOn ? L.toastNew : L.toastPrev, 'info', 1800); }
 }
 
 // ---- tap the HARFS capsule = Home (a hold of 2 s still opens Federation: a tap is short and does not move) ----

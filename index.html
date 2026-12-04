@@ -179,15 +179,15 @@
             </button>
         </div>
 
-        <!-- Floating Header (BETA): no bottom bar — Profile sits beside the HARFS capsule, Season is the first card on Home (js/beta-nav.js) -->
+        <!-- Floating Header = the main theme now. This card is the "Previous theme" button (and the way back from it) — js/beta-nav.js -->
         <div class="ap-card ap-beta-card">
-            <div class="perf-option-row ap-beta-row" id="ap-beta-nav-row" onclick="toggleBetaNav()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleBetaNav();}" role="switch" aria-checked="false" tabindex="0">
-                <div class="perf-option-icon"><i class="fas fa-wand-magic-sparkles"></i></div>
+            <div class="perf-option-row ap-beta-row" id="ap-beta-nav-row" onclick="toggleBetaNav()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleBetaNav();}" role="button" tabindex="0">
+                <div class="perf-option-icon"><i class="fas fa-clock-rotate-left" id="ap-beta-nav-ic"></i></div>
                 <div class="perf-option-textcol">
-                    <span class="perf-option-title">Floating Header <em class="ap-beta-tag">BETA</em></span>
-                    <span class="perf-option-sub">No bottom bar · Profile beside HARFS · Season on Home</span>
+                    <span class="perf-option-title" id="ap-beta-nav-title">Previous theme</span>
+                    <span class="perf-option-sub" id="ap-beta-nav-sub">Bring back the bottom bar</span>
                 </div>
-                <div class="perf-toggle" id="perf-toggle-betanav"></div>
+                <span class="ap-prev-btn"><i class="fas fa-rotate"></i><span id="ap-beta-nav-btn-t">Switch</span></span>
             </div>
         </div>
 
@@ -1308,7 +1308,7 @@
                         </div>
                     </div>
                     <div class="mpx-seek">
-                        <input type="range" id="hmp-seek" class="mp-range" min="0" max="100" value="0" step="0.5" aria-label="Seek">
+                        <input type="range" id="hmp-seek" class="mp-range" min="0" max="100" value="0" step="0.02" aria-label="Seek">
                         <div class="mpx-times"><span class="mp-time" id="mp-time-cur">0:00</span><span class="mp-time" id="mp-time-dur">0:00</span></div>
                     </div>
                     <div class="mpx-controls mpx-transport">
@@ -1367,13 +1367,13 @@
                 <div class="mp-field">
                     <label id="mp-up-section-lbl" for="mp-up-section">Section</label>
                     <select id="mp-up-section" onchange="mpOnUploadSectionChange()">
-                        <option value="benyamin">Benyamin Bahadori</option>
-                        <option value="community">Community (User Picks)</option>
+                        <option value="benyamin">Albums</option>
+                        <option value="community">Community</option>
                     </select>
                 </div>
                 <div class="mp-field" id="mp-up-album-wrap">
-                    <label id="mp-up-album-lbl" for="mp-up-album">Benyamin Album</label>
-                    <select id="mp-up-album">
+                    <label id="mp-up-album-lbl" for="mp-up-album">Album</label>
+                    <select id="mp-up-album" onchange="mpOnUploadAlbumChange()">
                         <option value="benyamin-85">آلبوم ۸۵ (Benyamin 85 · 1385)</option>
                         <option value="benyamin-88">آلبوم ۸۸ (Benyamin 88 · 1388)</option>
                         <option value="benyamin-93">آلبوم ۹۳ (Benyamin 93 · 1392)</option>
@@ -1387,6 +1387,35 @@
                 <div class="mp-field">
                     <label id="mp-up-artist-lbl" for="mp-up-artist">Artist</label>
                     <input type="text" id="mp-up-artist" dir="auto" placeholder="Artist name">
+                </div>
+                <!-- cover of the new song: the album's cover (if it has one) or its own picture -->
+                <div class="mp-field mp-cv-field" id="mp-up-cover-wrap">
+                    <label id="mp-up-cover-lbl">Song cover</label>
+                    <div class="mp-cv-yn" id="mp-up-yn" hidden>
+                        <span class="mp-cv-q" id="mp-up-usealbum-q">Use the album cover for this song?</span>
+                        <div class="mp-pl-seg mps-seg mp-yn-seg" id="mp-up-yn-seg" style="--si:0"><i aria-hidden="true"></i>
+                            <button type="button" data-v="yes" class="active" onclick="mpUpSetUseAlbum(true)"><span id="mp-up-yes">Yes</span></button>
+                            <button type="button" data-v="no" onclick="mpUpSetUseAlbum(false)"><span id="mp-up-no">No</span></button>
+                        </div>
+                    </div>
+                    <button type="button" class="mp-cv-pick" id="mp-up-cover-pick" onclick="mpUpPickCover()" hidden>
+                        <span class="mp-cv-thumb" id="mp-up-cover-thumb"><i class="fas fa-image"></i></span>
+                        <span id="mp-up-cover-btn-lbl">Upload song cover</span>
+                    </button>
+                </div>
+                <!-- change the cover of an existing album / song -->
+                <div class="mp-cv-manage" id="mp-cv-manage" hidden>
+                    <div class="mp-cv-head"><i class="fas fa-images"></i><span id="mp-cv-head-lbl">Change covers</span></div>
+                    <div class="mp-cv-row">
+                        <span class="mp-cv-thumb" id="mp-cv-album-thumb"><i class="fas fa-compact-disc"></i></span>
+                        <div class="mp-cv-sel"><label id="mp-cv-album-lbl" for="mp-cv-album">Album cover</label><select id="mp-cv-album" onchange="mpCvRefresh()"></select></div>
+                        <button type="button" class="mp-cv-btn" id="mp-cv-album-btn" onclick="mpCvChangeAlbum()"><i class="fas fa-camera"></i><span class="mp-cv-btn-t">Change</span></button>
+                    </div>
+                    <div class="mp-cv-row">
+                        <span class="mp-cv-thumb" id="mp-cv-song-thumb"><i class="fas fa-music"></i></span>
+                        <div class="mp-cv-sel"><label id="mp-cv-song-lbl" for="mp-cv-song">Song cover</label><select id="mp-cv-song" onchange="mpCvRefresh()"></select></div>
+                        <button type="button" class="mp-cv-btn" id="mp-cv-song-btn" onclick="mpCvChangeSong()"><i class="fas fa-camera"></i><span class="mp-cv-btn-t">Change</span></button>
+                    </div>
                 </div>
                 <div class="mp-up-prog" id="mp-up-prog" style="display:none;">
                     <div class="mp-up-prog-top"><span id="mp-up-prog-txt">Uploading...</span><span id="mp-up-prog-pct">0%</span></div>
@@ -1478,6 +1507,7 @@
 <script src="js/profile-photos.js" defer></script>
 <script src="js/access.js" defer></script>
 <script src="js/reactions.js" defer></script>
+<script src="js/music-covers.js" defer></script>
 <script src="js/audio.js" defer></script>
 <script src="js/magazine.js" defer></script>
 <script src="js/gif-encoder.js" defer></script>
