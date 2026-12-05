@@ -139,3 +139,19 @@ function seasonShowView(view, opts){
 document.body.dataset.seasonTab = 'league';
 seasonSetTab('league', { silent:true });   // League is selected by default
 seasonShowView('main', { silent:true });
+
+
+// The Season page stays put when it is dragged: it only moves where there is something to scroll (Match History).
+(function seasonNoRubberBand(){
+    const sc = document.getElementById('league-table-screen'); if(!sc) return;
+    let y0 = 0;
+    sc.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive:true });
+    sc.addEventListener('touchmove', e => {
+        if(!e.cancelable) return;
+        if(e.target.closest && e.target.closest('[id^="season-history"], .season-picker, #season-picker-sheet, .team-picker-sheet')) return;     // Match History and the pickers scroll as usual
+        const dy = e.touches[0].clientY - y0;
+        const fits = sc.scrollHeight <= sc.clientHeight + 1;
+        const atTop = sc.scrollTop <= 0, atEnd = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 1;
+        if(fits || (atTop && dy > 0) || (atEnd && dy < 0)) e.preventDefault();
+    }, { passive:false });
+})();

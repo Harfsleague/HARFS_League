@@ -665,7 +665,7 @@ function mpApplyStaticLabels(){
     set('mp-back-lbl','back');
     set('mp-menu-pers-lbl','personalize');
     { const sl = (id, k) => { const e = document.getElementById(id); if(e) e.textContent = mpLibT(k); };
-      sl('mp-ed-song-lbl','editSong'); sl('mp-ed-title-lbl','editName'); sl('mp-ed-artist-lbl','editArtist'); sl('mp-ed-save-lbl','editSave'); sl('mp-ed-cover-lbl','editCover');
+      sl('mp-ed-song-lbl','editSong'); sl('mp-ed-title-lbl','editName'); sl('mp-ed-artist-lbl','editArtist'); sl('mp-ed-save-lbl','editSave'); sl('mp-ed-del-lbl','delSong'); sl('mp-ed-cover-lbl','editCover');
     }
     set('mp-tab-benyamin','tabBenyamin');
     set('hmp-pl-lbl','plBtn');
@@ -709,13 +709,13 @@ let mpRevealList = false;
 //   list   : a playlist, same look as an album but without a cover and without the total time
 // =====================================================================================================
 const MPLIB_T = {
-    en:{ title:'Music list', unknown:'Unknown', edit:'Edit', editAlbum:'Edit album', editCover:'Cover', editCoverBtn:'Change cover', editCoverPicked:'New cover selected', playlists:'Playlists', albums:'Albums', all:'All songs', most:'Most played', fav:'Favorites', last:'Last played', fresh:'Newly added',
+    en:{ title:'Music list', delSong:'Delete song', unknown:'Unknown', edit:'Edit', editAlbum:'Edit album', editCover:'Cover', editCoverBtn:'Change cover', editCoverPicked:'New cover selected', playlists:'Playlists', albums:'Albums', all:'All songs', most:'Most played', fav:'Favorites', last:'Last played', fresh:'Newly added',
          songs:'songs', song:'song', min:'min', shuffle:'Shuffle', emptyList:'No songs here yet.', emptyFav:'Tap the heart on a song and it shows up here.', emptyStat:'Play some songs and they show up here.',
          editMenu:'Edit songs', editHead:'Edit songs', editSong:'Song', editName:'Display name', editArtist:'Artist', editSave:'Save', editSaved:'Song updated', editFail:'Could not save', editNone:'There are no songs you can edit.' },
-    fa:{ title:'لیست موزیک', unknown:'نامشخص', edit:'ویرایش', editAlbum:'ویرایش آلبوم', editCover:'کاور', editCoverBtn:'تغییر کاور', editCoverPicked:'کاور جدید انتخاب شد', playlists:'پلی‌لیست‌ها', albums:'آلبوم‌ها', all:'همه آهنگ‌ها', most:'بیشترین پخش‌شده', fav:'موردعلاقه‌ها', last:'آخرین پخش‌شده', fresh:'جدیدترین‌ها',
+    fa:{ title:'لیست موزیک', delSong:'حذف آهنگ', unknown:'نامشخص', edit:'ویرایش', editAlbum:'ویرایش آلبوم', editCover:'کاور', editCoverBtn:'تغییر کاور', editCoverPicked:'کاور جدید انتخاب شد', playlists:'پلی‌لیست‌ها', albums:'آلبوم‌ها', all:'همه آهنگ‌ها', most:'بیشترین پخش‌شده', fav:'موردعلاقه‌ها', last:'آخرین پخش‌شده', fresh:'جدیدترین‌ها',
          songs:'آهنگ', song:'آهنگ', min:'دقیقه', shuffle:'شافل', emptyList:'هنوز آهنگی اینجا نیست.', emptyFav:'روی قلب یک آهنگ بزن تا اینجا بیاید.', emptyStat:'چند آهنگ پخش کن تا اینجا بیاید.',
          editMenu:'ویرایش آهنگ‌ها', editHead:'ویرایش آهنگ‌ها', editSong:'آهنگ', editName:'نام نمایشی', editArtist:'خواننده', editSave:'ذخیره', editSaved:'آهنگ ویرایش شد', editFail:'ذخیره نشد', editNone:'آهنگی برای ویرایش نداری.' },
-    es:{ title:'Lista de música', unknown:'Desconocido', edit:'Editar', editAlbum:'Editar álbum', editCover:'Portada', editCoverBtn:'Cambiar portada', editCoverPicked:'Nueva portada elegida', playlists:'Listas', albums:'Álbumes', all:'Todas las canciones', most:'Más escuchadas', fav:'Favoritas', last:'Última escuchada', fresh:'Recién añadidas',
+    es:{ title:'Lista de música', delSong:'Eliminar canción', unknown:'Desconocido', edit:'Editar', editAlbum:'Editar álbum', editCover:'Portada', editCoverBtn:'Cambiar portada', editCoverPicked:'Nueva portada elegida', playlists:'Listas', albums:'Álbumes', all:'Todas las canciones', most:'Más escuchadas', fav:'Favoritas', last:'Última escuchada', fresh:'Recién añadidas',
          songs:'canciones', song:'canción', min:'min', shuffle:'Aleatorio', emptyList:'Aún no hay canciones.', emptyFav:'Toca el corazón de una canción y aparecerá aquí.', emptyStat:'Reproduce canciones y aparecerán aquí.',
          editMenu:'Editar canciones', editHead:'Editar canciones', editSong:'Canción', editName:'Nombre mostrado', editArtist:'Artista', editSave:'Guardar', editSaved:'Canción actualizada', editFail:'No se pudo guardar', editNone:'No hay canciones que puedas editar.' }
 };
@@ -915,13 +915,11 @@ function renderMusicPage(){
     const q = u => String(u).replace(/'/g, '%27');
     const rows = (tracks, emptyMsg) => !tracks.length ? `<div class="mp-bub-empty" dir="auto">${escapeHtml(emptyMsg)}</div>` : `<div class="mp-lib-list">${tracks.map((t, i) => {
         const cur = isCur(t), playing = cur && bgMusic && !bgMusic.paused;
-        const canDel = !t.noDel && loggedInTeam && (harfsIsAdmin || loggedInTeam === 'Bayern' || (t.uploader && t.uploader === loggedInTeam));
-        const del = canDel ? `<button type="button" class="mp-bub-del" onclick="event.stopPropagation();mpDeleteTrack(${JSON.stringify(t.file).replace(/"/g, '&quot;')})" title="Delete"><i class="fas fa-trash"></i></button>` : '';
         const sub = t.artist || mpLibT('unknown');
         const dots = `<button type="button" class="mp-lib-dots${mpEdCan(t) ? '' : ' ph'}" onclick="event.stopPropagation();mpLibRowMenu(${i},this)" aria-label="Song options"><i class="fas fa-ellipsis"></i></button>`;
         return `<div class="mp-lib-row${cur ? ' cur' : ''}${playing ? ' playing' : ''}" style="--i:${Math.min(i, 10)}" onclick="mpPlayFromQueue(${i})">
-            ${dots}<span class="mp-lib-thumb${t.cover ? '' : ' no'}"${t.cover ? ` style="background-image:url('${q(t.cover)}')"` : ''}>${t.cover ? '' : '<i class="fas fa-music"></i>'}${playing ? '<span class="mp-lib-eq"><i></i><i></i><i></i></span>' : ''}</span>
-            <span class="mp-lib-rt"><span class="mp-lib-rn" dir="auto">${escapeHtml(t.title)}</span>${sub ? `<span class="mp-lib-ra" dir="auto">${escapeHtml(sub)}</span>` : ''}</span>${del}
+            <span class="mp-lib-thumb${t.cover ? '' : ' no'}"${t.cover ? ` style="background-image:url('${q(t.cover)}')"` : ''}>${t.cover ? '' : '<i class="fas fa-music"></i>'}${playing ? '<span class="mp-lib-eq"><i></i><i></i><i></i></span>' : ''}</span>
+            <span class="mp-lib-rt"><span class="mp-lib-rn" dir="auto">${escapeHtml(t.title)}</span>${sub ? `<span class="mp-lib-ra" dir="auto">${escapeHtml(sub)}</span>` : ''}</span>${dots}
         </div>`; }).join('')}</div>`;
     const shuffleBtn = n => n ? `<button type="button" class="mp-lib-shuffle" onclick="mpLibShuffle()"><i class="fas fa-shuffle"></i><span>${escapeHtml(mpLibT('shuffle'))}</span></button>` : '';
     let tracks = all, html = '', title = mpLibT('title');
@@ -979,6 +977,7 @@ function mpEdOpen(kind, id){
     const h = document.getElementById('mp-ed-heading'); if(h) h.innerHTML = '<i class="fas fa-pen"></i> ' + escapeHtml(mpLibT(kind === 'album' ? 'editAlbum' : 'editHead').replace(/songs$/i, 'song'));
     document.getElementById('mp-ed-song-field').hidden = true;
     document.getElementById('mp-ed-artist-field').hidden = kind === 'album';
+    { const tr = kind === 'song' ? mpGetEnrichedTracks().find(x => x.file === id) : null; const dl = document.getElementById('mp-ed-del'); if(dl){ dl.hidden = !(tr && !tr.noDel && (harfsIsAdmin || loggedInTeam === 'Bayern' || (tr.uploader && tr.uploader === loggedInTeam))); } }
     const sel = document.getElementById('mp-ed-song');
     if(kind === 'song'){ sel.innerHTML = `<option value="${escapeHtml(id)}"></option>`; sel.value = id; }
     mpEdFill();
@@ -988,6 +987,11 @@ function closeMusicEditModal(){
     const ov = document.getElementById('music-edit-modal'); if(!ov || ov.hidden) return;
     ov.classList.add('closing'); clearTimeout(ov._ct);
     ov._ct = setTimeout(() => { ov.classList.remove('open', 'closing'); ov.hidden = true; }, 260);
+}
+function mpEdDelete(){
+    if(mpEdMode.kind !== 'song') return;
+    const f = mpEdMode.id; closeMusicEditModal();
+    setTimeout(() => mpDeleteTrack(f), 280);
 }
 function mpEdThumb(url){
     const th = document.getElementById('mp-ed-cover-thumb'); if(!th) return;

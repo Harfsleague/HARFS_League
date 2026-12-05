@@ -547,13 +547,21 @@ syncMusicAmbientUI();
 // Detected two ways: the service worker installs a new copy, or js/config.js on the server names a newer APP_VERSION.
 // Nothing reloads by itself — the person taps the button when ready.
 // ============================================================
-const harfsUpdate = { ready:false, sw:false };
+const harfsUpdate = { ready:false, sw:false, state:'checking', busy:false, checking:false };
+const HARFS_UPD_T = {
+    en:{ checking:'Checking for updates…', latest:"You're on the latest version", ready:'New update ready — tap to install', busy:'Updating…' },
+    fa:{ checking:'در حال بررسی به‌روزرسانی…', latest:'شما آخرین نسخه را دارید', ready:'به‌روزرسانی جدید آماده است — برای نصب بزن', busy:'در حال به‌روزرسانی…' },
+    es:{ checking:'Buscando actualizaciones…', latest:'Tienes la última versión', ready:'Actualización lista — toca para instalar', busy:'Actualizando…' }
+};
 function harfsUpdateUI(){
     const b = document.getElementById('settings-update-btn'); if(!b) return;
-    b.hidden = !harfsUpdate.ready;
-    const l = getAppLanguage();
-    const lbl = document.getElementById('settings-update-lbl');
-    if(lbl && !b.classList.contains('busy')) lbl.textContent = l==='fa' ? 'نسخه‌ی جدید آماده است — برای به‌روزرسانی بزن' : l==='es' ? 'Actualización disponible: toca para actualizar' : 'Update available — tap to update';
+    const st = harfsUpdate.busy ? 'busy' : harfsUpdate.ready ? 'ready' : (harfsUpdate.checking ? 'checking' : 'latest');
+    const l = getAppLanguage(), T = HARFS_UPD_T[l] || HARFS_UPD_T.en;
+    const lbl = document.getElementById('settings-update-lbl'), ic = document.getElementById('settings-update-ic');
+    if(lbl && lbl.textContent !== T[st]){ lbl.textContent = T[st]; lbl.classList.remove('swap'); void lbl.offsetWidth; lbl.classList.add('swap'); }
+    if(ic) ic.className = 'fas ' + (st === 'latest' ? 'fa-circle-check' : 'fa-arrow-rotate-right');
+    if(b.dataset.state !== st){ b.dataset.state = st; const w = b.querySelector('.pf-upd-ic'); if(w){ w.classList.remove('pop'); void w.offsetWidth; w.classList.add('pop'); } }
+    harfsUpdate.state = st;
 }
 function harfsMarkUpdateReady(viaSw){
     if(viaSw) harfsUpdate.sw = true;
@@ -561,6 +569,9 @@ function harfsMarkUpdateReady(viaSw){
     harfsUpdate.ready = true; harfsUpdateUI();
 }
 async function harfsCheckUpdate(){
+    if(harfsUpdate.checking || harfsUpdate.busy) return;
+    harfsUpdate.checking = true; harfsUpdateUI();
+    const t0 = Date.now();
     try{
         const reg = ('serviceWorker' in navigator) ? await navigator.serviceWorker.getRegistration() : null;
         if(reg){ reg.update().catch(()=>{}); if(reg.waiting && navigator.serviceWorker.controller) harfsMarkUpdateReady(true); }
@@ -572,12 +583,16 @@ async function harfsCheckUpdate(){
             if(m && cur && parseInt(m[1],10) > parseInt(cur[1],10)) harfsMarkUpdateReady(false);
         }
     }catch(e){}
+    const wait = 1300 - (Date.now() - t0); if(wait > 0) await new Promise(r => setTimeout(r, wait));   // the spinner is always seen for a moment
+    harfsUpdate.checking = false; harfsUpdateUI();
+}
+function harfsUpdateTap(){
+    if(typeof haptic === 'function') haptic([8]);
+    if(harfsUpdate.ready) harfsApplyUpdate(); else harfsCheckUpdate();
 }
 async function harfsApplyUpdate(){
-    const b = document.getElementById('settings-update-btn'), lbl = document.getElementById('settings-update-lbl');
-    if(b){ if(b.classList.contains('busy')) return; b.classList.add('busy'); }
-    if(lbl) lbl.textContent = 'Updating…';
-    haptic([10]);
+    if(harfsUpdate.busy) return;
+    harfsUpdate.busy = true; harfsUpdateUI();
     try{
         if(!harfsUpdate.sw && 'serviceWorker' in navigator){
             const reg = await navigator.serviceWorker.getRegistration();
@@ -609,6 +624,7 @@ setInterval(harfsCheckUpdate, 20*60*1000);
 // Populates the Settings screen each time it's navigated to: team
 // badge, admin tile visibility (Bayern only), current toggle states.
 function renderSettingsScreen(){
+    if(typeof harfsUpdateUI === 'function'){ harfsUpdateUI(); setTimeout(harfsCheckUpdate, 350); }
     initMusicPlayer();
     if(!PLAYLIST.length && typeof loadPlaylistFromGitHub==='function') loadPlaylistFromGitHub().then(renderMusicPlayerUI);
     syncSettingsUI();

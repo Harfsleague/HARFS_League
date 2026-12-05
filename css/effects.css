@@ -4690,3 +4690,46 @@ body.perf-no-anim .mp-frame.lib-return *, body.perf-no-anim .mp-frame.lib-return
     transition:width .6s cubic-bezier(.22,1,.36,1), border-color .5s ease, box-shadow .6s ease; }
 .mp-frame, .mp-frame .music-player{ transition:height .55s cubic-bezier(.22,1,.36,1), padding .5s ease, transform .55s cubic-bezier(.22,1,.36,1), opacity .4s ease, filter .5s ease; }
 body.perf-no-anim .mp-hmp .mpx-stage{ transition:none; }
+
+
+/* =====================================================================================================
+   v163 — ⋯ on the right · Delete inside Edit · player a little higher · Season tab · Profile: round log-out + update button
+   ===================================================================================================== */
+.mp-lib-row{ padding-left:7px; padding-right:2px; gap:11px; }
+.mp-lib-dots{ margin-left:auto; }
+.mp-ed-del{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin-top:10px; padding:12px; border-radius:14px; cursor:pointer; font-family:inherit; font-size:.8rem; font-weight:800; color:#fecaca;
+    background:rgba(239,68,68,.12); border:1px solid rgba(239,68,68,.35); -webkit-tap-highlight-color:transparent; transition:transform .2s ease, background .25s ease; }
+.mp-ed-del[hidden]{ display:none; }
+.mp-ed-del:active{ transform:scale(.97); background:rgba(239,68,68,.22); }
+/* Music page: the player bubble sits a touch higher and the stage leaves room, so nothing scrolls */
+#mp-player-frame{ margin-top:-10px; }
+.mp-hmp .mpx-stage{ width:min(100%, 232px, max(140px, calc(100vh - 500px))); width:min(100%, 232px, max(140px, calc(100dvh - 500px))); }
+
+/* Season: the season picker is a small tab growing out of the top edge of the standings */
+#ssec-league-nav.ssec-slot{ display:flex; justify-content:center; margin:6px 12px -1px; padding:0; position:relative; z-index:3; }
+#ssec-league-nav .season-nav-bar{ width:fit-content; margin:0; gap:3px; padding:4px 6px 5px; border-radius:16px 16px 0 0; border:1px solid rgba(255,255,255,.12); border-bottom:0;
+    background:color-mix(in srgb,var(--bg-mid) 92%,#040710); box-shadow:0 -8px 18px -10px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.12); }
+#ssec-league-nav .season-nav-arrow{ width:26px; height:26px; border-radius:9px; font-size:.6rem; box-shadow:none; }
+#ssec-league-nav .season-nav-pill{ flex:none; gap:6px; padding:0 11px; min-height:26px; border-radius:10px; font-size:.68rem; box-shadow:none; }
+#ssec-league-nav .season-nav-pill-ic, #ssec-league-nav .season-nav-pill-caret{ font-size:.6rem; }
+
+/* Profile: round log-out + an always-there update button */
+.pf-round{ width:52px; height:52px; border-radius:50%; flex:none; margin:10px auto 0; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:1.05rem; color:#fecaca;
+    background:rgba(239,68,68,.14); border:1px solid rgba(239,68,68,.4); box-shadow:0 10px 22px -10px rgba(239,68,68,.55), inset 0 1px 0 rgba(255,255,255,.12); -webkit-tap-highlight-color:transparent; transition:transform .3s cubic-bezier(.34,1.56,.64,1), background .25s ease; }
+.pf-round:active{ transform:scale(.88) rotate(-8deg); }
+.pf-upd{ display:flex; align-items:center; justify-content:center; gap:11px; margin:14px auto 4px; padding:5px 16px 5px 5px; max-width:100%; border:0; background:transparent; cursor:pointer; color:#cbd5e1; font-family:inherit; -webkit-tap-highlight-color:transparent; }
+.pf-upd-ic{ flex:none; width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.9rem; color:#e2e8f0;
+    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); transition:background .5s ease, color .5s ease, border-color .5s ease, box-shadow .5s ease; }
+.pf-upd-lbl{ font-size:.74rem; font-weight:700; text-align:start; line-height:1.35; }
+.pf-upd-lbl.swap{ animation:pfUpdLbl .55s cubic-bezier(.22,1,.36,1) both; }
+@keyframes pfUpdLbl{ from{ opacity:0; transform:translateY(7px); filter:blur(3px); } to{ opacity:1; transform:none; filter:none; } }
+.pf-upd-ic.pop{ animation:pfUpdPop .6s cubic-bezier(.34,1.6,.5,1) both; }
+@keyframes pfUpdPop{ from{ transform:scale(.6) rotate(-90deg); } to{ transform:none; } }
+.pf-upd[data-state="checking"] .pf-upd-ic i, .pf-upd[data-state="busy"] .pf-upd-ic i{ animation:pfUpdSpin 1s linear infinite; }
+@keyframes pfUpdSpin{ to{ transform:rotate(360deg); } }
+.pf-upd[data-state="latest"] .pf-upd-ic{ color:#6ee7b7; background:rgba(16,185,129,.14); border-color:rgba(16,185,129,.4); }
+.pf-upd[data-state="ready"] .pf-upd-ic{ color:#fff; background:linear-gradient(135deg,var(--primary),var(--accent)); border-color:transparent; box-shadow:0 0 0 0 var(--primary-glow); animation:pfUpdPulse 1.8s ease-out infinite; }
+.pf-upd[data-state="ready"] .pf-upd-lbl{ color:#fff; font-weight:800; }
+@keyframes pfUpdPulse{ 0%{ box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 55%,transparent); } 70%,100%{ box-shadow:0 0 0 14px transparent; } }
+.pf-upd:active .pf-upd-ic{ transform:scale(.9); }
+body.perf-no-anim .pf-upd *{ animation:none !important; }
