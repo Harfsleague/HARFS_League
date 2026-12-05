@@ -1300,7 +1300,7 @@
             <!-- Now Playing Deck — same look as the player in Profile (LED equaliser stage, white seek bar, big play button) -->
             <div class="settings-frame mp-frame" id="mp-player-frame">
                 <div class="music-player mp-hmp" id="mp-player-card">
-                    <div class="mpx-stage" id="hmp-stage" aria-hidden="true"><div class="mp-stage-cover" id="mp-stage-cover"></div></div>
+                    <div class="mpx-stage" id="hmp-stage" data-cell="13" data-gap="4" data-padx="16" data-base="18" aria-hidden="true"><div class="mp-stage-cover" id="mp-stage-cover"></div></div>
                     <div class="mpx-top mp-hmp-top">
                         <div class="mpx-meta mp-meta mp-hmp-meta">
                             <div class="mp-now-title mp-title" id="mp-now-title" dir="auto">Select a song to play</div>
@@ -1341,13 +1341,13 @@
                         <button type="button" class="mp-lib-btn" onclick="mpLibClose()" aria-label="Close"><i class="fas fa-xmark"></i></button>
                     </div>
                     <div class="mp-lib-body" id="mp-lib-body"></div>
-                    <div class="mp-lib-mini" id="mp-lib-mini">
+                    <div class="mp-lib-mini" id="mp-lib-mini" onclick="mpLibClose()" role="button" aria-label="Back to the player">
                         <span class="mp-lib-mini-prog" aria-hidden="true"><i id="mp-lib-mini-fill"></i></span>
                         <span class="mp-lib-thumb no" id="mp-lib-mini-cv"><i class="fas fa-music"></i></span>
                         <span class="mp-lib-rt"><span class="mp-lib-rn" id="mp-lib-mini-t" dir="auto">-</span><span class="mp-lib-ra" id="mp-lib-mini-a" dir="auto"></span></span>
-                        <button type="button" class="mp-lib-mbtn" onclick="mpPrev()" aria-label="Previous"><i class="fas fa-chevron-left"></i></button>
-                        <button type="button" class="mp-lib-mbtn main" onclick="mpTogglePlay()" aria-label="Play / pause"><i class="fas fa-play" id="mp-lib-mini-ic"></i></button>
-                        <button type="button" class="mp-lib-mbtn" onclick="mpNext()" aria-label="Next"><i class="fas fa-chevron-right"></i></button>
+                        <button type="button" class="hmini-btn" onclick="event.stopPropagation();miniMusicPrev()" aria-label="Previous"><i class="fas fa-backward-step"></i></button>
+                        <button type="button" class="hmini-btn hmini-play" onclick="event.stopPropagation();miniMusicPlay()" aria-label="Play / pause"><i class="fas fa-play" id="mp-lib-mini-ic"></i></button>
+                        <button type="button" class="hmini-btn" onclick="event.stopPropagation();miniMusicNext()" aria-label="Next"><i class="fas fa-forward-step"></i></button>
                     </div>
                 </div>
             </div>

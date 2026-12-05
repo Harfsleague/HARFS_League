@@ -776,11 +776,13 @@ function mpLibLoadDurations(tracks, token){
 
 // ---- open / close / navigate ----
 let mpStageAnim = false;       // the next render plays the soft switch-in animation
+let mpLibDir = 'up';           // which way the next view slides in: up (opening) · fwd (into an album / list) · back
 let mpLibView = { type:'home', id:'' };
 let mpLibWatch = 0;
 function mpLibOpen(){
     const ov = document.getElementById('mp-lib'); if(!ov) return;
-    mpLibView = { type:'home', id:'' }; mpStageAnim = true;
+    mpLibView = { type:'home', id:'' }; mpStageAnim = true; mpLibDir = 'up';
+    clearTimeout(ov._t); const fr = document.getElementById('mp-player-frame'); if(fr) fr.classList.add('lib-on');
     ov.hidden = false; ov.setAttribute('aria-hidden', 'false');
     renderMusicPage();
     requestAnimationFrame(() => ov.classList.add('open'));
@@ -795,6 +797,7 @@ function mpLibClose(instant){
     const btn = document.getElementById('hmp-pl-btn'); if(btn){ btn.classList.remove('on'); btn.setAttribute('aria-expanded', 'false'); }
     if(!ov || ov.hidden) return;
     ov.classList.remove('open'); ov.setAttribute('aria-hidden', 'true');
+    const fr = document.getElementById('mp-player-frame'); if(fr) fr.classList.remove('lib-on');
     clearTimeout(ov._t); ov._t = setTimeout(() => { if(!ov.classList.contains('open')) ov.hidden = true; }, instant ? 0 : 320);
 }
 function toggleMusicPlaylistPop(e){
@@ -804,7 +807,7 @@ function toggleMusicPlaylistPop(e){
     if(ov && ov.classList.contains('open')) mpLibClose(); else mpLibOpen();
 }
 function closeMusicPlaylistPop(){ const ov = document.getElementById('mp-lib'); if(ov && ov.classList.contains('open')) mpLibClose(); }
-function mpLibGo(type, id){ if(typeof haptic === 'function') haptic([5]); mpLibView = { type, id: id || '' }; mpStageAnim = true; renderMusicPage(); }
+function mpLibGo(type, id){ if(typeof haptic === 'function') haptic([5]); mpLibDir = type === 'home' ? 'back' : 'fwd'; mpLibView = { type, id: id || '' }; mpStageAnim = true; renderMusicPage(); }
 function mpLibBack(){ if(mpLibView.type === 'home'){ mpLibClose(); return; } mpLibGo('home'); }
 function mpSelectAlbum(id){ mpLibGo('album', id); }
 function mpBackToAlbums(){ mpLibGo('home'); }
@@ -813,6 +816,7 @@ function mpLibMiniSync(){
     const box = document.getElementById('mp-lib-mini'); if(!box) return;
     const t = (typeof mpCurrentTrackInfo === 'function') ? mpCurrentTrackInfo() : null;
     const set = (id, v) => { const e = document.getElementById(id); if(e && e.textContent !== v) e.textContent = v; };
+    const key = t ? (t.file || t.title) : ''; if(box._k !== key){ if(box._k !== undefined){ box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); } box._k = key; }
     set('mp-lib-mini-t', t ? t.title : '—'); set('mp-lib-mini-a', t ? (t.artist || '') : '');
     const cv = document.getElementById('mp-lib-mini-cv'), url = t ? mpCoverOf(t) : '';
     if(cv){ cv.classList.toggle('no', !url); cv.style.backgroundImage = url ? `url('${String(url).replace(/'/g, '%27')}')` : ''; cv.firstElementChild && (cv.firstElementChild.style.display = url ? 'none' : ''); }
@@ -905,6 +909,10 @@ function renderMusicPage(){
         const edit = canCover ? `<span class="mp-lib-camera" role="button" tabindex="0" onclick="event.stopPropagation();mpPickAlbumCover('${v.id}')"><i class="fas fa-camera"></i></span>` : '';
         html = `<div class="mp-lib-hero"><div class="mp-lib-cover" ${art}>${cover ? '' : '<i class="fas fa-compact-disc"></i>'}${edit}</div>
             <div class="mp-lib-hname" dir="auto">${escapeHtml(title)}</div><div class="mp-lib-hmeta" id="mp-lib-meta">${escapeHtml(mpLibMetaText(tracks))}</div>${shuffleBtn(tracks.length)}</div>` + rows(tracks, mpT('emptyAlbum'));
+    } else if(v.type === 'all'){
+        tracks = all; title = mpLibT('all');
+        html = `<div class="mp-lib-hero"><div class="mp-lib-cover mp-lib-cover-ic" style="background:linear-gradient(135deg,#a78bfa,#6366f1)"><i class="fas fa-music"></i></div>
+            <div class="mp-lib-hname" dir="auto">${escapeHtml(title)}</div><div class="mp-lib-hmeta">${escapeHtml(mpLibCount(tracks.length))}</div>${shuffleBtn(tracks.length)}</div>` + rows(tracks, mpT('emptyAlbum'));
     } else if(v.type === 'list'){
         const ls = lists.find(x => x.id === v.id) || lists[0];
         tracks = ls.tracks; title = mpLibT(ls.id);
@@ -913,24 +921,24 @@ function renderMusicPage(){
     } else {
         const benAll = all.filter(t => t.section === 'benyamin');
         const shown = BENYAMIN_ALBUMS.filter(al => MP_ALBUMS_ALWAYS.includes(al.id) || benAll.some(t => t.albumId === al.id));
-        const plCards = lists.map((ls, i) => `<button type="button" class="mp-al-card" style="--i:${i}" onclick="mpLibGo('list','${ls.id}')"><span class="mp-al-art" style="background:${ls.grad}">${mpLibIc(ls)}<span class="mp-al-cnt">${ls.tracks.length}</span></span><span class="mp-al-name" dir="auto">${escapeHtml(mpLibT(ls.id))}</span></button>`).join('');
+        const allCard = { id:'all', icon:'fa-music', grad:'linear-gradient(135deg,#a78bfa,#6366f1)', tracks: all };
+        const plCards = lists.concat([allCard]).map((ls, i) => `<button type="button" class="mp-al-card" style="--i:${i}" onclick="mpLibGo('list','${ls.id}')"><span class="mp-al-art" style="background:${ls.grad}">${mpLibIc(ls)}<span class="mp-al-cnt">${ls.tracks.length}</span></span><span class="mp-al-name" dir="auto">${escapeHtml(mpLibT(ls.id))}</span></button>`).join('');
         const alCards = shown.map((al, i) => {
             const name = l === 'fa' ? al.fa : (l === 'es' ? al.es : al.en), n = benAll.filter(t => t.albumId === al.id).length, cover = mpAlbumCoverUrl(al.id);
             const artStyle = cover ? `background:url('${q(cover)}') center/cover no-repeat;` : `background:${al.grad};`;
             return `<button type="button" class="mp-al-card" style="--i:${i + 4}" onclick="mpLibGo('album','${al.id}')"><span class="mp-al-art" style="${artStyle}">${cover ? '' : '<i class="fas fa-compact-disc"></i>'}<span class="mp-al-cnt">${n}</span></span><span class="mp-al-name" dir="auto">${escapeHtml(name)}</span></button>`;
         }).join('');
         html = `<div class="mp-lib-sec"><span>${escapeHtml(mpLibT('playlists'))}</span></div><div class="mp-al-grid mp-lib-pl">${plCards}</div>
-            <div class="mp-lib-sec"><span>${escapeHtml(mpLibT('albums'))}</span></div><div class="mp-al-grid">${alCards}</div>
-            <div class="mp-lib-sec"><span>${escapeHtml(mpLibT('all'))}</span><em>${all.length || (PLAYLIST.length ? 0 : '…')}</em></div>` + rows(all, mpT('emptyAlbum')) ;
-        if(all.length) html = html.replace('<div class="mp-lib-sec"><span>' + escapeHtml(mpLibT('all')) + '</span>', '<div class="mp-lib-sec"><span>' + escapeHtml(mpLibT('all')) + '</span>');
+            <div class="mp-lib-sec"><span>${escapeHtml(mpLibT('albums'))}</span></div><div class="mp-al-grid">${alCards}</div>`;
     }
     mpQueue = tracks;
     const body = document.getElementById('mp-lib-body'); if(!body) return;
-    const tEl = document.getElementById('mp-lib-title'); if(tEl) tEl.textContent = title;
+    const tEl = document.getElementById('mp-lib-title');
+    if(tEl && tEl.textContent !== title){ tEl.textContent = title; tEl.classList.remove('swap'); void tEl.offsetWidth; tEl.classList.add('swap'); }
     const bk = document.getElementById('mp-lib-back'); if(bk) bk.classList.toggle('is-home', v.type === 'home');
     const keep = mpStageAnim ? 0 : body.scrollTop;
     body.innerHTML = html;
-    if(mpStageAnim){ mpStageAnim = false; body.classList.remove('mp-stage-in'); void body.offsetWidth; body.classList.add('mp-stage-in'); clearTimeout(body._t); body._t = setTimeout(() => body.classList.remove('mp-stage-in'), 1000); body.scrollTop = 0; }
+    if(mpStageAnim){ mpStageAnim = false; body.dataset.dir = mpLibDir; body.classList.remove('mp-stage-in'); void body.offsetWidth; body.classList.add('mp-stage-in'); clearTimeout(body._t); body._t = setTimeout(() => body.classList.remove('mp-stage-in'), 1400); body.scrollTop = 0; }
     else if(keep) body.scrollTop = keep;
     if(v.type === 'album'){ mpLibDurToken++; mpLibLoadDurations(tracks, mpLibDurToken); }
     mpLibMiniSync();

@@ -1006,7 +1006,7 @@ function mpxStageMake(stage){
     stage.querySelectorAll('canvas').forEach(c=>c.remove());
     const cv=document.createElement('canvas'); cv.className='mpx-canvas'; stage.appendChild(cv);
     const ctx=cv.getContext('2d'); if(!ctx) return;
-    const CELL=8, GAP=3, PITCH=CELL+GAP, PADX=14, BASE=16;          // BASE = room under the grid for the glowing line
+    const CELL=+stage.dataset.cell||8, GAP=+stage.dataset.gap||3, PITCH=CELL+GAP, PADX=+stage.dataset.padx||14, BASE=+stage.dataset.base||16;   // data-cell / data-gap: the Music page uses bigger pixels          // BASE = room under the grid for the glowing line
     let W=0,H=0,cols=0,rows=0,x0=0,amp=0,raf=0,clock=0,prev=0,cP=[56,189,248],cA=[168,85,247];
     let val=[],peak=[],hold=[],ph=[];
     const still=()=>document.body.classList.contains('perf-no-anim') || document.body.classList.contains('lite-mode') || document.documentElement.classList.contains('lite-mode') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
