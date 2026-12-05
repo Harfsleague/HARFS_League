@@ -780,7 +780,6 @@ let mpLibView = { type:'home', id:'' };
 let mpLibWatch = 0;
 function mpLibOpen(){
     const ov = document.getElementById('mp-lib'); if(!ov) return;
-    if(ov.parentNode !== document.body) document.body.appendChild(ov);
     mpLibView = { type:'home', id:'' }; mpStageAnim = true;
     ov.hidden = false; ov.setAttribute('aria-hidden', 'false');
     renderMusicPage();
@@ -809,6 +808,18 @@ function mpLibGo(type, id){ if(typeof haptic === 'function') haptic([5]); mpLibV
 function mpLibBack(){ if(mpLibView.type === 'home'){ mpLibClose(); return; } mpLibGo('home'); }
 function mpSelectAlbum(id){ mpLibGo('album', id); }
 function mpBackToAlbums(){ mpLibGo('home'); }
+// the little player at the bottom of the Music list: what plays now, previous / play-pause / next, a thin progress line
+function mpLibMiniSync(){
+    const box = document.getElementById('mp-lib-mini'); if(!box) return;
+    const t = (typeof mpCurrentTrackInfo === 'function') ? mpCurrentTrackInfo() : null;
+    const set = (id, v) => { const e = document.getElementById(id); if(e && e.textContent !== v) e.textContent = v; };
+    set('mp-lib-mini-t', t ? t.title : '—'); set('mp-lib-mini-a', t ? (t.artist || '') : '');
+    const cv = document.getElementById('mp-lib-mini-cv'), url = t ? mpCoverOf(t) : '';
+    if(cv){ cv.classList.toggle('no', !url); cv.style.backgroundImage = url ? `url('${String(url).replace(/'/g, '%27')}')` : ''; cv.firstElementChild && (cv.firstElementChild.style.display = url ? 'none' : ''); }
+    const ic = document.getElementById('mp-lib-mini-ic'); if(ic) ic.className = 'fas ' + ((bgMusic && !bgMusic.paused && bgMusic.src) ? 'fa-pause' : 'fa-play');
+    const f = document.getElementById('mp-lib-mini-fill');
+    if(f && bgMusic){ const k = (isFinite(bgMusic.duration) && bgMusic.duration > 0) ? Math.min(1, bgMusic.currentTime / bgMusic.duration) : 0; f.style.transform = `scaleX(${k})`; }
+}
 function mpLibShuffle(){
     if(typeof haptic === 'function') haptic([8]);
     if(!mpQueue.length) return;
@@ -908,7 +919,7 @@ function renderMusicPage(){
             const artStyle = cover ? `background:url('${q(cover)}') center/cover no-repeat;` : `background:${al.grad};`;
             return `<button type="button" class="mp-al-card" style="--i:${i + 4}" onclick="mpLibGo('album','${al.id}')"><span class="mp-al-art" style="${artStyle}">${cover ? '' : '<i class="fas fa-compact-disc"></i>'}<span class="mp-al-cnt">${n}</span></span><span class="mp-al-name" dir="auto">${escapeHtml(name)}</span></button>`;
         }).join('');
-        html = `<div class="mp-lib-sec"><span>${escapeHtml(mpLibT('playlists'))}</span></div><div class="mp-al-grid">${plCards}</div>
+        html = `<div class="mp-lib-sec"><span>${escapeHtml(mpLibT('playlists'))}</span></div><div class="mp-al-grid mp-lib-pl">${plCards}</div>
             <div class="mp-lib-sec"><span>${escapeHtml(mpLibT('albums'))}</span></div><div class="mp-al-grid">${alCards}</div>
             <div class="mp-lib-sec"><span>${escapeHtml(mpLibT('all'))}</span><em>${all.length || (PLAYLIST.length ? 0 : '…')}</em></div>` + rows(all, mpT('emptyAlbum')) ;
         if(all.length) html = html.replace('<div class="mp-lib-sec"><span>' + escapeHtml(mpLibT('all')) + '</span>', '<div class="mp-lib-sec"><span>' + escapeHtml(mpLibT('all')) + '</span>');
@@ -922,6 +933,7 @@ function renderMusicPage(){
     if(mpStageAnim){ mpStageAnim = false; body.classList.remove('mp-stage-in'); void body.offsetWidth; body.classList.add('mp-stage-in'); clearTimeout(body._t); body._t = setTimeout(() => body.classList.remove('mp-stage-in'), 1000); body.scrollTop = 0; }
     else if(keep) body.scrollTop = keep;
     if(v.type === 'album'){ mpLibDurToken++; mpLibLoadDurations(tracks, mpLibDurToken); }
+    mpLibMiniSync();
 }
 
 // ---- Edit songs (⋯ menu): change the name / artist a song is shown with ----
@@ -1146,6 +1158,7 @@ function mpProgTick(){
         }
     }
     if(typeof miniMusicProgress === 'function') miniMusicProgress();
+    mpLibMiniSync();
     if(!bgMusic.paused && !document.hidden) mpProgRaf = requestAnimationFrame(mpProgTick);
 }
 function mpProgStart(){ if(!mpProgRaf) mpProgRaf = requestAnimationFrame(mpProgTick); }
@@ -1164,6 +1177,7 @@ if(bgMusic){
         }
     });
     ['play','playing','seeked','loadedmetadata'].forEach(ev => bgMusic.addEventListener(ev, mpProgStart));
+    ['play','pause','loadstart','ended'].forEach(ev => bgMusic.addEventListener(ev, () => { mpLibMiniSync(); const ov = document.getElementById('mp-lib'); if(ov && ov.classList.contains('open') && ev !== 'loadstart') renderMusicPage(); }));
     document.addEventListener('visibilitychange', () => { if(!document.hidden) mpProgStart(); });
     ['play','pause','ended','loadedmetadata'].forEach(ev => bgMusic.addEventListener(ev, ()=>{
         mpSyncPlayerUI();

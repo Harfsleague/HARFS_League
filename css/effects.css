@@ -4480,20 +4480,19 @@ body.beta-nav #mps-pos-seg i{ width:calc(100% - 6px); transform:none; }
 /* =====================================================================================================
    v158 — Music list page · Edit songs · League | Cup bar at the top of the Season page
    ===================================================================================================== */
-.mp-lib{ position:fixed; inset:0; z-index:9400; display:flex; flex-direction:column; align-items:center;
-    padding-top:calc(env(safe-area-inset-top,0px) + 80px);
-    background:radial-gradient(120% 60% at 50% 0%, color-mix(in srgb,var(--primary) 16%,rgb(6,10,22)), rgb(6,10,22) 70%);
-    -webkit-backdrop-filter:blur(22px); backdrop-filter:blur(22px);
+.mp-frame{ position:relative; }
+.mp-lib{ position:absolute; inset:0; z-index:5; display:flex; flex-direction:column; align-items:stretch; overflow:hidden; border-radius:inherit; padding-top:12px;
+    background:radial-gradient(120% 60% at 50% 0%, color-mix(in srgb,var(--primary) 16%,rgb(8,13,26)), rgb(8,13,26) 72%);
     opacity:0; transform:translateY(26px) scale(.985); pointer-events:none;
     transition:opacity .34s ease, transform .5s cubic-bezier(.22,1,.36,1); }
 .mp-lib[hidden]{ display:none; }
 .mp-lib.open{ opacity:1; transform:none; pointer-events:auto; }
-.mp-lib-top{ width:100%; max-width:560px; box-sizing:border-box; padding:0 14px 8px; display:flex; align-items:center; gap:10px; }
+.mp-lib-top{ width:100%; box-sizing:border-box; padding:0 14px 8px; display:flex; align-items:center; gap:10px; }
 .mp-lib-title{ flex:1; min-width:0; text-align:center; font-size:.92rem; font-weight:900; letter-spacing:.3px; color:#f1f5f9; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .mp-lib-btn{ width:36px; height:36px; flex:none; border-radius:50%; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.07); color:#e2e8f0; font-size:.82rem; display:flex; align-items:center; justify-content:center; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .2s ease, background .25s ease, opacity .25s ease; }
 .mp-lib-btn:active{ transform:scale(.9); }
 .mp-lib-btn.is-home{ opacity:0; pointer-events:none; }
-.mp-lib-body{ flex:1; width:100%; max-width:560px; box-sizing:border-box; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:4px 14px calc(36px + env(safe-area-inset-bottom,0px)); }
+.mp-lib-body{ flex:1; min-height:0; width:100%; box-sizing:border-box; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:4px 12px 14px; }
 .mp-lib-body.mp-stage-in{ animation:mpStageIn .55s cubic-bezier(.22,1,.36,1) both; }
 .mp-lib-sec{ display:flex; align-items:center; justify-content:space-between; margin:18px 2px 10px; font-size:.7rem; font-weight:900; letter-spacing:1.4px; text-transform:uppercase; color:#cbd5e1; }
 .mp-lib-sec:first-child{ margin-top:6px; }
@@ -4537,3 +4536,29 @@ body.season-subnav-on #league-table-screen, body.beta-nav.season-subnav-on #leag
 .mp-al-art > svg{ color:rgba(255,255,255,.9); }
 .mp-lib-cover-ic > svg{ width:46px; height:46px; }
 #season-subnav.season-subnav.in-page{ height:auto !important; min-height:50px; overflow:visible; align-items:center; }
+
+/* Music list: inside the player frame · four playlists in ONE row · mini player at the bottom */
+.mp-lib .mp-al-grid.mp-lib-pl{ grid-template-columns:repeat(4,1fr); gap:7px; }
+.mp-lib-pl .mp-al-art{ border-radius:14px; }
+.mp-lib-pl .mp-al-art > i{ font-size:1.25rem; }
+.mp-lib-pl .mp-al-art > svg{ width:22px; height:22px; }
+.mp-lib-pl .mp-al-cnt{ font-size:.5rem; padding:1px 5px; right:4px; bottom:4px; }
+.mp-lib-pl .mp-al-name{ font-size:.58rem; line-height:1.25; text-align:center; }
+.mp-lib .mp-al-grid:not(.mp-lib-pl){ grid-template-columns:repeat(3,1fr); gap:9px; }
+.mp-lib-cover{ width:min(52vw,176px); }
+.mp-lib-mini{ position:relative; flex:none; display:flex; align-items:center; gap:9px; margin:0 10px 10px; padding:8px 8px 8px 8px; border-radius:18px; overflow:hidden;
+    background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12); box-shadow:0 10px 24px -12px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.1); }
+.mp-lib-mini .mp-lib-thumb{ width:40px; height:40px; border-radius:10px; }
+.mp-lib-mini-prog{ position:absolute; left:0; right:0; bottom:0; height:3px; background:rgba(255,255,255,.1); }
+.mp-lib-mini-prog i{ display:block; height:100%; transform-origin:left; transform:scaleX(0); background:linear-gradient(90deg,var(--primary),var(--accent)); will-change:transform; }
+.mp-lib-mbtn{ flex:none; width:32px; height:32px; border-radius:50%; border:0; background:transparent; color:#e2e8f0; font-size:.78rem; display:flex; align-items:center; justify-content:center; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .2s ease; }
+.mp-lib-mbtn:active{ transform:scale(.88); }
+.mp-lib-mbtn.main{ width:36px; height:36px; background:#fff; color:#0b1220; }
+
+/* Season: League | Cup is a full-width switch right under the title, same width as the season picker (no loose floating pill) */
+#season-subnav.season-subnav.in-page{ display:grid; grid-template-columns:1fr 1fr; width:auto; margin:12px 12px 8px; padding:4px; border-radius:16px; transform:none; }
+#season-subnav.in-page .nav-item{ flex-direction:row; justify-content:center; align-items:center; gap:8px; min-width:0; padding:9px 10px; }
+#season-subnav.in-page .nav-item i{ margin:0; font-size:.86rem; }
+#season-subnav.in-page .nav-item span{ font-size:.72rem; font-weight:800; letter-spacing:.3px; }
+#season-subnav.in-page .nav-pill{ border-radius:12px; }
+#season-subnav.season-subnav.in-page{ width:calc(100% - 24px) !important; box-sizing:border-box; justify-content:stretch; }
