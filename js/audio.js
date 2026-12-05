@@ -737,6 +737,13 @@ if(bgMusic){ bgMusic.addEventListener('playing', mpStatsCount); bgMusic.addEvent
 
 const MP_HEART_SVG = '<svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true"><path d="M12 21.2s-8.3-5-10.2-10.3C.5 7.200 2.600 3.800 6.200 3.800c2 0 3.700 1 4.700 2.700l1.100 1.700 1.100-1.700c1-1.700 2.700-2.700 4.700-2.700 3.600 0 5.700 3.400 4.400 7.100-1.900 5.300-10.200 10.300-10.200 10.300z"/></svg>';
 function mpLibIc(ls){ return ls.id === 'fav' ? MP_HEART_SVG : `<i class="fas ${ls.icon}"></i>`; }
+// "Menu songs": the songs the site itself plays (Champions League …) that are not in any album
+const MP_MENU_ALBUM = { id:'menu-songs', en:'Menu songs', fa:'آهنگ‌های منو', es:'Canciones del menú', grad:'linear-gradient(135deg,#0ea5e9,#6366f1)' };
+function mpMenuSongs(all){
+    let site = new Set();
+    try{ if(PLAYLIST.length && typeof profileIdxList === 'function') profileIdxList().forEach(i => { if(PLAYLIST[i]) site.add(mpExtractFilename(PLAYLIST[i].src)); }); }catch(e){}
+    return all.filter(t => !t.albumId && (site.size ? site.has(t.file) : !t.uploader));
+}
 function mpLibLists(all){
     const st = mpLsGet(MP_STATS_KEY), byFile = new Map(all.map(t => [t.file, t]));
     const played = Object.entries(st).map(([f, e]) => ({ t: byFile.get(f), e })).filter(x => x.t);
@@ -792,12 +799,24 @@ function mpLibOpen(){
     clearInterval(mpLibWatch);                                   // leaving the Music page closes the list too
     mpLibWatch = setInterval(() => { const ms = document.getElementById('music-screen'); if(!ms || ms.getClientRects().length === 0) mpLibClose(true); }, 500);
 }
-function mpLibClose(instant){
+// tap on the little player at the bottom: it rises and melts into the main player
+function mpLibMiniExpand(){
+    const mini = document.getElementById('mp-lib-mini');
+    const still = document.body.classList.contains('perf-no-anim') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if(!mini || still){ mpLibClose(); return; }
+    if(typeof haptic === 'function') haptic([8]);
+    mini.classList.add('expanding');
+    const ov = document.getElementById('mp-lib'); if(ov) ov.classList.add('rising');
+    setTimeout(() => mpLibClose(false, true), 60);
+    setTimeout(() => { mini.classList.remove('expanding'); if(ov) ov.classList.remove('rising'); }, 900);
+}
+function mpLibClose(instant, rise){
     const ov = document.getElementById('mp-lib'); clearInterval(mpLibWatch); mpLibDurToken++;
     const btn = document.getElementById('hmp-pl-btn'); if(btn){ btn.classList.remove('on'); btn.setAttribute('aria-expanded', 'false'); }
     if(!ov || ov.hidden) return;
     ov.classList.remove('open'); ov.setAttribute('aria-hidden', 'true');
-    const fr = document.getElementById('mp-player-frame'); if(fr) fr.classList.remove('lib-on');
+    const fr = document.getElementById('mp-player-frame');
+    if(fr){ fr.classList.remove('lib-on'); if(rise){ fr.classList.remove('lib-return'); void fr.offsetWidth; fr.classList.add('lib-return'); clearTimeout(fr._rt); fr._rt = setTimeout(() => fr.classList.remove('lib-return'), 900); } }
     clearTimeout(ov._t); ov._t = setTimeout(() => { if(!ov.classList.contains('open')) ov.hidden = true; }, instant ? 0 : 320);
 }
 function toggleMusicPlaylistPop(e){
@@ -901,8 +920,8 @@ function renderMusicPage(){
     const shuffleBtn = n => n ? `<button type="button" class="mp-lib-shuffle" onclick="mpLibShuffle()"><i class="fas fa-shuffle"></i><span>${escapeHtml(mpLibT('shuffle'))}</span></button>` : '';
     let tracks = all, html = '', title = mpLibT('title');
     if(v.type === 'album'){
-        const al = BENYAMIN_ALBUMS.find(x => x.id === v.id);
-        tracks = all.filter(t => t.albumId === v.id);
+        const al = v.id === MP_MENU_ALBUM.id ? MP_MENU_ALBUM : BENYAMIN_ALBUMS.find(x => x.id === v.id);
+        tracks = v.id === MP_MENU_ALBUM.id ? mpMenuSongs(all) : all.filter(t => t.albumId === v.id);
         title = al ? (l === 'fa' ? al.fa : (l === 'es' ? al.es : al.en)) : '';
         const cover = mpAlbumCoverUrl(v.id);
         const art = cover ? `style="background-image:url('${q(cover)}')"` : `style="background:${al ? al.grad : ''}"`;
@@ -922,14 +941,15 @@ function renderMusicPage(){
         const benAll = all.filter(t => t.section === 'benyamin');
         const shown = BENYAMIN_ALBUMS.filter(al => MP_ALBUMS_ALWAYS.includes(al.id) || benAll.some(t => t.albumId === al.id));
         const allCard = { id:'all', icon:'fa-music', grad:'linear-gradient(135deg,#a78bfa,#6366f1)', tracks: all };
-        const plCards = lists.concat([allCard]).map((ls, i) => `<button type="button" class="mp-al-card" style="--i:${i}" onclick="mpLibGo('list','${ls.id}')"><span class="mp-al-art" style="background:${ls.grad}">${mpLibIc(ls)}<span class="mp-al-cnt">${ls.tracks.length}</span></span><span class="mp-al-name" dir="auto">${escapeHtml(mpLibT(ls.id))}</span></button>`).join('');
-        const alCards = shown.map((al, i) => {
-            const name = l === 'fa' ? al.fa : (l === 'es' ? al.es : al.en), n = benAll.filter(t => t.albumId === al.id).length, cover = mpAlbumCoverUrl(al.id);
+        const plCards = lists.concat([allCard]).map((ls, i) => `<button type="button" class="mp-al-card" style="--i:${i}" onclick="${ls.id === 'all' ? "mpLibGo('all')" : `mpLibGo('list','${ls.id}')`}"><span class="mp-al-art" style="background:${ls.grad}">${mpLibIc(ls)}<span class="mp-al-cnt">${ls.tracks.length}</span></span><span class="mp-al-name" dir="auto">${escapeHtml(mpLibT(ls.id))}</span></button>`).join('');
+        const menuN = mpMenuSongs(all).length;
+        const alCards = [MP_MENU_ALBUM].concat(shown).map((al, i) => {
+            const name = l === 'fa' ? al.fa : (l === 'es' ? al.es : al.en), n = al.id === MP_MENU_ALBUM.id ? menuN : benAll.filter(t => t.albumId === al.id).length, cover = mpAlbumCoverUrl(al.id);
             const artStyle = cover ? `background:url('${q(cover)}') center/cover no-repeat;` : `background:${al.grad};`;
             return `<button type="button" class="mp-al-card" style="--i:${i + 4}" onclick="mpLibGo('album','${al.id}')"><span class="mp-al-art" style="${artStyle}">${cover ? '' : '<i class="fas fa-compact-disc"></i>'}<span class="mp-al-cnt">${n}</span></span><span class="mp-al-name" dir="auto">${escapeHtml(name)}</span></button>`;
         }).join('');
         html = `<div class="mp-lib-sec"><span>${escapeHtml(mpLibT('playlists'))}</span></div><div class="mp-al-grid mp-lib-pl">${plCards}</div>
-            <div class="mp-lib-sec"><span>${escapeHtml(mpLibT('albums'))}</span></div><div class="mp-al-grid">${alCards}</div>`;
+            <div class="mp-lib-sec"><span>${escapeHtml(mpLibT('albums'))}</span></div><div class="mp-al-grid mp-lib-al">${alCards}</div>`;
     }
     mpQueue = tracks;
     const body = document.getElementById('mp-lib-body'); if(!body) return;

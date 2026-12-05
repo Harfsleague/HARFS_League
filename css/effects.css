@@ -4632,3 +4632,23 @@ body.season-subnav-on #league-table-screen, body.beta-nav.season-subnav-on #leag
 .mp-frame:not(.lib-on) .music-player .mpx-stage, .mp-frame:not(.lib-on) .music-player .mpx-seek, .mp-frame:not(.lib-on) .music-player .mpx-controls{ transition:transform .6s cubic-bezier(.22,1,.36,1); }
 body.perf-no-anim .mp-lib *, body.perf-no-anim .mp-lib, body.perf-no-anim .mp-frame .music-player{ animation:none !important; transition:none !important; }
 @media (prefers-reduced-motion: reduce){ .mp-lib *, .mp-lib, .mp-frame .music-player{ animation:none !important; transition:none !important; } }
+
+
+/* v161 — albums row scrolls like the lists row (same tile size) · mini player rises into the main player */
+.mp-lib .mp-al-grid.mp-lib-al{ display:flex; grid-template-columns:none; gap:9px; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; scrollbar-width:none;
+    margin:0 -12px; padding:2px 12px 8px; scroll-padding:0 12px; touch-action:pan-x pan-y; overscroll-behavior-x:contain;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 22px),transparent 100%); mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 22px),transparent 100%); }
+.mp-lib .mp-al-grid.mp-lib-al::-webkit-scrollbar{ display:none; }
+.mp-lib-al .mp-al-card{ flex:0 0 calc((100% - 18px) / 3); min-width:0; scroll-snap-align:start; }
+.mp-lib-mini.expanding{ animation:mpLibMiniUp .62s cubic-bezier(.5,0,.2,1) both; z-index:3; }
+@keyframes mpLibMiniUp{
+    0%{ transform:none; opacity:1; border-radius:20px; }
+    55%{ transform:translateY(-46vh) scale(1.08); opacity:.95; border-radius:26px; }
+    100%{ transform:translateY(-62vh) scale(1.2); opacity:0; border-radius:34px; filter:blur(6px); } }
+.mp-lib.rising{ transition:opacity .32s ease, transform .5s cubic-bezier(.22,1,.36,1); transform:translateY(-28px) scale(1.03); }
+.mp-frame.lib-return .music-player{ animation:mpPlayerReturn .7s cubic-bezier(.22,1.1,.36,1) both; }
+.mp-frame.lib-return .mpx-stage{ animation:mpPlayerPart .75s cubic-bezier(.22,1.2,.36,1) .05s both; }
+.mp-frame.lib-return .mp-hmp-meta, .mp-frame.lib-return .mpx-seek, .mp-frame.lib-return .mpx-controls, .mp-frame.lib-return .mpx-util{ animation:mpRise .6s cubic-bezier(.22,1,.36,1) .16s both; }
+@keyframes mpPlayerReturn{ from{ opacity:.15; transform:translateY(70px) scale(.92); filter:blur(6px); } to{ opacity:1; transform:none; filter:none; } }
+@keyframes mpPlayerPart{ from{ transform:scale(.86); opacity:.2; } to{ transform:none; opacity:1; } }
+body.perf-no-anim .mp-frame.lib-return *, body.perf-no-anim .mp-frame.lib-return{ animation:none !important; }
