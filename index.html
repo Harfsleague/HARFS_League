@@ -825,15 +825,14 @@
                 <p class="pf-note">When on: Pin/Edit/Delete appear on Memories.</p>
             </div>
 
-            <div class="settings-section-label">Account</div>
+            <button type="button" class="pf-upd" id="settings-update-btn" data-state="checking" onclick="harfsUpdateTap()">
+                <span class="pf-upd-ic"><i class="fas fa-rotate-right" id="settings-update-ic"></i></span><span class="pf-upd-lbl" id="settings-update-lbl">Checking for updates…</span>
+            </button>
             <div class="pf-grid">
-                <button type="button" class="pf-round pf-danger" id="settings-logout-tile" onclick="logoutTeam()" style="display:none;" aria-label="Log Out" title="Log Out"><i class="fas fa-right-from-bracket"></i></button>
                 <button type="button" class="pf-card pf-wide" id="settings-signin-tile" onclick="showLoginScreen()" style="display:none;"><b class="pf-ic"><i class="fas fa-right-to-bracket"></i></b><span>Log In / Pick a Team</span></button>
             </div>
+            <button type="button" class="pf-round pf-danger" id="settings-logout-tile" onclick="logoutTeam()" style="display:none;" aria-label="Log Out" title="Log Out"><i class="fas fa-right-from-bracket"></i></button>
             <div id="settings-app-version" style="text-align:center;font-size:0.58rem;color:#6b7280;opacity:.75;margin:10px 0 2px;letter-spacing:.04em;"></div>
-            <button type="button" class="pf-upd" id="settings-update-btn" data-state="checking" onclick="harfsUpdateTap()">
-                <span class="pf-upd-ic"><i class="fas fa-arrow-rotate-right" id="settings-update-ic"></i></span><span class="pf-upd-lbl" id="settings-update-lbl">Checking for updates…</span>
-            </button>
         </div>
     </div>
 

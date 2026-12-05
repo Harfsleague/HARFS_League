@@ -141,17 +141,18 @@ seasonSetTab('league', { silent:true });   // League is selected by default
 seasonShowView('main', { silent:true });
 
 
-// The Season page stays put when it is dragged: it only moves where there is something to scroll (Match History).
+// The Season page stays put when it is dragged — up or down — unless Match History is open (only then there is something to scroll).
 (function seasonNoRubberBand(){
     const sc = document.getElementById('league-table-screen'); if(!sc) return;
     let y0 = 0;
+    const inHistory = el => !!(el && el.closest && el.closest('[id^="season-history"], .season-picker, #season-picker-sheet, .team-picker-sheet'));
+    const spare = () => sc.scrollHeight - sc.clientHeight;
     sc.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive:true });
     sc.addEventListener('touchmove', e => {
-        if(!e.cancelable) return;
-        if(e.target.closest && e.target.closest('[id^="season-history"], .season-picker, #season-picker-sheet, .team-picker-sheet')) return;     // Match History and the pickers scroll as usual
-        const dy = e.touches[0].clientY - y0;
-        const fits = sc.scrollHeight <= sc.clientHeight + 1;
-        const atTop = sc.scrollTop <= 0, atEnd = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 1;
-        if(fits || (atTop && dy > 0) || (atEnd && dy < 0)) e.preventDefault();
+        if(!e.cancelable || inHistory(e.target)) return;
+        if(spare() <= 200){ e.preventDefault(); return; }                  // history folded: nothing moves
+        const dy = e.touches[0].clientY - y0, atTop = sc.scrollTop <= 0, atEnd = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 1;
+        if((atTop && dy > 0) || (atEnd && dy < 0)) e.preventDefault();      // history open: normal scroll, no rubber band at the ends
     }, { passive:false });
+    sc.addEventListener('wheel', e => { if(!inHistory(e.target) && spare() <= 200) e.preventDefault(); }, { passive:false });
 })();

@@ -547,7 +547,7 @@ syncMusicAmbientUI();
 // Detected two ways: the service worker installs a new copy, or js/config.js on the server names a newer APP_VERSION.
 // Nothing reloads by itself — the person taps the button when ready.
 // ============================================================
-const harfsUpdate = { ready:false, sw:false, state:'checking', busy:false, checking:false };
+const harfsUpdate = { ready:false, sw:false, state:'checking', busy:false, checking:false, compact:false, ct:0 };
 const HARFS_UPD_T = {
     en:{ checking:'Checking for updates…', latest:"You're on the latest version", ready:'New update ready — tap to install', busy:'Updating…' },
     fa:{ checking:'در حال بررسی به‌روزرسانی…', latest:'شما آخرین نسخه را دارید', ready:'به‌روزرسانی جدید آماده است — برای نصب بزن', busy:'در حال به‌روزرسانی…' },
@@ -559,7 +559,12 @@ function harfsUpdateUI(){
     const l = getAppLanguage(), T = HARFS_UPD_T[l] || HARFS_UPD_T.en;
     const lbl = document.getElementById('settings-update-lbl'), ic = document.getElementById('settings-update-ic');
     if(lbl && lbl.textContent !== T[st]){ lbl.textContent = T[st]; lbl.classList.remove('swap'); void lbl.offsetWidth; lbl.classList.add('swap'); }
-    if(ic) ic.className = 'fas ' + (st === 'latest' ? 'fa-circle-check' : 'fa-arrow-rotate-right');
+    // "latest": the message stays for a moment, then folds away and only the round arrow button is left
+    clearTimeout(harfsUpdate.ct);
+    if(st !== 'latest'){ harfsUpdate.compact = false; }
+    else if(!harfsUpdate.compact){ harfsUpdate.ct = setTimeout(() => { if(harfsUpdate.state === 'latest'){ harfsUpdate.compact = true; harfsUpdateUI(); } }, 2800); }
+    b.classList.toggle('compact', harfsUpdate.compact && st === 'latest');
+    if(ic){ const want = 'fas ' + ((st === 'latest' && !harfsUpdate.compact) ? 'fa-circle-check' : 'fa-rotate-right'); if(ic.className !== want){ ic.className = want; const w = b.querySelector('.pf-upd-ic'); if(w){ w.classList.remove('pop'); void w.offsetWidth; w.classList.add('pop'); } } }
     if(b.dataset.state !== st){ b.dataset.state = st; const w = b.querySelector('.pf-upd-ic'); if(w){ w.classList.remove('pop'); void w.offsetWidth; w.classList.add('pop'); } }
     harfsUpdate.state = st;
 }
