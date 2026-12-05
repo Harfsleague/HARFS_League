@@ -549,9 +549,9 @@ syncMusicAmbientUI();
 // ============================================================
 const harfsUpdate = { ready:false, sw:false, state:'checking', busy:false, checking:false, compact:false, ct:0 };
 const HARFS_UPD_T = {
-    en:{ checking:'Checking…', latest:'Up to date', ready:'Update', busy:'Updating…' },
-    fa:{ checking:'بررسی…', latest:'به‌روز است', ready:'به‌روزرسانی', busy:'در حال نصب…' },
-    es:{ checking:'Buscando…', latest:'Al día', ready:'Actualizar', busy:'Instalando…' }
+    en:{ checking:'', latest:'', ready:'Tap to update', busy:'' },
+    fa:{ checking:'', latest:'', ready:'برای به‌روزرسانی بزن', busy:'' },
+    es:{ checking:'', latest:'', ready:'Toca para actualizar', busy:'' }
 };
 function harfsUpdateUI(){
     const b = document.getElementById('settings-update-btn'); if(!b) return;

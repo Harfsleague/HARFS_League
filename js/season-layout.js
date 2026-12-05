@@ -150,11 +150,9 @@ seasonShowView('main', { silent:true });
     sc.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive:true });
     sc.addEventListener('touchmove', e => {
         if(!e.cancelable || inHistory(e.target)) return;
-        if(spare() <= 200){ e.preventDefault(); return; }                  // history folded: nothing moves
-        const dy = e.touches[0].clientY - y0, atTop = sc.scrollTop <= 0, atEnd = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 1;
-        if((atTop && dy > 0) || (atEnd && dy < 0)) e.preventDefault();      // history open: normal scroll, no rubber band at the ends
+        e.preventDefault();                                                // anywhere outside the Match History bubble (and the pickers): nothing moves
     }, { passive:false });
-    sc.addEventListener('wheel', e => { if(!inHistory(e.target) && spare() <= 200) e.preventDefault(); }, { passive:false });
+    sc.addEventListener('wheel', e => { if(!inHistory(e.target)) e.preventDefault(); }, { passive:false });
 })();
 
 
