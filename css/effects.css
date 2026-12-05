@@ -4747,3 +4747,52 @@ body.perf-no-anim .pf-upd *{ animation:none !important; }
 .pf-upd.compact{ gap:0; padding-right:5px; }
 .pf-upd.compact .pf-upd-lbl{ max-width:0; opacity:0; transform:translateX(-10px); animation:none; }
 .pf-round{ margin-top:14px; }
+
+/* =====================================================================================================
+   v165
+   ===================================================================================================== */
+/* League | Cup switch: a much fainter outline */
+#season-subnav.season-subnav.in-page{ --hg-rim:none !important; border:1px solid rgba(255,255,255,.06) !important; box-shadow:0 8px 20px -14px rgba(0,0,0,.6) !important; }
+#season-subnav.in-page .nav-pill{ box-shadow:none !important; border-color:rgba(255,255,255,.07) !important; }
+
+/* League season tab + CUP edition tab: no arrows, small and tidy */
+.season-nav-arrow{ display:none !important; }
+#ssec-league-nav.ssec-slot, #ssec-mba-nav.ssec-slot{ display:flex; justify-content:center; margin:6px 12px -1px; padding:0; position:relative; z-index:3; }
+#ssec-league-nav .season-nav-bar, #ssec-mba-nav .season-nav-bar{ width:fit-content; margin:0; gap:0; padding:4px 5px 5px; border-radius:15px 15px 0 0; border:1px solid rgba(255,255,255,.1); border-bottom:0;
+    background:color-mix(in srgb,var(--bg-mid) 92%,#040710); box-shadow:0 -8px 18px -10px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.1); }
+#ssec-league-nav .season-nav-pill, #ssec-mba-nav .season-nav-pill{ flex:none; gap:6px; padding:0 11px; min-height:25px; border-radius:10px; font-size:.66rem; box-shadow:none; }
+#ssec-mba-nav .season-nav-pill{ min-height:23px; font-size:.62rem; padding:0 10px; }
+#ssec-league-nav .season-nav-pill-ic, #ssec-league-nav .season-nav-pill-caret, #ssec-mba-nav .season-nav-pill-ic, #ssec-mba-nav .season-nav-pill-caret{ font-size:.56rem; }
+
+/* the small dropdown list for picking a season / CUP edition (family of the magazine issue list) */
+.hp-pop{ position:fixed; z-index:9800; overflow-y:auto; padding:5px; border-radius:16px; background:rgba(15,23,42,.96); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
+    border:1px solid rgba(255,255,255,.12); box-shadow:0 18px 36px -12px rgba(0,0,0,.85); opacity:0; transform:translateY(-8px) scale(.94); pointer-events:none;
+    transition:opacity .22s ease, transform .4s cubic-bezier(.34,1.45,.5,1); scrollbar-width:none; }
+.hp-pop::-webkit-scrollbar{ display:none; }
+.hp-pop.open{ opacity:1; transform:none; pointer-events:auto; }
+.hp-row{ display:flex; align-items:center; gap:9px; width:100%; padding:8px 10px; border:0; border-radius:11px; background:transparent; color:#cbd5e1; font-family:inherit; font-size:.76rem; font-weight:700; text-align:start; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:background .2s ease, transform .2s ease; }
+.hp-row i{ flex:none; width:16px; text-align:center; font-size:.68rem; color:#64748b; }
+.hp-row span{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.hp-row.active{ background:color-mix(in srgb,var(--primary) 20%,transparent); color:#fff; }
+.hp-row.active i{ color:var(--primary); }
+.hp-row:active{ background:rgba(255,255,255,.1); transform:scale(.98); }
+.hp-pop.open .hp-row{ animation:mpRise .4s cubic-bezier(.22,1,.36,1) both; animation-delay:calc(var(--i,0) * 22ms); }
+
+/* Profile: the update button sits in the corner opposite the back button (tick/arrow + one tiny word) */
+.settings-screen-header{ position:relative; }
+.pf-upd.pf-upd-top{ position:absolute; left:14px; top:50%; translate:0 -50%; margin:0; padding:0; gap:7px; z-index:3; }
+.pf-upd-top .pf-upd-ic{ width:34px; height:34px; font-size:.82rem; }
+.pf-upd-top .pf-upd-lbl{ max-width:64px; font-size:.56rem; font-weight:800; line-height:1.2; letter-spacing:.2px; color:#94a3b8; }
+.pf-upd-top[data-state="ready"] .pf-upd-lbl{ color:#fff; }
+.pf-round{ margin-top:6px; }
+#settings-app-version{ margin-top:6px !important; }
+
+/* Music page: the heart row's room is always reserved, so the card keeps its size when a song starts playing; the stage shrinks on short screens */
+.mp-hmp .mp-hmp-top{ min-height:76px; }
+.mp-hmp .mpx-stage{ width:min(100%, 232px, max(130px, calc(100vh - 640px))); width:min(100%, 232px, max(130px, calc(100dvh - 640px))); }
+
+/* Music list: the little player only exists once a song was chosen, then it glides up */
+.mp-lib .mp-lib-mini:not(.has){ display:none; }
+.mp-lib.open .mp-lib-mini.has{ animation:mpLibMiniIn .8s cubic-bezier(.34,1.35,.5,1) .15s both; }
+@keyframes mpLibMiniIn{ from{ transform:translateY(110px) scale(.94); opacity:0; } to{ transform:none; opacity:1; } }
+.pf-upd.pf-upd-top{ top:13px; translate:none; }

@@ -239,13 +239,9 @@ function navigateSeason(dir){
 function openSeasonPicker(){
     haptic([6]);
     if(seasonOptions.length<=1){showToast('No archived seasons yet','info');return;}
-    // Same list style as the CUP edition picker (js/mba.js): a centered modal with playlist-style rows.
-    document.getElementById('season-picker-list').innerHTML=seasonOptions.map((opt,idx)=>`
-        <div class="playlist-track-item ${idx===currentSeasonIdx?'playing':''}" onclick="selectSeasonFromPicker(${idx})">
-            <div class="playlist-track-icon"><i class="fas fa-calendar-alt"></i></div>
-            <div class="playlist-track-title">${escapeHtml(opt.label)}</div>
-        </div>`).join('');
-    document.getElementById('season-picker-sheet').classList.add('open');
+    // a small dropdown under the season tab (same family as the magazine issue list)
+    harfsPickerPop(document.querySelector('#ssec-league-nav .season-nav-pill') || document.getElementById('season-pill-display'),
+        seasonOptions.map((opt, idx) => ({ label: opt.label, onPick: () => selectSeasonFromPicker(idx) })), currentSeasonIdx, 'fa-calendar-alt');
 }
 function closeSeasonPicker(){
     const sh=document.getElementById('season-picker-sheet');

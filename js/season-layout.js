@@ -156,3 +156,28 @@ seasonShowView('main', { silent:true });
     }, { passive:false });
     sc.addEventListener('wheel', e => { if(!inHistory(e.target) && spare() <= 200) e.preventDefault(); }, { passive:false });
 })();
+
+
+// Small dropdown list (like the magazine issue list) for picking a League season / CUP edition
+function harfsPickerClose(){
+    const el = document.getElementById('hp-pop'); if(!el) return;
+    el.classList.remove('open'); document.removeEventListener('pointerdown', harfsPickerOutside, true);
+    setTimeout(() => el.remove(), 240);
+}
+function harfsPickerOutside(e){ const el = document.getElementById('hp-pop'); if(el && !el.contains(e.target)) harfsPickerClose(); }
+function harfsPickerPop(anchor, items, activeIdx, icon){
+    harfsPickerClose();
+    if(!anchor) return;
+    const el = document.createElement('div'); el.id = 'hp-pop'; el.className = 'hp-pop';
+    el.innerHTML = items.map((it, i) => `<button type="button" class="hp-row${i === activeIdx ? ' active' : ''}" style="--i:${Math.min(i, 9)}" data-i="${i}"><i class="fas ${icon || 'fa-calendar-alt'}"></i><span>${escapeHtml(it.label)}</span></button>`).join('');
+    document.body.appendChild(el);
+    el.addEventListener('click', e => { const b = e.target.closest('.hp-row'); if(!b) return; const it = items[+b.dataset.i]; harfsPickerClose(); if(it && it.onPick) it.onPick(); });
+    const r = anchor.getBoundingClientRect(), w = Math.min(230, window.innerWidth - 24);
+    el.style.width = w + 'px';
+    el.style.left = Math.max(12, Math.min(window.innerWidth - w - 12, r.left + r.width / 2 - w / 2)) + 'px';
+    el.style.top = (r.bottom + 8) + 'px';
+    el.style.maxHeight = Math.max(160, Math.min(300, window.innerHeight - r.bottom - 24)) + 'px';
+    el.style.transformOrigin = '50% 0';
+    requestAnimationFrame(() => el.classList.add('open'));
+    setTimeout(() => document.addEventListener('pointerdown', harfsPickerOutside, true), 0);
+}

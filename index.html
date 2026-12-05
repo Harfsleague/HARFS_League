@@ -742,6 +742,9 @@
     <div id="settings-screen" class="page-screen">
         <div class="league-header settings-screen-header">
             <button type="button" id="settings-home-btn" class="season-icon-btn season-back-btn beta-home-btn btn3d-round" onclick="navigate('main-league')" aria-label="Back to Home"><i class="fas fa-chevron-right"></i></button>
+            <button type="button" class="pf-upd pf-upd-top" id="settings-update-btn" data-state="checking" onclick="harfsUpdateTap()">
+                <span class="pf-upd-ic"><i class="fas fa-rotate-right" id="settings-update-ic"></i></span><span class="pf-upd-lbl" id="settings-update-lbl">Checking for updates…</span>
+            </button>
             <h2 class="text-base font-black uppercase tracking-widest mb-1" style="color:var(--header-text);">Profile</h2>
             <div class="account-card" role="button" tabindex="0" onclick="openTeamEditSheet()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTeamEditSheet();}" aria-label="Edit profile">
                 <div class="account-avatar-wrap">
@@ -824,10 +827,6 @@
                 </div>
                 <p class="pf-note">When on: Pin/Edit/Delete appear on Memories.</p>
             </div>
-
-            <button type="button" class="pf-upd" id="settings-update-btn" data-state="checking" onclick="harfsUpdateTap()">
-                <span class="pf-upd-ic"><i class="fas fa-rotate-right" id="settings-update-ic"></i></span><span class="pf-upd-lbl" id="settings-update-lbl">Checking for updates…</span>
-            </button>
             <div class="pf-grid">
                 <button type="button" class="pf-card pf-wide" id="settings-signin-tile" onclick="showLoginScreen()" style="display:none;"><b class="pf-ic"><i class="fas fa-right-to-bracket"></i></b><span>Log In / Pick a Team</span></button>
             </div>

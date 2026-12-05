@@ -665,12 +665,7 @@ function openMbaPicker(){
     haptic([6]);
     const { opts, idx } = mbaSelected();
     if(!opts.length){ showToast('No CUP tournaments yet','info'); return; }
-    document.getElementById('mba-picker-list').innerHTML = opts.map((o,i)=>`
-        <div class="playlist-track-item ${i===idx?'playing':''}" onclick="selectMbaEdition('${o.value}')">
-            <div class="playlist-track-icon"><i class="fas fa-trophy"></i></div>
-            <div class="playlist-track-title">${escapeHtml(o.label)}</div>
-        </div>`).join('');
-    document.getElementById('mba-picker-sheet').classList.add('open');
+    harfsPickerPop(document.getElementById('mba-pill-display'), opts.map(o => ({ label: o.label, onPick: () => selectMbaEdition(o.value) })), idx, 'fa-trophy');
 }
 function closeMbaPicker(){ document.getElementById('mba-picker-sheet').classList.remove('open'); }
 function selectMbaEdition(value){

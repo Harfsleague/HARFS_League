@@ -840,6 +840,7 @@ function mpLibMiniSync(){
     const box = document.getElementById('mp-lib-mini'); if(!box) return;
     const t = (typeof mpCurrentTrackInfo === 'function') ? mpCurrentTrackInfo() : null;
     const set = (id, v) => { const e = document.getElementById(id); if(e && e.textContent !== v) e.textContent = v; };
+    box.classList.toggle('has', !!(t && bgMusic && bgMusic.src));      // nothing chosen yet → no mini player
     const key = t ? (t.file || t.title) : ''; if(box._k !== key){ if(box._k !== undefined){ box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); } box._k = key; }
     set('mp-lib-mini-t', t ? t.title : '—'); set('mp-lib-mini-a', t ? (t.artist || mpLibT('unknown')) : '');
     const cv = document.getElementById('mp-lib-mini-cv'), url = t ? mpCoverOf(t) : '';
