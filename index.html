@@ -364,12 +364,6 @@
         </div>
     </nav>
 
-    <!-- Season sub-nav: League | Cup. Slides out from behind the bottom nav while the Season screen is open (js/season-layout.js) -->
-    <div class="season-subnav" id="season-subnav">
-        <span class="nav-pill" id="subnav-pill" aria-hidden="true"></span>
-        <div class="nav-item active" data-tab="league" onclick="seasonSetTab('league')"><i class="fas fa-table"></i><span>League</span></div>
-        <div class="nav-item" data-tab="cup" onclick="seasonSetTab('cup')"><i class="fas fa-trophy"></i><span>Cup</span></div>
-    </div>
 
     <!-- Floating Header (BETA): the Profile bubble beside the HARFS capsule, same size as the music CD on the other side -->
     <button type="button" class="hero-prof" id="hero-prof" onclick="navigate('settings')" aria-label="Profile"><i class="fas fa-user" id="hero-prof-icon"></i><img id="hero-prof-logo" alt="" src=""></button>
@@ -456,6 +450,12 @@
         <!-- Season screen = two views (js/season-layout.js, body[data-season-view]):
              main     → League table + match history + CUP of ANY season (season / edition pickers on top)
              schedule → timetable of the current season only -->
+    <!-- Season sub-nav: League | Cup. sits at the top of the Season page, above the season pill (js/season-layout.js) -->
+    <div class="season-subnav in-page" id="season-subnav">
+        <span class="nav-pill" id="subnav-pill" aria-hidden="true"></span>
+        <div class="nav-item active" data-tab="league" onclick="seasonSetTab('league')"><i class="fas fa-table"></i><span>League</span></div>
+        <div class="nav-item" data-tab="cup" onclick="seasonSetTab('cup')"><i class="fas fa-trophy"></i><span>Cup</span></div>
+    </div>
         <div id="season-sections">
         <section id="ssec-league" data-sec="league">
         <div id="ssec-league-nav" class="ssec-slot">
@@ -1290,6 +1290,7 @@
                     <button type="button" class="mp-menu-btn btn3d-round" id="mp-menu-btn" onclick="mpToggleMenu(event)" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><i class="fas fa-ellipsis"></i></button>
                     <div class="mp-menu-pop" id="mp-menu-pop" role="menu" onclick="event.stopPropagation()">
                         <button type="button" class="mp-menu-item" role="menuitem" onclick="mpMenuUpload()"><i class="fas fa-cloud-arrow-up"></i><span id="mp-upload-btn-lbl">Upload</span></button>
+                        <button type="button" class="mp-menu-item" role="menuitem" onclick="mpMenuEdit()"><i class="fas fa-pen"></i><span id="mp-menu-edit-lbl">Edit songs</span></button>
                         <button type="button" class="mp-menu-item" role="menuitem" onclick="mpMenuPersonalize()"><i class="fas fa-sliders"></i><span id="mp-menu-pers-lbl">Personalize</span></button>
                         <button type="button" class="mp-menu-item" role="menuitem" onclick="toggleMusicAmbient()"><i class="fas fa-sun"></i><span id="mp-menu-glow-lbl">Background glow</span><span class="perf-toggle on mp-menu-tg" id="mp-menu-ambient-toggle"></span></button>
                     </div>
@@ -1321,15 +1322,7 @@
                         <button type="button" class="mpx-ic mpx-mode" id="mp-mode-btn" onclick="mpCycleMode()" title="Playback mode"><i class="fas fa-shuffle"></i></button>
                         <div class="mpx-pl-wrap mpx-pl-mid">
                             <button class="mpx-plbtn" id="hmp-pl-btn" onclick="toggleMusicPlaylistPop(event)" aria-label="Playlist" aria-expanded="false"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h16M3 12h9M3 18h7"/><circle cx="17" cy="17.5" r="2.4" fill="currentColor" stroke="none"/><path d="M19.4 17.5V9.5l3 1.4"/></svg><span class="mpx-pl-lbl" id="hmp-pl-lbl">Playlist</span></button>
-                            <!-- Playlist bubble: [Main Theme | Others] switch on top; Default = the site's songs, Albums = album covers -> song list -->
-                            <div class="mp-pl-pop" id="hmp-pl-pop" onclick="event.stopPropagation()">
-                                <div class="mp-pl-seg" id="mp-pl-seg" style="--si:0">
-                                    <i aria-hidden="true"></i>
-                                    <button type="button" data-m="default" class="active" id="mp-seg-default" onclick="mpSetPlMode('default')">Main Theme</button>
-                                    <button type="button" data-m="albums" id="mp-seg-albums" onclick="mpSetPlMode('albums')">Others</button>
-                                </div>
-                                <div class="mp-pl-stage" id="mp-pl-stage"></div>
-                            </div>
+                            <!-- the Music list page (#mp-lib) replaces the old bubble -->
                         </div>
                         <div class="mp-vol-wrap mpx-vol">
                             <button type="button" class="mpx-ic mpx-mode" id="hmp-vol-btn" onclick="mpToggleVolPop(event)" aria-label="Volume" aria-expanded="false"><i class="fas fa-volume-low" id="hmp-vol-icon"></i></button>
@@ -1344,6 +1337,32 @@
         </div>
         <!-- soft blur veil: sharpens away when the page opens -->
         <div class="mp-veil" id="mp-veil" aria-hidden="true"></div>
+    </div>
+
+    <!-- ============ MUSIC LIST PAGE (opened by the Music list button) ============ -->
+    <div id="mp-lib" class="mp-lib" hidden aria-hidden="true">
+        <div class="mp-lib-top">
+            <button type="button" class="mp-lib-btn" id="mp-lib-back" onclick="mpLibBack()" aria-label="Back"><i class="fas fa-chevron-left"></i></button>
+            <div class="mp-lib-title" id="mp-lib-title" dir="auto">Music list</div>
+            <button type="button" class="mp-lib-btn" onclick="mpLibClose()" aria-label="Close"><i class="fas fa-xmark"></i></button>
+        </div>
+        <div class="mp-lib-body" id="mp-lib-body"></div>
+    </div>
+
+    <!-- ============ EDIT SONG NAMES MODAL ============ -->
+    <div id="music-edit-modal" class="mp-modal-overlay" hidden onclick="if(event.target===this)closeMusicEditModal()">
+        <div class="mp-modal">
+            <div class="mp-modal-head">
+                <h4 id="mp-ed-heading"><i class="fas fa-pen"></i> Edit songs</h4>
+                <button type="button" class="mp-icon-btn" onclick="closeMusicEditModal()" aria-label="Close"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="mp-modal-body">
+                <div class="mp-field"><label id="mp-ed-song-lbl" for="mp-ed-song">Song</label><select id="mp-ed-song" onchange="mpEdFill()"></select></div>
+                <div class="mp-field"><label id="mp-ed-title-lbl" for="mp-ed-title">Display name</label><input type="text" id="mp-ed-title" dir="auto" maxlength="120"></div>
+                <div class="mp-field"><label id="mp-ed-artist-lbl" for="mp-ed-artist">Artist</label><input type="text" id="mp-ed-artist" dir="auto" maxlength="120"></div>
+                <button type="button" class="mp-submit-btn" id="mp-ed-save" onclick="mpEdSave()"><span id="mp-ed-save-lbl">Save</span></button>
+            </div>
+        </div>
     </div>
 
     <!-- ============ MUSIC UPLOAD MODAL ============ -->

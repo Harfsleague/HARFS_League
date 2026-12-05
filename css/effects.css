@@ -4475,3 +4475,65 @@ body.beta-nav #mps-pos-seg i{ width:calc(100% - 6px); transform:none; }
 /* Upload panel: never hides under the HARFS capsule while the header is floating */
 #music-upload-modal.mp-modal-overlay{ padding-top:calc(env(safe-area-inset-top,0px) + 80px); padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px); }
 #music-upload-modal .mp-modal{ max-height:100%; }
+
+
+/* =====================================================================================================
+   v158 — Music list page · Edit songs · League | Cup bar at the top of the Season page
+   ===================================================================================================== */
+.mp-lib{ position:fixed; inset:0; z-index:9400; display:flex; flex-direction:column; align-items:center;
+    padding-top:calc(env(safe-area-inset-top,0px) + 80px);
+    background:radial-gradient(120% 60% at 50% 0%, color-mix(in srgb,var(--primary) 16%,rgb(6,10,22)), rgb(6,10,22) 70%);
+    -webkit-backdrop-filter:blur(22px); backdrop-filter:blur(22px);
+    opacity:0; transform:translateY(26px) scale(.985); pointer-events:none;
+    transition:opacity .34s ease, transform .5s cubic-bezier(.22,1,.36,1); }
+.mp-lib[hidden]{ display:none; }
+.mp-lib.open{ opacity:1; transform:none; pointer-events:auto; }
+.mp-lib-top{ width:100%; max-width:560px; box-sizing:border-box; padding:0 14px 8px; display:flex; align-items:center; gap:10px; }
+.mp-lib-title{ flex:1; min-width:0; text-align:center; font-size:.92rem; font-weight:900; letter-spacing:.3px; color:#f1f5f9; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mp-lib-btn{ width:36px; height:36px; flex:none; border-radius:50%; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.07); color:#e2e8f0; font-size:.82rem; display:flex; align-items:center; justify-content:center; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .2s ease, background .25s ease, opacity .25s ease; }
+.mp-lib-btn:active{ transform:scale(.9); }
+.mp-lib-btn.is-home{ opacity:0; pointer-events:none; }
+.mp-lib-body{ flex:1; width:100%; max-width:560px; box-sizing:border-box; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:4px 14px calc(36px + env(safe-area-inset-bottom,0px)); }
+.mp-lib-body.mp-stage-in{ animation:mpStageIn .55s cubic-bezier(.22,1,.36,1) both; }
+.mp-lib-sec{ display:flex; align-items:center; justify-content:space-between; margin:18px 2px 10px; font-size:.7rem; font-weight:900; letter-spacing:1.4px; text-transform:uppercase; color:#cbd5e1; }
+.mp-lib-sec:first-child{ margin-top:6px; }
+.mp-lib-sec em{ font-style:normal; font-size:.58rem; font-weight:800; color:var(--primary); padding:3px 9px; border-radius:99px; background:color-mix(in srgb,var(--primary) 14%,transparent); }
+.mp-lib .mp-al-grid{ grid-template-columns:repeat(3,1fr); }
+.mp-lib-list{ display:flex; flex-direction:column; gap:6px; }
+.mp-lib-row{ display:flex; align-items:center; gap:12px; padding:7px 10px 7px 7px; border-radius:16px; cursor:pointer; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.06);
+    -webkit-tap-highlight-color:transparent; animation:mpRise .5s cubic-bezier(.22,1,.36,1) both; animation-delay:calc(var(--i,0) * 28ms); transition:background .25s ease, border-color .25s ease, transform .2s ease; }
+.mp-lib-row:active{ transform:scale(.985); }
+.mp-lib-row.cur{ background:color-mix(in srgb,var(--primary) 16%,rgba(255,255,255,.04)); border-color:color-mix(in srgb,var(--primary) 45%,transparent); }
+.mp-lib-thumb{ position:relative; flex:none; width:48px; height:48px; border-radius:12px; overflow:hidden; background:center/cover no-repeat rgba(255,255,255,.08); box-shadow:0 6px 14px -8px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,255,255,.1); display:flex; align-items:center; justify-content:center; }
+.mp-lib-thumb.no{ color:#64748b; font-size:1rem; background:linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.03)); }
+.mp-lib-eq{ position:absolute; inset:0; display:flex; align-items:flex-end; justify-content:center; gap:3px; padding-bottom:10px; background:rgba(0,0,0,.45); }
+.mp-lib-eq i{ width:4px; height:14px; border-radius:2px; background:#fff; transform-origin:bottom; animation:mpLibEq .9s ease-in-out infinite; }
+.mp-lib-eq i:nth-child(2){ animation-delay:.2s; } .mp-lib-eq i:nth-child(3){ animation-delay:.4s; }
+@keyframes mpLibEq{ 0%,100%{ transform:scaleY(.3);} 50%{ transform:scaleY(1);} }
+.mp-lib-rt{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.mp-lib-rn{ font-size:.82rem; font-weight:800; color:#f8fafc; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mp-lib-ra{ font-size:.66rem; font-weight:600; color:#94a3b8; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mp-lib-hero{ display:flex; flex-direction:column; align-items:center; gap:6px; padding:6px 0 16px; text-align:center; }
+.mp-lib-cover{ position:relative; width:min(62vw,210px); aspect-ratio:1; border-radius:20px; background:center/cover no-repeat rgba(255,255,255,.08); display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,.9); font-size:3rem;
+    box-shadow:0 22px 40px -18px rgba(0,0,0,.85), 0 0 0 1px rgba(255,255,255,.12); }
+.mp-lib-cover-ic{ width:min(40vw,128px); border-radius:26px; font-size:2.3rem; }
+.mp-lib-camera{ position:absolute; right:8px; bottom:8px; width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.78rem; color:#fff; background:rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.25); cursor:pointer; }
+.mp-lib-hname{ margin-top:8px; font-size:1.05rem; font-weight:900; color:#fff; line-height:1.35; max-width:92%; }
+.mp-lib-hmeta{ font-size:.7rem; font-weight:700; color:#94a3b8; min-height:1em; }
+.mp-lib-shuffle{ margin-top:8px; display:inline-flex; align-items:center; gap:8px; padding:11px 26px; border-radius:99px; border:0; cursor:pointer; font-family:inherit; font-size:.8rem; font-weight:900; color:#fff; -webkit-tap-highlight-color:transparent;
+    background:linear-gradient(135deg,var(--primary),var(--accent)); box-shadow:0 10px 22px -10px var(--primary-glow), inset 0 1px 0 rgba(255,255,255,.28); transition:transform .2s ease; }
+.mp-lib-shuffle:active{ transform:scale(.94); }
+body.perf-no-anim .mp-lib, body.perf-no-anim .mp-lib-row{ transition:none; animation:none !important; }
+
+/* Edit songs */
+#music-edit-modal .mp-field input, #music-edit-modal .mp-field select{ width:100%; box-sizing:border-box; padding:11px 12px; border-radius:12px; border:1px solid rgba(255,255,255,.1); background:rgba(30,41,59,.7); color:#f8fafc; font-size:.86rem; outline:none; }
+#music-edit-modal{ padding-top:calc(env(safe-area-inset-top,0px) + 80px); }
+
+/* Season page: League | Cup bar sits at the top, above the season pill (it used to dock at the bottom) */
+#season-subnav.season-subnav.in-page{ position:relative; left:auto; bottom:auto; transform:translateY(-8px) scale(.94); margin:10px auto 6px; width:fit-content; z-index:2; }
+.bottom-nav.active + #season-subnav.season-subnav.in-page.show, #season-subnav.season-subnav.in-page.show{ opacity:1; pointer-events:auto; transform:none; }
+body.season-subnav-on #league-table-screen, body.beta-nav.season-subnav-on #league-table-screen{ padding-bottom:inherit; }
+
+.mp-al-art > svg{ color:rgba(255,255,255,.9); }
+.mp-lib-cover-ic > svg{ width:46px; height:46px; }
+#season-subnav.season-subnav.in-page{ height:auto !important; min-height:50px; overflow:visible; align-items:center; }

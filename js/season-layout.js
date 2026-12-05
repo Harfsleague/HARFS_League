@@ -44,7 +44,7 @@ function seasonSyncSubnav(route){
     const bar = document.getElementById('season-subnav'); if(!bar) return;
     const on = route==='league' && seasonView!=='schedule';
     bar.classList.toggle('show', on);
-    document.body.classList.toggle('season-subnav-on', on);
+    document.body.classList.remove('season-subnav-on');      // the bar is part of the page now, nothing else needs to make room for it
     // League is the default tab: make sure it is the marked one, and re-measure the glass lens once the bar is out
     if(on){
         if(!bar.querySelector('.nav-item.active')){ const t = bar.querySelector(`.nav-item[data-tab="${seasonTab}"]`); if(t) t.classList.add('active'); }
