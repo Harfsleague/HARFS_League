@@ -1290,8 +1290,7 @@
                     <button type="button" class="mp-menu-btn btn3d-round" id="mp-menu-btn" onclick="mpToggleMenu(event)" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><i class="fas fa-ellipsis"></i></button>
                     <div class="mp-menu-pop" id="mp-menu-pop" role="menu" onclick="event.stopPropagation()">
                         <button type="button" class="mp-menu-item" role="menuitem" onclick="mpMenuUpload()"><i class="fas fa-cloud-arrow-up"></i><span id="mp-upload-btn-lbl">Upload</span></button>
-                        <button type="button" class="mp-menu-item" role="menuitem" onclick="mpMenuEdit()"><i class="fas fa-pen"></i><span id="mp-menu-edit-lbl">Edit songs</span></button>
-                        <button type="button" class="mp-menu-item" role="menuitem" onclick="mpMenuPersonalize()"><i class="fas fa-sliders"></i><span id="mp-menu-pers-lbl">Personalize</span></button>
+<button type="button" class="mp-menu-item" role="menuitem" onclick="mpMenuPersonalize()"><i class="fas fa-sliders"></i><span id="mp-menu-pers-lbl">Personalize</span></button>
                         <button type="button" class="mp-menu-item" role="menuitem" onclick="toggleMusicAmbient()"><i class="fas fa-sun"></i><span id="mp-menu-glow-lbl">Background glow</span><span class="perf-toggle on mp-menu-tg" id="mp-menu-ambient-toggle"></span></button>
                     </div>
                 </div>
@@ -1336,9 +1335,9 @@
                 <!-- MUSIC LIST: lives inside the player's own frame (the two glass bubbles), nowhere else -->
                 <div id="mp-lib" class="mp-lib" hidden aria-hidden="true">
                     <div class="mp-lib-top">
-                        <button type="button" class="mp-lib-btn" id="mp-lib-back" onclick="mpLibBack()" aria-label="Back"><i class="fas fa-chevron-left"></i></button>
-                        <div class="mp-lib-title" id="mp-lib-title" dir="auto">Music list</div>
-                        <button type="button" class="mp-lib-btn" onclick="mpLibClose()" aria-label="Close"><i class="fas fa-xmark"></i></button>
+                        <button type="button" class="mp-lib-btn" id="mp-lib-dots" onclick="mpLibAlbumMenu(this)" aria-label="Album options" hidden><i class="fas fa-ellipsis"></i></button>
+                        <span class="mp-lib-spacer"></span>
+                        <button type="button" class="mp-lib-btn" id="mp-lib-back" onclick="mpLibBack()" aria-label="Back"><i class="fas fa-chevron-right"></i></button>
                     </div>
                     <div class="mp-lib-body" id="mp-lib-body"></div>
                     <div class="mp-lib-mini" id="mp-lib-mini" onclick="mpLibMiniExpand()" role="button" aria-label="Back to the player">
@@ -1364,9 +1363,11 @@
                 <button type="button" class="mp-icon-btn" onclick="closeMusicEditModal()" aria-label="Close"><i class="fas fa-times"></i></button>
             </div>
             <div class="mp-modal-body">
-                <div class="mp-field"><label id="mp-ed-song-lbl" for="mp-ed-song">Song</label><select id="mp-ed-song" onchange="mpEdFill()"></select></div>
+                <div class="mp-field" id="mp-ed-song-field"><label id="mp-ed-song-lbl" for="mp-ed-song">Song</label><select id="mp-ed-song" onchange="mpEdFill()"></select></div>
                 <div class="mp-field"><label id="mp-ed-title-lbl" for="mp-ed-title">Display name</label><input type="text" id="mp-ed-title" dir="auto" maxlength="120"></div>
-                <div class="mp-field"><label id="mp-ed-artist-lbl" for="mp-ed-artist">Artist</label><input type="text" id="mp-ed-artist" dir="auto" maxlength="120"></div>
+                <div class="mp-field" id="mp-ed-artist-field"><label id="mp-ed-artist-lbl" for="mp-ed-artist">Artist</label><input type="text" id="mp-ed-artist" dir="auto" maxlength="120"></div>
+                <div class="mp-field mp-cv-field"><label id="mp-ed-cover-lbl">Cover</label>
+                    <button type="button" class="mp-cv-pick" onclick="mpEdPickCover()"><span class="mp-cv-thumb" id="mp-ed-cover-thumb"><i class="fas fa-image"></i></span><span id="mp-ed-cover-btn">Change cover</span></button></div>
                 <button type="button" class="mp-submit-btn" id="mp-ed-save" onclick="mpEdSave()"><span id="mp-ed-save-lbl">Save</span></button>
             </div>
         </div>

@@ -4652,3 +4652,41 @@ body.perf-no-anim .mp-lib *, body.perf-no-anim .mp-lib, body.perf-no-anim .mp-fr
 @keyframes mpPlayerReturn{ from{ opacity:.15; transform:translateY(70px) scale(.92); filter:blur(6px); } to{ opacity:1; transform:none; filter:none; } }
 @keyframes mpPlayerPart{ from{ transform:scale(.86); opacity:.2; } to{ transform:none; opacity:1; } }
 body.perf-no-anim .mp-frame.lib-return *, body.perf-no-anim .mp-frame.lib-return{ animation:none !important; }
+
+
+/* =====================================================================================================
+   v162 — ⋯ buttons (song rows · album) with a soft bubble · Music list header · mini player arrives late · steady player size
+   ===================================================================================================== */
+/* header: no title; just the ⋯ (albums only) on the left and the back arrow on the right */
+.mp-lib-top{ justify-content:space-between; }
+.mp-lib-spacer{ flex:1; }
+.mp-lib-btn[hidden]{ display:none; }
+/* ⋯ on every song row (left side) */
+.mp-lib-row{ padding-left:4px; gap:8px; }
+.mp-lib-dots{ flex:none; width:30px; height:38px; border:0; background:transparent; color:#94a3b8; font-size:.9rem; display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:12px; -webkit-tap-highlight-color:transparent; transition:transform .25s cubic-bezier(.34,1.56,.64,1), color .2s ease, background .2s ease; }
+.mp-lib-dots:active{ transform:scale(.8); background:rgba(255,255,255,.08); color:#fff; }
+.mp-lib-dots.ph{ visibility:hidden; pointer-events:none; }
+/* the bubble that opens from a ⋯ */
+.mp-lib-pop{ position:absolute; z-index:20; min-width:132px; padding:6px; border-radius:16px; background:rgba(22,32,54,.94); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+    border:1px solid rgba(255,255,255,.14); box-shadow:0 18px 36px -12px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.12);
+    opacity:0; transform:scale(.6) translateY(-8px); filter:blur(4px); transition:opacity .22s ease, transform .42s cubic-bezier(.34,1.56,.64,1), filter .3s ease; pointer-events:none; }
+.mp-lib-pop.show{ opacity:1; transform:none; filter:none; pointer-events:auto; }
+.mp-lib-pop button{ display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; border:0; border-radius:11px; background:transparent; color:#f1f5f9; font-family:inherit; font-size:.8rem; font-weight:800; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:background .2s ease, transform .2s ease; }
+.mp-lib-pop button i{ color:var(--primary); font-size:.78rem; }
+.mp-lib-pop button:active{ background:rgba(255,255,255,.1); transform:scale(.97); }
+/* the little player at the bottom shows up a moment after the list is open */
+.mp-lib-mini{ transform:translateY(120px) scale(.94); opacity:0; transition:transform .8s cubic-bezier(.34,1.35,.5,1) .85s, opacity .55s ease .85s; }
+.mp-lib.open .mp-lib-mini{ transform:none; opacity:1; }
+.mp-lib:not(.open) .mp-lib-mini{ transition-delay:0s; }
+/* Edit window: cover row */
+#music-edit-modal .mp-cv-field{ margin-top:2px; }
+#music-edit-modal [hidden]{ display:none !important; }
+/* a song without an artist shows "Unknown": the line is always there, so the card never changes height between songs */
+.mp-hmp-meta .mp-now-artist:empty{ display:block; min-height:1em; }
+.mp-hmp-meta .mp-now-artist{ min-height:1em; }
+.mp-now-title{ min-height:1.3em; }
+/* the song bubble fits the screen without scrolling (the stage shrinks on short screens) and any size change glides */
+.mp-hmp .mpx-stage{ width:min(100%, 232px, max(148px, calc(100vh - 470px))); width:min(100%, 232px, max(148px, calc(100dvh - 470px)));
+    transition:width .6s cubic-bezier(.22,1,.36,1), border-color .5s ease, box-shadow .6s ease; }
+.mp-frame, .mp-frame .music-player{ transition:height .55s cubic-bezier(.22,1,.36,1), padding .5s ease, transform .55s cubic-bezier(.22,1,.36,1), opacity .4s ease, filter .5s ease; }
+body.perf-no-anim .mp-hmp .mpx-stage{ transition:none; }

@@ -523,7 +523,7 @@ function mpPickAlbumCover(albumId){
             if(!r.ok) throw new Error(lastSaveFileError || 'upload failed');
             if(!musicMeta || typeof musicMeta !== 'object') musicMeta = { v:1, tracks:{} };
             if(!musicMeta.albums) musicMeta.albums = {};
-            musicMeta.albums[albumId] = { cover: name, ts: Date.now() };
+            musicMeta.albums[albumId] = Object.assign({}, musicMeta.albums[albumId] || {}, { cover: name, ts: Date.now() });
             await saveMusicMetaToGitHub('Album cover: ' + albumId);
             showToast(mpT('coverDone'), 'success', 2000);
             renderMusicPage(); mpSyncPlayerUI(); if(typeof mpCvRefresh === 'function') mpCvRefresh(); if(typeof mpUpRefreshCoverUI === 'function') mpUpRefreshCoverUI();
@@ -578,7 +578,8 @@ function mpGetEnrichedTracks(){
             file,
             src: t.src,
             title: (m.title && m.title.trim()) || t.title || filenameToTitle(file),
-            artist: (m.artist && m.artist.trim()) || ((section === 'benyamin' && /^benyamin/.test(albumId || '')) ? (mpLang()==='fa' ? 'بنیامین بهادری' : 'Benyamin Bahadori') : ''),
+            artist: (m.artist && m.artist.trim()) || ((section === 'benyamin' && /^benyamin/.test(albumId || '')) ? (mpLang()==='fa' ? 'بنیامین بهادری' : 'Benyamin Bahadori') : '') || mpUnknownLabel(),
+            artistSet: !!((m.artist && m.artist.trim()) || (section === 'benyamin' && /^benyamin/.test(albumId || ''))),
             section,
             albumId,
             uploader: m.uploader || null,
@@ -664,8 +665,8 @@ function mpApplyStaticLabels(){
     set('mp-back-lbl','back');
     set('mp-menu-pers-lbl','personalize');
     { const sl = (id, k) => { const e = document.getElementById(id); if(e) e.textContent = mpLibT(k); };
-      sl('mp-menu-edit-lbl','editMenu'); sl('mp-ed-song-lbl','editSong'); sl('mp-ed-title-lbl','editName'); sl('mp-ed-artist-lbl','editArtist'); sl('mp-ed-save-lbl','editSave');
-      const h = document.getElementById('mp-ed-heading'); if(h) h.innerHTML = '<i class="fas fa-pen"></i> ' + escapeHtml(mpLibT('editHead')); }
+      sl('mp-ed-song-lbl','editSong'); sl('mp-ed-title-lbl','editName'); sl('mp-ed-artist-lbl','editArtist'); sl('mp-ed-save-lbl','editSave'); sl('mp-ed-cover-lbl','editCover');
+    }
     set('mp-tab-benyamin','tabBenyamin');
     set('hmp-pl-lbl','plBtn');
     set('mp-tab-community','tabCommunity');
@@ -708,16 +709,17 @@ let mpRevealList = false;
 //   list   : a playlist, same look as an album but without a cover and without the total time
 // =====================================================================================================
 const MPLIB_T = {
-    en:{ title:'Music list', playlists:'Playlists', albums:'Albums', all:'All songs', most:'Most played', fav:'Favorites', last:'Last played', fresh:'Newly added',
+    en:{ title:'Music list', unknown:'Unknown', edit:'Edit', editAlbum:'Edit album', editCover:'Cover', editCoverBtn:'Change cover', editCoverPicked:'New cover selected', playlists:'Playlists', albums:'Albums', all:'All songs', most:'Most played', fav:'Favorites', last:'Last played', fresh:'Newly added',
          songs:'songs', song:'song', min:'min', shuffle:'Shuffle', emptyList:'No songs here yet.', emptyFav:'Tap the heart on a song and it shows up here.', emptyStat:'Play some songs and they show up here.',
          editMenu:'Edit songs', editHead:'Edit songs', editSong:'Song', editName:'Display name', editArtist:'Artist', editSave:'Save', editSaved:'Song updated', editFail:'Could not save', editNone:'There are no songs you can edit.' },
-    fa:{ title:'لیست موزیک', playlists:'پلی‌لیست‌ها', albums:'آلبوم‌ها', all:'همه آهنگ‌ها', most:'بیشترین پخش‌شده', fav:'موردعلاقه‌ها', last:'آخرین پخش‌شده', fresh:'جدیدترین‌ها',
+    fa:{ title:'لیست موزیک', unknown:'نامشخص', edit:'ویرایش', editAlbum:'ویرایش آلبوم', editCover:'کاور', editCoverBtn:'تغییر کاور', editCoverPicked:'کاور جدید انتخاب شد', playlists:'پلی‌لیست‌ها', albums:'آلبوم‌ها', all:'همه آهنگ‌ها', most:'بیشترین پخش‌شده', fav:'موردعلاقه‌ها', last:'آخرین پخش‌شده', fresh:'جدیدترین‌ها',
          songs:'آهنگ', song:'آهنگ', min:'دقیقه', shuffle:'شافل', emptyList:'هنوز آهنگی اینجا نیست.', emptyFav:'روی قلب یک آهنگ بزن تا اینجا بیاید.', emptyStat:'چند آهنگ پخش کن تا اینجا بیاید.',
          editMenu:'ویرایش آهنگ‌ها', editHead:'ویرایش آهنگ‌ها', editSong:'آهنگ', editName:'نام نمایشی', editArtist:'خواننده', editSave:'ذخیره', editSaved:'آهنگ ویرایش شد', editFail:'ذخیره نشد', editNone:'آهنگی برای ویرایش نداری.' },
-    es:{ title:'Lista de música', playlists:'Listas', albums:'Álbumes', all:'Todas las canciones', most:'Más escuchadas', fav:'Favoritas', last:'Última escuchada', fresh:'Recién añadidas',
+    es:{ title:'Lista de música', unknown:'Desconocido', edit:'Editar', editAlbum:'Editar álbum', editCover:'Portada', editCoverBtn:'Cambiar portada', editCoverPicked:'Nueva portada elegida', playlists:'Listas', albums:'Álbumes', all:'Todas las canciones', most:'Más escuchadas', fav:'Favoritas', last:'Última escuchada', fresh:'Recién añadidas',
          songs:'canciones', song:'canción', min:'min', shuffle:'Aleatorio', emptyList:'Aún no hay canciones.', emptyFav:'Toca el corazón de una canción y aparecerá aquí.', emptyStat:'Reproduce canciones y aparecerán aquí.',
          editMenu:'Editar canciones', editHead:'Editar canciones', editSong:'Canción', editName:'Nombre mostrado', editArtist:'Artista', editSave:'Guardar', editSaved:'Canción actualizada', editFail:'No se pudo guardar', editNone:'No hay canciones que puedas editar.' }
 };
+function mpUnknownLabel(){ try{ return mpLibT('unknown'); }catch(e){ return 'Unknown'; } }
 function mpLibT(k){ const l = mpLang(); return (MPLIB_T[l] && MPLIB_T[l][k]) || MPLIB_T.en[k] || k; }
 function mpLibCount(n){ return n + ' ' + (n === 1 ? mpLibT('song') : mpLibT('songs')); }
 
@@ -738,7 +740,9 @@ if(bgMusic){ bgMusic.addEventListener('playing', mpStatsCount); bgMusic.addEvent
 const MP_HEART_SVG = '<svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true"><path d="M12 21.2s-8.3-5-10.2-10.3C.5 7.200 2.600 3.800 6.200 3.800c2 0 3.700 1 4.700 2.700l1.100 1.700 1.100-1.700c1-1.700 2.700-2.700 4.700-2.700 3.600 0 5.700 3.400 4.400 7.100-1.900 5.300-10.200 10.300-10.200 10.300z"/></svg>';
 function mpLibIc(ls){ return ls.id === 'fav' ? MP_HEART_SVG : `<i class="fas ${ls.icon}"></i>`; }
 // "Menu songs": the songs the site itself plays (Champions League …) that are not in any album
-const MP_MENU_ALBUM = { id:'menu-songs', en:'Menu songs', fa:'آهنگ‌های منو', es:'Canciones del menú', grad:'linear-gradient(135deg,#0ea5e9,#6366f1)' };
+const MP_MENU_ALBUM = { id:'menu-songs', en:'Menu songs', fa:'آهنگ‌های منو', es:'Canciones del menú', grad:'linear-gradient(135deg,#0ea5e9,#6366f1)', icon:'fa-list-ul' };
+// an album's shown name: the one typed in Edit album, else its built-in one
+function mpAlbumName(al){ const m = musicMeta && musicMeta.albums && musicMeta.albums[al.id]; if(m && m.name) return m.name; const l = mpLang(); return l === 'fa' ? al.fa : (l === 'es' ? al.es : al.en); }
 function mpMenuSongs(all){
     let site = new Set();
     try{ if(PLAYLIST.length && typeof profileIdxList === 'function') profileIdxList().forEach(i => { if(PLAYLIST[i]) site.add(mpExtractFilename(PLAYLIST[i].src)); }); }catch(e){}
@@ -811,6 +815,7 @@ function mpLibMiniExpand(){
     setTimeout(() => { mini.classList.remove('expanding'); if(ov) ov.classList.remove('rising'); }, 900);
 }
 function mpLibClose(instant, rise){
+    mpLibPopClose();
     const ov = document.getElementById('mp-lib'); clearInterval(mpLibWatch); mpLibDurToken++;
     const btn = document.getElementById('hmp-pl-btn'); if(btn){ btn.classList.remove('on'); btn.setAttribute('aria-expanded', 'false'); }
     if(!ov || ov.hidden) return;
@@ -826,7 +831,7 @@ function toggleMusicPlaylistPop(e){
     if(ov && ov.classList.contains('open')) mpLibClose(); else mpLibOpen();
 }
 function closeMusicPlaylistPop(){ const ov = document.getElementById('mp-lib'); if(ov && ov.classList.contains('open')) mpLibClose(); }
-function mpLibGo(type, id){ if(typeof haptic === 'function') haptic([5]); mpLibDir = type === 'home' ? 'back' : 'fwd'; mpLibView = { type, id: id || '' }; mpStageAnim = true; renderMusicPage(); }
+function mpLibGo(type, id){ mpLibPopClose(); if(typeof haptic === 'function') haptic([5]); mpLibDir = type === 'home' ? 'back' : 'fwd'; mpLibView = { type, id: id || '' }; mpStageAnim = true; renderMusicPage(); }
 function mpLibBack(){ if(mpLibView.type === 'home'){ mpLibClose(); return; } mpLibGo('home'); }
 function mpSelectAlbum(id){ mpLibGo('album', id); }
 function mpBackToAlbums(){ mpLibGo('home'); }
@@ -836,7 +841,7 @@ function mpLibMiniSync(){
     const t = (typeof mpCurrentTrackInfo === 'function') ? mpCurrentTrackInfo() : null;
     const set = (id, v) => { const e = document.getElementById(id); if(e && e.textContent !== v) e.textContent = v; };
     const key = t ? (t.file || t.title) : ''; if(box._k !== key){ if(box._k !== undefined){ box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); } box._k = key; }
-    set('mp-lib-mini-t', t ? t.title : '—'); set('mp-lib-mini-a', t ? (t.artist || '') : '');
+    set('mp-lib-mini-t', t ? t.title : '—'); set('mp-lib-mini-a', t ? (t.artist || mpLibT('unknown')) : '');
     const cv = document.getElementById('mp-lib-mini-cv'), url = t ? mpCoverOf(t) : '';
     if(cv){ cv.classList.toggle('no', !url); cv.style.backgroundImage = url ? `url('${String(url).replace(/'/g, '%27')}')` : ''; cv.firstElementChild && (cv.firstElementChild.style.display = url ? 'none' : ''); }
     const ic = document.getElementById('mp-lib-mini-ic'); if(ic) ic.className = 'fas ' + ((bgMusic && !bgMusic.paused && bgMusic.src) ? 'fa-pause' : 'fa-play');
@@ -873,7 +878,7 @@ function mpRenderTrackCard(t, idxInQueue){
         : '';
     const albumChip = t.albumId ? `<span class="mp-album-tag">${escapeHtml(mpAlbumLabel(t.albumId))}</span>` : '';
     const canDel = !t.noDel && loggedInTeam && (harfsIsAdmin || loggedInTeam === 'Bayern' || (t.uploader && t.uploader === loggedInTeam));
-    const delBtn = canDel ? `<button type="button" class="mp-track-del" onclick="event.stopPropagation();mpDeleteTrack(${JSON.stringify(t.file).replace(/"/g,'&quot;')})" title="Delete"><i class="fas fa-trash-can"></i></button>` : '';
+    const delBtn = canDel ? `<button type="button" class="mp-track-del" onclick="event.stopPropagation();mpDeleteTrack(${JSON.stringify(t.file).replace(/"/g,'&quot;')})" title="Delete"><i class="fas fa-trash"></i></button>` : '';
     const reactHtml = (typeof reactionRowHtml === 'function')
         ? `<div class="react-row mp-react-row" id="react-row-${escapeHtml(t.reactId)}">${reactionRowHtml(t.reactId)}</div>`
         : '';
@@ -911,10 +916,11 @@ function renderMusicPage(){
     const rows = (tracks, emptyMsg) => !tracks.length ? `<div class="mp-bub-empty" dir="auto">${escapeHtml(emptyMsg)}</div>` : `<div class="mp-lib-list">${tracks.map((t, i) => {
         const cur = isCur(t), playing = cur && bgMusic && !bgMusic.paused;
         const canDel = !t.noDel && loggedInTeam && (harfsIsAdmin || loggedInTeam === 'Bayern' || (t.uploader && t.uploader === loggedInTeam));
-        const del = canDel ? `<button type="button" class="mp-bub-del" onclick="event.stopPropagation();mpDeleteTrack(${JSON.stringify(t.file).replace(/"/g, '&quot;')})" title="Delete"><i class="fas fa-trash-can"></i></button>` : '';
-        const sub = t.artist || (t.uploader ? (TEAM_DISPLAY_NAMES[t.uploader] || t.uploader) : '');
+        const del = canDel ? `<button type="button" class="mp-bub-del" onclick="event.stopPropagation();mpDeleteTrack(${JSON.stringify(t.file).replace(/"/g, '&quot;')})" title="Delete"><i class="fas fa-trash"></i></button>` : '';
+        const sub = t.artist || mpLibT('unknown');
+        const dots = `<button type="button" class="mp-lib-dots${mpEdCan(t) ? '' : ' ph'}" onclick="event.stopPropagation();mpLibRowMenu(${i},this)" aria-label="Song options"><i class="fas fa-ellipsis"></i></button>`;
         return `<div class="mp-lib-row${cur ? ' cur' : ''}${playing ? ' playing' : ''}" style="--i:${Math.min(i, 10)}" onclick="mpPlayFromQueue(${i})">
-            <span class="mp-lib-thumb${t.cover ? '' : ' no'}"${t.cover ? ` style="background-image:url('${q(t.cover)}')"` : ''}>${t.cover ? '' : '<i class="fas fa-music"></i>'}${playing ? '<span class="mp-lib-eq"><i></i><i></i><i></i></span>' : ''}</span>
+            ${dots}<span class="mp-lib-thumb${t.cover ? '' : ' no'}"${t.cover ? ` style="background-image:url('${q(t.cover)}')"` : ''}>${t.cover ? '' : '<i class="fas fa-music"></i>'}${playing ? '<span class="mp-lib-eq"><i></i><i></i><i></i></span>' : ''}</span>
             <span class="mp-lib-rt"><span class="mp-lib-rn" dir="auto">${escapeHtml(t.title)}</span>${sub ? `<span class="mp-lib-ra" dir="auto">${escapeHtml(sub)}</span>` : ''}</span>${del}
         </div>`; }).join('')}</div>`;
     const shuffleBtn = n => n ? `<button type="button" class="mp-lib-shuffle" onclick="mpLibShuffle()"><i class="fas fa-shuffle"></i><span>${escapeHtml(mpLibT('shuffle'))}</span></button>` : '';
@@ -922,11 +928,11 @@ function renderMusicPage(){
     if(v.type === 'album'){
         const al = v.id === MP_MENU_ALBUM.id ? MP_MENU_ALBUM : BENYAMIN_ALBUMS.find(x => x.id === v.id);
         tracks = v.id === MP_MENU_ALBUM.id ? mpMenuSongs(all) : all.filter(t => t.albumId === v.id);
-        title = al ? (l === 'fa' ? al.fa : (l === 'es' ? al.es : al.en)) : '';
+        title = al ? mpAlbumName(al) : '';
         const cover = mpAlbumCoverUrl(v.id);
         const art = cover ? `style="background-image:url('${q(cover)}')"` : `style="background:${al ? al.grad : ''}"`;
         const edit = canCover ? `<span class="mp-lib-camera" role="button" tabindex="0" onclick="event.stopPropagation();mpPickAlbumCover('${v.id}')"><i class="fas fa-camera"></i></span>` : '';
-        html = `<div class="mp-lib-hero"><div class="mp-lib-cover" ${art}>${cover ? '' : '<i class="fas fa-compact-disc"></i>'}${edit}</div>
+        html = `<div class="mp-lib-hero"><div class="mp-lib-cover" ${art}>${cover ? '' : `<i class="fas ${al ? (al.icon || 'fa-compact-disc') : 'fa-compact-disc'}"></i>`}${edit}</div>
             <div class="mp-lib-hname" dir="auto">${escapeHtml(title)}</div><div class="mp-lib-hmeta" id="mp-lib-meta">${escapeHtml(mpLibMetaText(tracks))}</div>${shuffleBtn(tracks.length)}</div>` + rows(tracks, mpT('emptyAlbum'));
     } else if(v.type === 'all'){
         tracks = all; title = mpLibT('all');
@@ -944,18 +950,16 @@ function renderMusicPage(){
         const plCards = lists.concat([allCard]).map((ls, i) => `<button type="button" class="mp-al-card" style="--i:${i}" onclick="${ls.id === 'all' ? "mpLibGo('all')" : `mpLibGo('list','${ls.id}')`}"><span class="mp-al-art" style="background:${ls.grad}">${mpLibIc(ls)}<span class="mp-al-cnt">${ls.tracks.length}</span></span><span class="mp-al-name" dir="auto">${escapeHtml(mpLibT(ls.id))}</span></button>`).join('');
         const menuN = mpMenuSongs(all).length;
         const alCards = [MP_MENU_ALBUM].concat(shown).map((al, i) => {
-            const name = l === 'fa' ? al.fa : (l === 'es' ? al.es : al.en), n = al.id === MP_MENU_ALBUM.id ? menuN : benAll.filter(t => t.albumId === al.id).length, cover = mpAlbumCoverUrl(al.id);
+            const name = mpAlbumName(al), n = al.id === MP_MENU_ALBUM.id ? menuN : benAll.filter(t => t.albumId === al.id).length, cover = mpAlbumCoverUrl(al.id);
             const artStyle = cover ? `background:url('${q(cover)}') center/cover no-repeat;` : `background:${al.grad};`;
-            return `<button type="button" class="mp-al-card" style="--i:${i + 4}" onclick="mpLibGo('album','${al.id}')"><span class="mp-al-art" style="${artStyle}">${cover ? '' : '<i class="fas fa-compact-disc"></i>'}<span class="mp-al-cnt">${n}</span></span><span class="mp-al-name" dir="auto">${escapeHtml(name)}</span></button>`;
+            return `<button type="button" class="mp-al-card" style="--i:${i + 4}" onclick="mpLibGo('album','${al.id}')"><span class="mp-al-art" style="${artStyle}">${cover ? '' : `<i class="fas ${al.icon || 'fa-compact-disc'}"></i>`}<span class="mp-al-cnt">${n}</span></span><span class="mp-al-name" dir="auto">${escapeHtml(name)}</span></button>`;
         }).join('');
         html = `<div class="mp-lib-sec"><span>${escapeHtml(mpLibT('playlists'))}</span></div><div class="mp-al-grid mp-lib-pl">${plCards}</div>
             <div class="mp-lib-sec"><span>${escapeHtml(mpLibT('albums'))}</span></div><div class="mp-al-grid mp-lib-al">${alCards}</div>`;
     }
     mpQueue = tracks;
     const body = document.getElementById('mp-lib-body'); if(!body) return;
-    const tEl = document.getElementById('mp-lib-title');
-    if(tEl && tEl.textContent !== title){ tEl.textContent = title; tEl.classList.remove('swap'); void tEl.offsetWidth; tEl.classList.add('swap'); }
-    const bk = document.getElementById('mp-lib-back'); if(bk) bk.classList.toggle('is-home', v.type === 'home');
+    const dotsBtn = document.getElementById('mp-lib-dots'); if(dotsBtn) dotsBtn.hidden = !(v.type === 'album' && canCover);
     const keep = mpStageAnim ? 0 : body.scrollTop;
     body.innerHTML = html;
     if(mpStageAnim){ mpStageAnim = false; body.dataset.dir = mpLibDir; body.classList.remove('mp-stage-in'); void body.offsetWidth; body.classList.add('mp-stage-in'); clearTimeout(body._t); body._t = setTimeout(() => body.classList.remove('mp-stage-in'), 1400); body.scrollTop = 0; }
@@ -964,41 +968,64 @@ function renderMusicPage(){
     mpLibMiniSync();
 }
 
-// ---- Edit songs (⋯ menu): change the name / artist a song is shown with ----
-function mpMenuEdit(){ mpCloseMenu(); openMusicEditModal(); }
+// ---- Edit: a song's name / artist / cover, or an album's name / cover (opened from the ⋯ buttons in the Music list) ----
 function mpEdCan(t){ return !!loggedInTeam && (harfsIsAdmin || loggedInTeam === 'Bayern' || (t.uploader && t.uploader === loggedInTeam)); }
-function openMusicEditModal(){
+let mpEdMode = { kind:'song', id:'' }, mpEdCoverFile = null, mpEdCoverUrl = '';
+function mpEdOpen(kind, id){
     if(!loggedInTeam || !harfsSessionToken){ showToast(GH_LOGIN_MSG, 'info', 2400); return; }
     mpApplyStaticLabels();
-    const list = mpGetEnrichedTracks().filter(mpEdCan);
-    if(!list.length){ showToast(mpLibT('editNone'), 'info', 2400); return; }
-    const sel = document.getElementById('mp-ed-song'); if(!sel) return;
-    sel.innerHTML = list.map(t => `<option value="${escapeHtml(t.file)}">${escapeHtml(t.title)}</option>`).join('');
+    mpEdMode = { kind, id }; mpEdCoverFile = null; if(mpEdCoverUrl){ try{ URL.revokeObjectURL(mpEdCoverUrl); }catch(e){} mpEdCoverUrl = ''; }
     const ov = document.getElementById('music-edit-modal'); if(!ov) return;
-    clearTimeout(ov._ct); ov.classList.remove('closing'); ov.hidden = false; void ov.offsetWidth; ov.classList.add('open');
+    const h = document.getElementById('mp-ed-heading'); if(h) h.innerHTML = '<i class="fas fa-pen"></i> ' + escapeHtml(mpLibT(kind === 'album' ? 'editAlbum' : 'editHead').replace(/songs$/i, 'song'));
+    document.getElementById('mp-ed-song-field').hidden = true;
+    document.getElementById('mp-ed-artist-field').hidden = kind === 'album';
+    const sel = document.getElementById('mp-ed-song');
+    if(kind === 'song'){ sel.innerHTML = `<option value="${escapeHtml(id)}"></option>`; sel.value = id; }
     mpEdFill();
+    clearTimeout(ov._ct); ov.classList.remove('closing'); ov.hidden = false; void ov.offsetWidth; ov.classList.add('open');
 }
 function closeMusicEditModal(){
     const ov = document.getElementById('music-edit-modal'); if(!ov || ov.hidden) return;
     ov.classList.add('closing'); clearTimeout(ov._ct);
     ov._ct = setTimeout(() => { ov.classList.remove('open', 'closing'); ov.hidden = true; }, 260);
 }
+function mpEdThumb(url){
+    const th = document.getElementById('mp-ed-cover-thumb'); if(!th) return;
+    th.style.backgroundImage = url ? `url('${String(url).replace(/'/g, '%27')}')` : ''; th.classList.toggle('has', !!url);
+    const b = document.getElementById('mp-ed-cover-btn'); if(b) b.textContent = mpEdCoverFile ? mpLibT('editCoverPicked') : mpLibT('editCoverBtn');
+}
 function mpEdFill(){
-    const f = document.getElementById('mp-ed-song')?.value, t = mpGetEnrichedTracks().find(x => x.file === f);
     const ti = document.getElementById('mp-ed-title'), ar = document.getElementById('mp-ed-artist');
-    if(ti) ti.value = t ? t.title : ''; if(ar) ar.value = t ? (t.artist || '') : '';
+    if(mpEdMode.kind === 'album'){
+        const al = mpEdMode.id === MP_MENU_ALBUM.id ? MP_MENU_ALBUM : BENYAMIN_ALBUMS.find(x => x.id === mpEdMode.id);
+        if(ti) ti.value = al ? mpAlbumName(al) : ''; mpEdThumb(mpAlbumCoverUrl(mpEdMode.id));
+    } else {
+        const t = mpGetEnrichedTracks().find(x => x.file === mpEdMode.id);
+        if(ti) ti.value = t ? t.title : ''; if(ar) ar.value = t && t.artistSet ? t.artist : ''; mpEdThumb(t ? t.cover : '');
+    }
+}
+function mpEdPickCover(){
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+    inp.onchange = () => { const f = inp.files && inp.files[0]; if(!f) return; if(mpEdCoverUrl){ try{ URL.revokeObjectURL(mpEdCoverUrl); }catch(e){} } mpEdCoverFile = f; mpEdCoverUrl = URL.createObjectURL(f); mpEdThumb(mpEdCoverUrl); };
+    inp.click();
 }
 async function mpEdSave(){
-    const f = document.getElementById('mp-ed-song')?.value; if(!f) return;
+    const { kind, id } = mpEdMode; if(!id) return;
     const title = (document.getElementById('mp-ed-title')?.value || '').trim(), artist = (document.getElementById('mp-ed-artist')?.value || '').trim();
     if(!title){ document.getElementById('mp-ed-title')?.focus(); return; }
     const btn = document.getElementById('mp-ed-save'); if(btn) btn.disabled = true;
     try{
         if(!musicMeta || typeof musicMeta !== 'object') musicMeta = { v:1, tracks:{} };
-        if(!musicMeta.tracks) musicMeta.tracks = {};
-        const m = musicMeta.tracks[f] || (musicMeta.tracks[f] = {});
-        m.title = title; m.artist = artist;
-        const ok = await saveMusicMetaToGitHub('Edit song: ' + f);
+        if(!musicMeta.tracks) musicMeta.tracks = {}; if(!musicMeta.albums) musicMeta.albums = {};
+        const cover = mpEdCoverFile ? await mpUploadCoverFile(mpEdCoverFile, kind === 'album' ? id : 'song') : '';
+        if(kind === 'album'){
+            const m = musicMeta.albums[id] || (musicMeta.albums[id] = {}); m.name = title;
+            if(cover){ m.cover = cover; m.ts = Date.now(); }
+        } else {
+            const m = musicMeta.tracks[id] || (musicMeta.tracks[id] = {}); m.title = title; m.artist = artist;
+            if(cover){ m.cover = cover; m.coverTs = Date.now(); delete m.noAlbumCover; }
+        }
+        const ok = await saveMusicMetaToGitHub((kind === 'album' ? 'Edit album: ' : 'Edit song: ') + id);
         if(ok === false) throw new Error('save');
         showToast(mpLibT('editSaved'), 'success', 2000);
         renderMusicPage(); mpSyncPlayerUI(); if(typeof miniMusicSync === 'function') miniMusicSync();
@@ -1006,6 +1033,27 @@ async function mpEdSave(){
     }catch(e){ showToast(mpLibT('editFail') + (e && e.message ? ' — ' + e.message : ''), 'error', 3000); }
     if(btn) btn.disabled = false;
 }
+
+// ---- the little bubble that opens from a ⋯ button ----
+function mpLibPopClose(){ const p = document.getElementById('mp-lib-pop'); if(!p) return; p.classList.remove('show'); setTimeout(() => p.remove(), 220); document.removeEventListener('pointerdown', mpLibPopOutside, true); }
+function mpLibPopOutside(e){ const p = document.getElementById('mp-lib-pop'); if(p && !p.contains(e.target)) mpLibPopClose(); }
+function mpLibPopOpen(btn, label, fn){
+    mpLibPopClose();
+    const lib = document.getElementById('mp-lib'); if(!lib || !btn) return;
+    const pop = document.createElement('div'); pop.id = 'mp-lib-pop'; pop.className = 'mp-lib-pop';
+    pop.innerHTML = `<button type="button"><i class="fas fa-pen"></i><span>${escapeHtml(label)}</span></button>`;
+    pop.firstChild.onclick = e => { e.stopPropagation(); mpLibPopClose(); fn(); };
+    lib.appendChild(pop);
+    const r = btn.getBoundingClientRect(), lr = lib.getBoundingClientRect(), pw = pop.offsetWidth || 130;
+    const left = Math.max(8, Math.min(lr.width - pw - 8, r.left - lr.left));
+    pop.style.left = left + 'px'; pop.style.top = Math.min(lr.height - 60, r.bottom - lr.top + 6) + 'px';
+    pop.style.transformOrigin = `${Math.max(12, r.left - lr.left - left + r.width / 2)}px 0`;
+    requestAnimationFrame(() => pop.classList.add('show'));
+    setTimeout(() => document.addEventListener('pointerdown', mpLibPopOutside, true), 0);
+    if(typeof haptic === 'function') haptic([5]);
+}
+function mpLibRowMenu(i, btn){ const t = mpQueue[i]; if(!t || !mpEdCan(t)) return; mpLibPopOpen(btn, mpLibT('edit'), () => mpEdOpen('song', t.file)); }
+function mpLibAlbumMenu(btn){ if(mpLibView.type !== 'album' || !mpCanEditCovers()) return; mpLibPopOpen(btn, mpLibT('edit'), () => mpEdOpen('album', mpLibView.id)); }
 
 
 function mpPlayFromQueue(idx){
@@ -1103,7 +1151,7 @@ function mpSyncPlayerUI(){
     const activeFile = bgMusic && bgMusic.src ? mpExtractFilename(bgMusic.src) : '';
     const enriched = mpGetEnrichedTracks().find(t => t.file === activeFile) || window.mpActiveTrack || null;
     const title = (enriched && enriched.title) || window.nowPlayingTitle || mpT('selectSong');
-    const artist = (enriched && enriched.artist) || (enriched && enriched.uploader ? (TEAM_DISPLAY_NAMES[enriched.uploader]||enriched.uploader) : '');
+    const artist = (enriched && enriched.artist) || '\u00A0';           // never empty (shows Unknown for a song), so the card keeps its height
     const badge = enriched
         ? (enriched.section === 'benyamin' ? (mpAlbumLabel(enriched.albumId) || mpT('tabBenyamin')) : (enriched.uploader ? `${mpT('uploadedBy')} ${TEAM_DISPLAY_NAMES[enriched.uploader]||enriched.uploader}` : mpT('tabCommunity')))
         : 'HARFS MUSIC';
