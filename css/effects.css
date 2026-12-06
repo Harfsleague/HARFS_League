@@ -4840,3 +4840,23 @@ body.perf-no-anim .pf-upd *{ animation:none !important; }
 #mp-player-frame{ margin-bottom:-16px; }
 #mp-player-card.mp-hmp{ padding-bottom:18px; }
 .mp-hmp .mpx-stage{ width:min(100%, 232px, max(146px, calc(100vh - 516px))); width:min(100%, 232px, max(146px, calc(100dvh - 516px))); }
+
+
+/* =====================================================================================================
+   v168 — the top CD: no more blue ring pulse; a gramophone needle drops on it while a song plays and lifts when it stops
+   ===================================================================================================== */
+.hmini-cd.playing::after{ animation:none !important; }
+.hmini-cd{ overflow:visible; }
+.hmini-cd::after{
+    content:''; position:absolute; inset:auto; right:-3px; top:-5px; width:6px; height:30px; border:0; border-radius:3px; opacity:1; pointer-events:none; z-index:3;
+    background:
+        radial-gradient(circle at 50% 3px, #f1f5f9 0 2.6px, #64748b 3px, transparent 3.6px),
+        linear-gradient(90deg, rgba(255,255,255,.0) 0 38%, #cbd5e1 38% 62%, rgba(255,255,255,0) 62%) 0 5px / 100% 21px no-repeat,
+        linear-gradient(180deg,#e2e8f0,#94a3b8) 50% 100% / 5px 6px no-repeat;
+    filter:drop-shadow(0 2px 2px rgba(0,0,0,.55));
+    transform-origin:50% 3px; transform:rotate(-24deg);
+    transition:transform .85s cubic-bezier(.34,1.25,.5,1);
+}
+.hmini-cd.playing::after{ transform:rotate(21deg); }
+body.perf-no-anim .hmini-cd::after{ transition:none; }
+.isl-cd.playing::after{ animation:none !important; }

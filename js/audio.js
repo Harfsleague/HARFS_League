@@ -742,6 +742,9 @@ function mpLibIc(ls){ return ls.id === 'fav' ? MP_HEART_SVG : `<i class="fas ${l
 // "Menu songs": the songs the site itself plays (Champions League …) that are not in any album
 const MP_MENU_ALBUM = { id:'menu-songs', en:'Menu songs', fa:'آهنگ‌های منو', es:'Canciones del menú', grad:'linear-gradient(135deg,#0ea5e9,#6366f1)', icon:'fa-list-ul' };
 // an album's shown name: the one typed in Edit album, else its built-in one
+// a pair of music notes (own drawing: the font has only one single-note icon, which "All songs" already uses)
+const MP_NOTES_SVG = '<svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true"><path d="M9 3.5v11.1A3.4 3.4 0 1 0 11 17.7V8.2l8-1.7v6.1a3.4 3.4 0 1 0 2 3.1V3.5a.9.9 0 0 0-1.1-.9l-9.9 2.1a.9.9 0 0 0-.7.9z"/></svg>';
+function mpAlbumIc(al){ return (al && al.id === 'menu-songs') ? MP_NOTES_SVG : `<i class="fas ${(al && al.icon) || 'fa-music'}"></i>`; }
 function mpAlbumName(al){ const m = musicMeta && musicMeta.albums && musicMeta.albums[al.id]; if(m && m.name) return m.name; const l = mpLang(); return l === 'fa' ? al.fa : (l === 'es' ? al.es : al.en); }
 function mpMenuSongs(all){
     let site = new Set();
@@ -931,7 +934,7 @@ function renderMusicPage(){
         const cover = mpAlbumCoverUrl(v.id);
         const art = cover ? `style="background-image:url('${q(cover)}')"` : `style="background:${al ? al.grad : ''}"`;
         const edit = canCover ? `<span class="mp-lib-camera" role="button" tabindex="0" onclick="event.stopPropagation();mpPickAlbumCover('${v.id}')"><i class="fas fa-camera"></i></span>` : '';
-        html = `<div class="mp-lib-hero"><div class="mp-lib-cover" ${art}>${cover ? '' : `<i class="fas ${al ? (al.icon || 'fa-music') : 'fa-music'}"></i>`}${edit}</div>
+        html = `<div class="mp-lib-hero"><div class="mp-lib-cover" ${art}>${cover ? '' : mpAlbumIc(al)}${edit}</div>
             <div class="mp-lib-hname" dir="auto">${escapeHtml(title)}</div><div class="mp-lib-hmeta" id="mp-lib-meta">${escapeHtml(mpLibMetaText(tracks))}</div>${shuffleBtn(tracks.length)}</div>` + rows(tracks, mpT('emptyAlbum'));
     } else if(v.type === 'all'){
         tracks = all; title = mpLibT('all');
@@ -951,7 +954,7 @@ function renderMusicPage(){
         const alCards = [MP_MENU_ALBUM].concat(shown).map((al, i) => {
             const name = mpAlbumName(al), n = al.id === MP_MENU_ALBUM.id ? menuN : benAll.filter(t => t.albumId === al.id).length, cover = mpAlbumCoverUrl(al.id);
             const artStyle = cover ? `background:url('${q(cover)}') center/cover no-repeat;` : `background:${al.grad};`;
-            return `<button type="button" class="mp-al-card" style="--i:${i + 4}" onclick="mpLibGo('album','${al.id}')"><span class="mp-al-art" style="${artStyle}">${cover ? '' : `<i class="fas ${al.icon || 'fa-music'}"></i>`}<span class="mp-al-cnt">${n}</span></span><span class="mp-al-name" dir="auto">${escapeHtml(name)}</span></button>`;
+            return `<button type="button" class="mp-al-card" style="--i:${i + 4}" onclick="mpLibGo('album','${al.id}')"><span class="mp-al-art" style="${artStyle}">${cover ? '' : mpAlbumIc(al)}<span class="mp-al-cnt">${n}</span></span><span class="mp-al-name" dir="auto">${escapeHtml(name)}</span></button>`;
         }).join('');
         html = `<div class="mp-lib-sec"><span>${escapeHtml(mpLibT('playlists'))}</span></div><div class="mp-al-grid mp-lib-pl">${plCards}</div>
             <div class="mp-lib-sec"><span>${escapeHtml(mpLibT('albums'))}</span></div><div class="mp-al-grid mp-lib-al">${alCards}</div>`;

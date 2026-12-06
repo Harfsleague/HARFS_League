@@ -150,9 +150,10 @@ seasonShowView('main', { silent:true });
     sc.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive:true });
     sc.addEventListener('touchmove', e => {
         if(!e.cancelable || inHistory(e.target)) return;
+        if(document.body.dataset.seasonTab === 'cup') return;               // the CUP page scrolls normally
         e.preventDefault();                                                // anywhere outside the Match History bubble (and the pickers): nothing moves
     }, { passive:false });
-    sc.addEventListener('wheel', e => { if(!inHistory(e.target)) e.preventDefault(); }, { passive:false });
+    sc.addEventListener('wheel', e => { if(!inHistory(e.target) && document.body.dataset.seasonTab !== 'cup') e.preventDefault(); }, { passive:false });
 })();
 
 
