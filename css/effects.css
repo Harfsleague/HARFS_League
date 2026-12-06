@@ -4860,3 +4860,47 @@ body.perf-no-anim .pf-upd *{ animation:none !important; }
 .hmini-cd.playing::after{ transform:rotate(21deg); }
 body.perf-no-anim .hmini-cd::after{ transition:none; }
 .isl-cd.playing::after{ animation:none !important; }
+
+/* =====================================================================================================
+   v169 — ONE button material for the whole site: the half-3D glass of the Update / Back buttons
+   (dark tinted glass · soft light from the top-left in the theme colour · thin lit top edge · soft drop shadow · springy press)
+   ===================================================================================================== */
+:root{
+    --b3d-bg: color-mix(in srgb,var(--bg-mid) 86%,#050811);
+    --b3d-img: radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--primary) 18%,transparent),transparent 60%), linear-gradient(145deg,rgba(255,255,255,.06),transparent 55%,rgba(0,0,0,.24));
+    --b3d-border: 1px solid rgba(255,255,255,.1);
+    --b3d-top: color-mix(in srgb,var(--primary) 34%,rgba(255,255,255,.18));
+    --b3d-shadow: 0 8px 16px -6px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.1);
+    --b3d-spring: transform .25s cubic-bezier(.34,1.5,.5,1), border-color .2s ease, box-shadow .25s ease, background-color .25s ease;
+}
+/* 1 · round / icon buttons (Back, close ×, ⋯, FABs, info, Log Out …) */
+body .season-icon-btn, body .season-back-btn, body .modal-x-close, body .mp-icon-btn, body .mp-lib-btn, body .mp-menu-btn, body .game-fab-btn,
+body .cards-info-btn, body .ai-icon-btn, body .chat-icon-btn, body .hmini-x, body .pf-upd-top{
+    background-color:var(--b3d-bg) !important; background-image:var(--b3d-img) !important;
+    border:var(--b3d-border) !important; border-top-color:var(--b3d-top) !important;
+    box-shadow:var(--b3d-shadow) !important; color:#e2e8f0; transition:var(--b3d-spring);
+}
+body .season-icon-btn i, body .season-back-btn i, body .modal-x-close i, body .mp-icon-btn i, body .mp-lib-btn i, body .mp-menu-btn i, body .game-fab-btn i,
+body .cards-info-btn i, body .ai-icon-btn i, body .chat-icon-btn i{ color:var(--primary); }
+body .season-icon-btn:active, body .season-back-btn:active, body .modal-x-close:active, body .mp-icon-btn:active, body .mp-lib-btn:active, body .mp-menu-btn:active,
+body .game-fab-btn:active, body .cards-info-btn:active, body .ai-icon-btn:active, body .chat-icon-btn:active, body .hmini-x:active{ transform:scale(.9); border-color:var(--primary) !important; }
+body .modal-x-close{ width:32px; height:32px; }
+body .cards-info-btn{ border-radius:50%; }
+/* Log Out: the same glass, tinted red */
+body .pf-round{
+    background-color:color-mix(in srgb,var(--bg-mid) 80%,#1a0508) !important;
+    background-image:radial-gradient(120% 140% at 0% 0%,rgba(239,68,68,.30),transparent 62%), linear-gradient(145deg,rgba(255,255,255,.06),transparent 55%,rgba(0,0,0,.26)) !important;
+    border:1px solid rgba(255,255,255,.1) !important; border-top-color:rgba(248,113,113,.55) !important; box-shadow:0 8px 16px -6px rgba(0,0,0,.65), 0 0 18px -8px rgba(239,68,68,.6), inset 0 1px 0 rgba(255,255,255,.12) !important;
+}
+/* 2 · wide buttons (glass buttons, Cancel, …) */
+body .glass-button, body .confirm-btn-cancel, body .mp-ed-del, body .pf-admin, body .segmented-btn.active{
+    background-color:var(--b3d-bg) !important; background-image:var(--b3d-img) !important;
+    border:var(--b3d-border) !important; border-top-color:var(--b3d-top) !important; box-shadow:var(--b3d-shadow) !important; transition:var(--b3d-spring);
+}
+body .mp-ed-del{ background-image:radial-gradient(120% 140% at 0% 0%,rgba(239,68,68,.26),transparent 62%), linear-gradient(145deg,rgba(255,255,255,.05),transparent 55%,rgba(0,0,0,.26)) !important; border-top-color:rgba(248,113,113,.5) !important; }
+body .glass-button:active, body .confirm-btn-cancel:active, body .mp-ed-del:active{ transform:scale(.96); border-color:var(--primary) !important; }
+/* 3 · the coloured call-to-action buttons keep their gradient and get the same depth */
+body .mp-submit-btn, body .confirm-btn-ok, body .mp-lib-shuffle, body .mp-cv-btn, body .hmini-play{
+    box-shadow:0 10px 20px -8px var(--primary-glow), inset 0 1px 0 rgba(255,255,255,.3), inset 0 -2px 0 rgba(0,0,0,.2) !important; border-top:1px solid rgba(255,255,255,.28) !important; transition:var(--b3d-spring);
+}
+body .mp-submit-btn:active, body .confirm-btn-ok:active, body .mp-lib-shuffle:active, body .mp-cv-btn:active{ transform:scale(.95); }
