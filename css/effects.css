@@ -4865,7 +4865,7 @@ body.perf-no-anim .hmini-cd::after{ transition:none; }
    v169 — ONE button material for the whole site: the half-3D glass of the Update / Back buttons
    (dark tinted glass · soft light from the top-left in the theme colour · thin lit top edge · soft drop shadow · springy press)
    ===================================================================================================== */
-:root{
+body{
     --b3d-bg: color-mix(in srgb,var(--bg-mid) 86%,#050811);
     --b3d-img: radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--primary) 18%,transparent),transparent 60%), linear-gradient(145deg,rgba(255,255,255,.06),transparent 55%,rgba(0,0,0,.24));
     --b3d-border: 1px solid rgba(255,255,255,.1);
@@ -4929,3 +4929,23 @@ body.hmini-cd-on .hmini-needle{ opacity:1; visibility:visible; transition:opacit
 .hmini-needle.anim{ transition:transform .9s cubic-bezier(.34,1.2,.5,1), opacity .55s ease .3s, visibility 0s, left .5s cubic-bezier(.22,1,.36,1), top .5s cubic-bezier(.22,1,.36,1); }
 body:not(.hmini-top) .hmini-needle, body.game-fs .hmini-needle{ display:none !important; }
 body.perf-no-anim .hmini-needle{ transition:none !important; }
+
+/* =====================================================================================================
+   v171 — the shared button glass takes its colour from the THEME (tinted by --primary, icons in the theme's light tint),
+   so it reads blue on Ocean / white-blue, green on Emerald … instead of staying near-black
+   ===================================================================================================== */
+body{
+    --b3d-bg: color-mix(in srgb,var(--primary) 26%,var(--bg-mid));
+    --b3d-img: radial-gradient(130% 150% at 0% 0%,color-mix(in srgb,var(--primary) 44%,transparent),transparent 62%), linear-gradient(145deg,rgba(255,255,255,.15),transparent 50%,rgba(0,0,0,.18));
+    --b3d-border: 1px solid color-mix(in srgb,var(--primary) 32%,rgba(255,255,255,.08));
+    --b3d-top: color-mix(in srgb,var(--primary) 72%,rgba(255,255,255,.3));
+    --b3d-shadow: 0 8px 16px -6px rgba(0,0,0,.5), 0 0 16px -8px var(--primary-glow), inset 0 1px 0 rgba(255,255,255,.24);
+}
+body .btn3d-round, body .btn3d-round:not(.x){
+    background-color:var(--b3d-bg) !important; background-image:var(--b3d-img) !important; border:var(--b3d-border) !important; border-top-color:var(--b3d-top) !important; box-shadow:var(--b3d-shadow) !important;
+}
+body .season-icon-btn i, body .season-back-btn i, body .modal-x-close i, body .mp-icon-btn i, body .mp-lib-btn i, body .mp-menu-btn i, body .game-fab-btn i,
+body .cards-info-btn i, body .ai-icon-btn i, body .chat-icon-btn i, body .btn3d-round i, body .pf-upd-top i{ color:var(--header-text) !important; }
+body .mp-menu-btn, body .modal-x-close, body .mp-lib-btn{ color:var(--header-text); }
+body .glass-button, body .confirm-btn-cancel{ color:var(--header-text); }
+body .mp-lib-dots{ color:color-mix(in srgb,var(--header-text) 72%,transparent); }
