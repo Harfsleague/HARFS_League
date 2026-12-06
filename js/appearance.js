@@ -5,7 +5,7 @@
 // used to run when it was one inline <script> block.
 // ============================================================
 // Version shown at the very bottom of Settings (Profile) as "HARFS v1.08". It goes up by one with every update.
-const HARFS_VERSION_LABEL = "1.50";
+const HARFS_VERSION_LABEL = "1.9";
 // ============================================================
 // APPEARANCE — Performance (Full/Lite) × Color Scheme (Dark/Light)
 // × Palette (7 presets + Custom). Three independent axes; see
@@ -19,6 +19,11 @@ const PALETTES = [
     { id:'violet',   label:'Violet',    sw:['#6d28d9','#a78bfa','#e879f9'] },
     { id:'cyan',     label:'Cyan',      sw:['#0891b2','#22d3ee','#38bdf8'] },
     { id:'graphite', label:'Graphite',  sw:['#475569','#e2e8f0','#94a3b8'] },
+    { id:'rose',     label:'Rose',      sw:['#be185d','#f472b6','#fb7185'] },
+    { id:'gold',     label:'Gold',      sw:['#b45309','#fbbf24','#f59e0b'] },
+    { id:'lime',     label:'Lime',      sw:['#4d7c0f','#a3e635','#bef264'] },
+    { id:'indigo',   label:'Indigo',    sw:['#4338ca','#818cf8','#a5b4fc'] },
+    { id:'frost',    label:'Frost',     sw:['#38bdf8','#e0f2fe','#7dd3fc'] },
 ];
 const DEFAULT_CUSTOM = { primary:'#60a5fa', accent:'#818cf8', bg:'#1e1b4b' };
 

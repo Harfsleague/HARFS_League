@@ -4949,3 +4949,33 @@ body .cards-info-btn i, body .ai-icon-btn i, body .chat-icon-btn i, body .btn3d-
 body .mp-menu-btn, body .modal-x-close, body .mp-lib-btn{ color:var(--header-text); }
 body .glass-button, body .confirm-btn-cancel{ color:var(--header-text); }
 body .mp-lib-dots{ color:color-mix(in srgb,var(--header-text) 72%,transparent); }
+
+
+/* =====================================================================================================
+   v172 — Moments tiles in 3-D glass · Moments back-to-top · bigger list icons · needle stays on the rainbow part of the CD
+   ===================================================================================================== */
+/* Moments tiles: same material as the buttons, deeper */
+body .weird-card, body:not(.lite-mode) .weird-card{
+    background-color:color-mix(in srgb,var(--primary) 22%,var(--bg-mid)) !important;
+    background-image:radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--primary) 42%,transparent),transparent 62%), linear-gradient(160deg,rgba(255,255,255,.14),transparent 45%,rgba(0,0,0,.22)) !important;
+    border:1px solid color-mix(in srgb,var(--primary) 34%,rgba(255,255,255,.08)) !important; border-top-color:color-mix(in srgb,var(--primary) 70%,rgba(255,255,255,.3)) !important;
+    box-shadow:0 16px 28px -10px rgba(0,0,0,.65), 0 0 22px -12px var(--primary-glow), inset 0 1px 0 rgba(255,255,255,.24), inset 0 -3px 6px -2px rgba(0,0,0,.25) !important;
+    transition:transform .3s cubic-bezier(.34,1.4,.5,1), box-shadow .3s ease;
+}
+body .weird-card:active{ transform:scale(.985); }
+body .weird-card.weird-card-pinned{ border-top-color:rgba(251,191,36,.7); }
+/* Moments back-to-top: fixed to the screen, same look as the Magazine one */
+.weird-top-fab{ position:fixed; left:50%; margin-left:-21px; bottom:calc(92px + var(--hm-xb,0px)); }
+body.beta-nav .weird-top-fab{ bottom:calc(24px + var(--hm-xb,0px)); }
+body:not(.hmini-top) .weird-top-fab{ z-index:60; }
+/* bigger symbols on the Playlists / Menu songs tiles */
+.mp-lib-pl .mp-al-art > i{ font-size:2rem; }
+.mp-lib-pl .mp-al-art > svg{ width:34px; height:34px; }
+.mp-lib-al .mp-al-art > i{ font-size:2.3rem; }
+.mp-lib-al .mp-al-art > svg{ width:46px; height:46px; }
+.mp-lib-cover > i{ font-size:3.6rem; }
+.mp-lib-cover-ic > i{ font-size:3rem; }
+.mp-lib-cover-ic > svg{ width:62px; height:62px; }
+/* needle: only across the rainbow ring of the CD (never onto the picture in its middle) */
+.hmini-needle.on{ transform:rotate(calc(3deg + var(--k,0) * 14deg)); }
+.hmini-needle.anim{ transition:transform .8s cubic-bezier(.45,.05,.25,1), opacity .55s ease .3s, visibility 0s, left .5s cubic-bezier(.22,1,.36,1), top .5s cubic-bezier(.22,1,.36,1); }

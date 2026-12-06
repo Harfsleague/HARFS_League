@@ -1809,15 +1809,20 @@ function miniMusicCoverUrl(){
 }
 // gramophone needle: lowered on the record while a song plays and moving inwards with it; lifted when it stops;
 // when the song changes it lifts, swings back to the start of the record and lowers again
-let miniNeedleKey, miniNeedlePlaying = false;
+let miniNeedleKey, miniNeedlePlaying = false, miniNeedleOffT = 0;
 function miniNeedleSync(playing, key){
     const n = document.getElementById('hmini-needle'); if(!n) return;
     const changed = miniNeedleKey !== undefined && !!key && key !== miniNeedleKey;
     if(key) miniNeedleKey = key;
-    const stateChanged = playing !== miniNeedlePlaying; miniNeedlePlaying = playing;
-    if(changed || stateChanged){ n.classList.add('anim'); clearTimeout(n._at); n._at = setTimeout(() => n.classList.remove('anim'), 1600); }
-    n.classList.toggle('on', playing);
-    if(changed && playing){ n.classList.add('lift'); clearTimeout(n._lt); n._lt = setTimeout(() => n.classList.remove('lift'), 520); }
+    const anim = () => { n.classList.add('anim'); clearTimeout(n._at); n._at = setTimeout(() => n.classList.remove('anim'), 1700); };
+    if(playing){
+        clearTimeout(miniNeedleOffT); miniNeedleOffT = 0;                       // a song change reports "not playing" for a blink — that is not a stop
+        if(!miniNeedlePlaying){ miniNeedlePlaying = true; anim(); }
+        n.classList.add('on');
+        if(changed){ anim(); n.classList.add('lift'); clearTimeout(n._lt); n._lt = setTimeout(() => n.classList.remove('lift'), 600); }   // lift, swing back to the start of the record, lower again
+    } else if(miniNeedlePlaying && !miniNeedleOffT){
+        miniNeedleOffT = setTimeout(() => { miniNeedleOffT = 0; miniNeedlePlaying = false; anim(); n.classList.remove('on', 'lift'); }, 450);   // really stopped: lift away
+    }
 }
 function miniMusicSync(){
     const m = miniMusicEl(); if(!m) return;

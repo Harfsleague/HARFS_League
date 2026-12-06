@@ -853,3 +853,14 @@ function saveFile(filename,data,msg,curSha,onProgress){
     });
 }
 
+
+
+// Moments: the same arrow-only "back to top" button as the Magazine's
+function weirdScrollTop(){ const sc = document.getElementById('weird-screen'); if(sc) sc.scrollTo({ top:0, behavior:'smooth' }); }
+(function weirdTopFx(){
+    const sc = document.getElementById('weird-screen'), fab = document.getElementById('weird-top-fab'); if(!sc || !fab) return;
+    const upd = () => fab.classList.toggle('show', sc.classList.contains('active') && sc.scrollTop > 280);
+    sc.addEventListener('scroll', upd, { passive:true });
+    new MutationObserver(upd).observe(sc, { attributes:true, attributeFilter:['class'] });
+    upd();
+})();
