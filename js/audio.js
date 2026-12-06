@@ -931,7 +931,7 @@ function renderMusicPage(){
         const cover = mpAlbumCoverUrl(v.id);
         const art = cover ? `style="background-image:url('${q(cover)}')"` : `style="background:${al ? al.grad : ''}"`;
         const edit = canCover ? `<span class="mp-lib-camera" role="button" tabindex="0" onclick="event.stopPropagation();mpPickAlbumCover('${v.id}')"><i class="fas fa-camera"></i></span>` : '';
-        html = `<div class="mp-lib-hero"><div class="mp-lib-cover" ${art}>${cover ? '' : `<i class="fas ${al ? (al.icon || 'fa-compact-disc') : 'fa-compact-disc'}"></i>`}${edit}</div>
+        html = `<div class="mp-lib-hero"><div class="mp-lib-cover" ${art}>${cover ? '' : `<i class="fas ${al ? (al.icon || 'fa-music') : 'fa-music'}"></i>`}${edit}</div>
             <div class="mp-lib-hname" dir="auto">${escapeHtml(title)}</div><div class="mp-lib-hmeta" id="mp-lib-meta">${escapeHtml(mpLibMetaText(tracks))}</div>${shuffleBtn(tracks.length)}</div>` + rows(tracks, mpT('emptyAlbum'));
     } else if(v.type === 'all'){
         tracks = all; title = mpLibT('all');
@@ -951,7 +951,7 @@ function renderMusicPage(){
         const alCards = [MP_MENU_ALBUM].concat(shown).map((al, i) => {
             const name = mpAlbumName(al), n = al.id === MP_MENU_ALBUM.id ? menuN : benAll.filter(t => t.albumId === al.id).length, cover = mpAlbumCoverUrl(al.id);
             const artStyle = cover ? `background:url('${q(cover)}') center/cover no-repeat;` : `background:${al.grad};`;
-            return `<button type="button" class="mp-al-card" style="--i:${i + 4}" onclick="mpLibGo('album','${al.id}')"><span class="mp-al-art" style="${artStyle}">${cover ? '' : `<i class="fas ${al.icon || 'fa-compact-disc'}"></i>`}<span class="mp-al-cnt">${n}</span></span><span class="mp-al-name" dir="auto">${escapeHtml(name)}</span></button>`;
+            return `<button type="button" class="mp-al-card" style="--i:${i + 4}" onclick="mpLibGo('album','${al.id}')"><span class="mp-al-art" style="${artStyle}">${cover ? '' : `<i class="fas ${al.icon || 'fa-music'}"></i>`}<span class="mp-al-cnt">${n}</span></span><span class="mp-al-name" dir="auto">${escapeHtml(name)}</span></button>`;
         }).join('');
         html = `<div class="mp-lib-sec"><span>${escapeHtml(mpLibT('playlists'))}</span></div><div class="mp-al-grid mp-lib-pl">${plCards}</div>
             <div class="mp-lib-sec"><span>${escapeHtml(mpLibT('albums'))}</span></div><div class="mp-al-grid mp-lib-al">${alCards}</div>`;
@@ -1607,9 +1607,9 @@ document.body.classList.toggle('hmini-top', miniPos === 'top');
 let musicColorMode = 'team';   // default: the glow follows the theme colour ('cover' = follows the album cover)
 try{ musicColorMode = localStorage.getItem('musicColors') === 'cover' ? 'cover' : 'team'; }catch(e){}
 const MPS_TXT = {
-    en:{ title:'Personalize', pos:'Mini player', bottom:'Bottom bar', top:'Top (CD)', hint:'A tab on the bottom bar, or a CD beside the HARFS bubble at the top', hintTop:'The mini player is a CD beside the HARFS bubble at the top', col:'Player colours', cover:'Album cover', team:'Theme colour' },
-    fa:{ title:'شخصی‌سازی', pos:'مینی پلیر', bottom:'نوار پایین', top:'بالا (سی‌دی)', hint:'یک زائده روی نوار پایین، یا یک سی‌دی کنار حباب حرفس در بالا', hintTop:'مینی پلیر یک سی‌دی کنار حباب حرفس در بالاست', col:'رنگ پلیر', cover:'کاور آلبوم', team:'تم کالر' },
-    es:{ title:'Personalizar', pos:'Mini reproductor', bottom:'Barra inferior', top:'Arriba (CD)', hint:'Una pestaña en la barra inferior, o un CD junto a la burbuja HARFS arriba', hintTop:'El mini reproductor es un CD junto a la burbuja HARFS arriba', col:'Colores del reproductor', cover:'Portada', team:'Color del tema' }
+    en:{ title:'Personalize', direct:'Direct to music section', directHint:'Tap the CD to open the music player right away — no mini player', pos:'Mini player', bottom:'Bottom bar', top:'Top (CD)', hint:'A tab on the bottom bar, or a CD beside the HARFS bubble at the top', hintTop:'The mini player is a CD beside the HARFS bubble at the top', col:'Player colours', cover:'Album cover', team:'Theme colour' },
+    fa:{ title:'شخصی‌سازی', direct:'مستقیم به بخش موزیک', directHint:'با زدن روی سی‌دی مستقیم وارد پلیر موزیک می‌شوی — مینی پلیر نمی‌آید', pos:'مینی پلیر', bottom:'نوار پایین', top:'بالا (سی‌دی)', hint:'یک زائده روی نوار پایین، یا یک سی‌دی کنار حباب حرفس در بالا', hintTop:'مینی پلیر یک سی‌دی کنار حباب حرفس در بالاست', col:'رنگ پلیر', cover:'کاور آلبوم', team:'تم کالر' },
+    es:{ title:'Personalizar', direct:'Directo a la sección de música', directHint:'Toca el CD para abrir el reproductor al instante — sin mini reproductor', pos:'Mini reproductor', bottom:'Barra inferior', top:'Arriba (CD)', hint:'Una pestaña en la barra inferior, o un CD junto a la burbuja HARFS arriba', hintTop:'El mini reproductor es un CD junto a la burbuja HARFS arriba', col:'Colores del reproductor', cover:'Portada', team:'Color del tema' }
 };
 function syncMusicPersonalizeUI(){
     const L = MPS_TXT[(typeof mpLang === 'function' ? mpLang() : 'en')] || MPS_TXT.en;
@@ -1617,6 +1617,8 @@ function syncMusicPersonalizeUI(){
     set('mp-pers-title','title'); set('mps-pos-lbl','pos'); set('mps-pos-bottom','bottom'); set('mps-pos-top','top');
     const floating = document.body.classList.contains('beta-nav');      // floating header: no bottom bar, so only the CD is offered
     const hintEl = document.getElementById('mps-pos-hint'); if(hintEl) hintEl.textContent = floating ? L.hintTop : L.hint;
+    set('mps-direct-lbl','direct'); set('mps-direct-hint','directHint');
+    { const sw = document.getElementById('mps-direct-sw'); if(sw){ sw.classList.toggle('on', miniDirect); sw.setAttribute('aria-checked', miniDirect ? 'true' : 'false'); } }
     set('mps-col-lbl','col'); set('mps-col-cover','cover'); set('mps-col-team','team');
     const seg = (id, val, order) => {
         const el = document.getElementById(id); if(!el) return;
@@ -1752,12 +1754,20 @@ function miniPosSync(){
     if(!document.body.classList.contains('beta-nav')){ try{ want = localStorage.getItem('miniPos') === 'bottom' ? 'bottom' : 'top'; }catch(e){} }
     if(want !== miniPos){ miniPos = want; document.body.classList.toggle('hmini-top', miniPos === 'top'); }
 }
+// "Direct to music section" (Music settings): the CD / tab opens the Music page right away and the mini player never shows
+let miniDirect = false; try{ miniDirect = localStorage.getItem('harfsMusicDirect') === '1'; }catch(e){}
+function mpSetDirect(v){
+    miniDirect = !!v; try{ localStorage.setItem('harfsMusicDirect', miniDirect ? '1' : '0'); }catch(e){}
+    if(typeof haptic === 'function') haptic([8]);
+    syncMusicPersonalizeUI(); miniMusicRefresh();
+}
+function mpToggleDirect(){ mpSetDirect(!miniDirect); }
 function miniMusicRefresh(){
     const m = miniMusicEl(); if(!m) return;
     miniPosSync();
     const nav = document.getElementById('bottom-navigation');
     if(nav && m.parentElement !== nav.parentElement){ nav.parentElement.appendChild(m); ['hmini-tabwrap','hmini-cd'].forEach(id => { const e0 = document.getElementById(id); if(e0) nav.parentElement.appendChild(e0); }); }   // same stacking layer as the bar, so it can slide *under* it
-    const want = miniMusicWanted(), show = want && !miniHidden;
+    const want = miniMusicWanted(), show = want && !miniHidden && !miniDirect;
     if(want) miniMusicPlace();
     document.body.classList.toggle('hmini-top', miniPos === 'top');
     const tabOut = want && !show && miniPos === 'bottom';
@@ -1787,7 +1797,7 @@ function miniMusicRefresh(){
     }
 }
 function miniMusicHide(){ miniHidden = true; try{ sessionStorage.setItem('miniOpenS','0'); }catch(e){} if(typeof haptic === 'function') haptic([6]); miniMusicRefresh(); }
-function miniMusicRestore(){ miniHidden = false; try{ sessionStorage.setItem('miniOpenS','1'); }catch(e){} if(typeof haptic === 'function') haptic([8]); miniMusicRefresh(); }
+function miniMusicRestore(){ if(miniDirect){ if(typeof haptic === 'function') haptic([8]); mpSheetOpen(); return; } miniHidden = false; try{ sessionStorage.setItem('miniOpenS','1'); }catch(e){} if(typeof haptic === 'function') haptic([8]); miniMusicRefresh(); }
 function miniMusicCoverUrl(){
     const cur = (bgMusic && bgMusic.src && typeof mpCurrentTrackInfo === 'function') ? mpCurrentTrackInfo() : null;
     return mpCoverOf(cur);

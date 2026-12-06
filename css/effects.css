@@ -4802,7 +4802,7 @@ body.perf-no-anim .pf-upd *{ animation:none !important; }
    v166
    ===================================================================================================== */
 /* Profile update button = a twin of the back button (round 3D), no text unless an update is waiting */
-.pf-upd-top.season-back-btn{ left:14px; right:auto; top:50%; translate:0 -50%; }
+.pf-upd-top.season-back-btn{ left:14px; right:auto; }      /* top comes from the back button's own rule, so the two always line up */
 .pf-upd-top.season-back-btn i{ transform:none; display:inline-block; }
 #settings-update-btn.pf-upd-top .pf-upd-lbl{ display:none; }
 #settings-update-btn.pf-upd-top[data-state="ready"] .pf-upd-lbl{ display:block; position:absolute; left:calc(100% + 9px); top:50%; translate:0 -50%; white-space:nowrap; font-size:.62rem; font-weight:800; color:#fff; pointer-events:none; animation:pfUpdLbl .55s cubic-bezier(.22,1,.36,1) both; }
@@ -4825,3 +4825,18 @@ body.perf-no-anim .pf-upd *{ animation:none !important; }
 .mp-hmp .mpx-stage{ width:min(100%, 232px, max(150px, calc(100vh - 600px))); width:min(100%, 232px, max(150px, calc(100dvh - 600px))); }
 .mp-hmp .mpx-stage{ width:min(100%, 232px, max(150px, calc(100vh - 500px))); width:min(100%, 232px, max(150px, calc(100dvh - 500px))); }
 #settings-update-btn.pf-upd-top.season-back-btn{ left:14px !important; right:auto !important; }
+
+
+/* v167 — Direct-to-music switch · player bottom row a little lower */
+.mps-direct{ cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.mps-direct-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.mps-direct .mps-label{ margin-bottom:6px; }
+.mps-switch{ flex:none; position:relative; width:46px; height:27px; border-radius:99px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.14); transition:background .35s ease, border-color .35s ease, box-shadow .35s ease; }
+.mps-switch i{ position:absolute; top:2px; left:2px; width:21px; height:21px; border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.45); transition:transform .4s cubic-bezier(.34,1.56,.64,1); }
+.mps-direct.on .mps-switch, #mps-direct-sw.on .mps-switch{ background:linear-gradient(135deg,var(--primary),var(--accent)); border-color:transparent; box-shadow:0 0 14px -2px var(--primary-glow); }
+.mps-direct.on .mps-switch i{ transform:translateX(19px); }
+.mps-direct:active .mps-switch i{ width:25px; }
+.mp-hmp .mpx-util{ margin-top:8px; }
+#mp-player-frame{ margin-bottom:-16px; }
+#mp-player-card.mp-hmp{ padding-bottom:18px; }
+.mp-hmp .mpx-stage{ width:min(100%, 232px, max(146px, calc(100vh - 516px))); width:min(100%, 232px, max(146px, calc(100dvh - 516px))); }
