@@ -743,7 +743,7 @@ function mpLibIc(ls){ return ls.id === 'fav' ? MP_HEART_SVG : `<i class="fas ${l
 const MP_MENU_ALBUM = { id:'menu-songs', en:'Menu songs', fa:'آهنگ‌های منو', es:'Canciones del menú', grad:'linear-gradient(135deg,#0ea5e9,#6366f1)', icon:'fa-list-ul' };
 // an album's shown name: the one typed in Edit album, else its built-in one
 // a pair of music notes (own drawing: the font has only one single-note icon, which "All songs" already uses)
-const MP_NOTES_SVG = '<svg class="mp-menu-ic" viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 29v-5a17 17 0 0 1 34 0v5"/><rect x="5" y="27" width="9" height="14" rx="4.5" fill="currentColor"/><rect x="34" y="27" width="9" height="14" rx="4.5" fill="currentColor"/><path d="M22 33V19l9-2.5"/><circle cx="19" cy="33" r="3.2" fill="currentColor"/></svg>';
+const MP_NOTES_SVG = '<svg class="mp-menu-ic" viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 29v-5a17 17 0 0 1 34 0v5"/><rect x="5" y="27" width="9" height="14" rx="4.5" fill="currentColor"/><rect x="34" y="27" width="9" height="14" rx="4.5" fill="currentColor"/></svg>';
 function mpAlbumIc(al){ return (al && al.id === 'menu-songs') ? MP_NOTES_SVG : `<i class="fas ${(al && al.icon) || 'fa-music'}"></i>`; }
 function mpAlbumName(al){ const m = musicMeta && musicMeta.albums && musicMeta.albums[al.id]; if(m && m.name) return m.name; const l = mpLang(); return l === 'fa' ? al.fa : (l === 'es' ? al.es : al.en); }
 function mpMenuSongs(all){
@@ -951,6 +951,7 @@ function renderMusicPage(){
         const allCard = { id:'all', icon:'fa-music', grad:'linear-gradient(135deg,#a78bfa,#6366f1)', tracks: all };
         const plCards = lists.concat([allCard]).map((ls, i) => `<button type="button" class="mp-al-card" style="--i:${i}" onclick="${ls.id === 'all' ? "mpLibGo('all')" : `mpLibGo('list','${ls.id}')`}"><span class="mp-al-art" style="background:${ls.grad}">${mpLibIc(ls)}<span class="mp-al-cnt">${ls.tracks.length}</span></span><span class="mp-al-name" dir="auto">${escapeHtml(mpLibT(ls.id))}</span></button>`).join('');
         const menuN = mpMenuSongs(all).length;
+        shown.sort((x, y) => (y.id === 'rayman-legends') - (x.id === 'rayman-legends'));
         const alCards = [MP_MENU_ALBUM].concat(shown).map((al, i) => {
             const name = mpAlbumName(al), n = al.id === MP_MENU_ALBUM.id ? menuN : benAll.filter(t => t.albumId === al.id).length, cover = mpAlbumCoverUrl(al.id);
             const artStyle = cover ? `background:url('${q(cover)}') center/cover no-repeat;` : `background:${al.grad};`;

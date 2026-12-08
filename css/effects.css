@@ -4997,10 +4997,10 @@ body .weird-card, body:not(.lite-mode) .weird-card{
 .ap-acc.open .palette-swatch:nth-child(4n+2){ animation-delay:.04s; } .ap-acc.open .palette-swatch:nth-child(4n+3){ animation-delay:.08s; } .ap-acc.open .palette-swatch:nth-child(4n){ animation-delay:.12s; }
 body.perf-no-anim .ap-acc-body, body.perf-no-anim .ap-acc-inner, body.perf-no-anim .ap-acc .lang-chevron{ transition:none; }
 
-/* ===== Appearance: "Previous theme" sits last, set apart ===== */
-#appearance-sheet .ap-beta-card{ margin-top:22px; border:1.5px dashed color-mix(in srgb,var(--accent) 65%,transparent) !important;
-    background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--accent) 12%,transparent) 0 10px,transparent 10px 20px) !important; }
-#appearance-sheet .ap-beta-card .perf-option-icon{ border-radius:50%; color:var(--accent); }
+/* ===== Appearance: theme switch, last and plain ===== */
+#appearance-sheet .ap-beta-card{ margin-top:12px; }
+#appearance-sheet #ap-beta-nav-row .ap-prev-btn{ background:rgba(255,255,255,.07) !important; border:1px solid rgba(255,255,255,.12) !important; box-shadow:none !important; color:#e2e8f0 !important; animation:none !important; }
+#appearance-sheet #ap-beta-nav-row .ap-prev-btn i{ display:none; }
 
 /* ===== Update ready: its own badge ===== */
 #settings-update-btn[data-state="ready"]{ color:#34d399; box-shadow:0 0 0 2px #34d399, 0 0 16px rgba(52,211,153,.65); }
@@ -5026,3 +5026,25 @@ body.upd-ready #hero-prof::after, body.upd-ready #nav-settings::after{ content:'
 .hp-pop{ background:var(--b3d-img), var(--b3d-bg); border:var(--b3d-border); border-top-color:var(--b3d-top); box-shadow:var(--b3d-shadow); border-radius:20px; }
 .season-nav-pill-caret{ transition:transform .3s ease; }
 .season-nav-pill.hp-open .season-nav-pill-caret{ transform:rotate(180deg); }
+
+/* ===== Music page title: the same glass capsule as the rest of the app ===== */
+.mp-topbar .mp-topbar-title{ gap:10px; padding:6px 20px 6px 7px; border-radius:99px; background:var(--b3d-img), var(--b3d-bg); border:var(--b3d-border); border-top-color:var(--b3d-top); box-shadow:var(--b3d-shadow); }
+.mp-topbar .mp-topbar-title i{ width:30px; height:30px; border-radius:50%; display:grid; place-items:center; font-size:.85rem; color:var(--primary); background:color-mix(in srgb,var(--primary) 18%,transparent); }
+.mp-topbar #mp-header-title{ font-size:1rem; line-height:1; }
+
+/* ===== Match History: glass tiles, crest over name, score in the middle ===== */
+#season-history-filter-bar .chip{ border-radius:99px; background:var(--b3d-bg); border:var(--b3d-border); }
+#season-history-filter-bar .chip.active{ background:color-mix(in srgb,var(--primary) 26%,var(--b3d-bg)); border-color:var(--primary); color:#fff; }
+#season-history-list .match-card-mini{ margin:0 0 10px; padding:9px 12px 12px; border-radius:22px; contain-intrinsic-size:auto 112px;
+    background-color:var(--b3d-bg); border:var(--b3d-border); border-top-color:var(--b3d-top); box-shadow:var(--b3d-shadow); }
+#season-history-list .mcm-date{ display:flex; justify-content:center; align-items:center; gap:7px; margin:0 0 8px; font-size:.62rem; color:#94a3b8; }
+#season-history-list .mcm-mw{ padding:2px 8px; border-radius:99px; background:color-mix(in srgb,var(--primary) 20%,transparent); color:#fff; font-weight:800; }
+#season-history-list .mcm-row{ display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:8px; }
+#season-history-list .mcm-team{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; min-width:0; text-align:center; }
+#season-history-list .mcm-team-away{ flex-direction:column-reverse; }
+#season-history-list .mcm-team img{ width:38px; height:38px; object-fit:contain; }
+#season-history-list .mcm-team span{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:.74rem; font-weight:800; }
+#season-history-list .mcm-team.is-winner img{ filter:drop-shadow(0 0 8px color-mix(in srgb,var(--primary) 70%,transparent)); }
+#season-history-list .mcm-team.is-loser{ opacity:.6; }
+#season-history-list .mcm-score{ display:flex; align-items:center; gap:7px; padding:7px 14px; border-radius:16px; font-size:1.3rem; font-weight:900; border:1px solid rgba(255,255,255,.1); box-shadow:inset 0 2px 8px rgba(0,0,0,.35); }
+#season-history-list .match-card-mini.hidden-by-filter{ display:none; }
