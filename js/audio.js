@@ -2025,7 +2025,7 @@ function miniMusicExpand(){ mpSheetOpen(); }
     setTimeout(miniMusicRefresh, 900);
 })();
 
-// ---- Hold a CD for 3 seconds: turn it over (cover side <-> mirror side) ----
+// ---- Long-press a CD: turn it over (cover side <-> mirror side) ----
 (function(){
     let timer = 0, x = 0, y = 0, held = false;
     // the side the CD was left on survives closing the app
@@ -2041,7 +2041,7 @@ function miniMusicExpand(){ mpSheetOpen(); }
             if(cd.animate) cd.animate([{ scale:'1 1' }, { scale:'0 1' }, { scale:'1 1' }], { duration:600, easing:'ease-in-out' });
             setTimeout(() => { const on = document.body.classList.toggle('cd-flipped'); try{ localStorage.setItem('harfs_cd_flipped', on ? '1' : '0'); }catch(_){} }, 300);
             if(typeof haptic === 'function') haptic([12]);
-        }, 3000);
+        }, 600);
     }, true);
     document.addEventListener('pointermove', e => { if(timer && Math.hypot(e.clientX - x, e.clientY - y) > 12) cancel(); }, true);
     ['pointerup','pointercancel'].forEach(n => document.addEventListener(n, cancel, true));
