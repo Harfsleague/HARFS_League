@@ -150,23 +150,27 @@ seasonShowView('main', { silent:true });
     sc.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive:true });
     sc.addEventListener('touchmove', e => {
         if(!e.cancelable || inHistory(e.target)) return;
-        if(document.body.dataset.seasonTab === 'cup') return;               // the CUP page scrolls normally
+        if(document.body.dataset.seasonTab === 'cup' || document.body.dataset.seasonView === 'schedule') return;               // the CUP page scrolls normally
         e.preventDefault();                                                // anywhere outside the Match History bubble (and the pickers): nothing moves
     }, { passive:false });
-    sc.addEventListener('wheel', e => { if(!inHistory(e.target) && document.body.dataset.seasonTab !== 'cup') e.preventDefault(); }, { passive:false });
+    sc.addEventListener('wheel', e => { if(!inHistory(e.target) && document.body.dataset.seasonTab !== 'cup' && document.body.dataset.seasonView !== 'schedule') e.preventDefault(); }, { passive:false });
 })();
 
 
 // Small dropdown list (like the magazine issue list) for picking a League season / CUP edition
 function harfsPickerClose(){
     const el = document.getElementById('hp-pop'); if(!el) return;
-    el.classList.remove('open'); document.removeEventListener('pointerdown', harfsPickerOutside, true);
+    el.classList.remove('open'); el.removeAttribute('id');
+    document.querySelectorAll('.hp-open').forEach(a => a.classList.remove('hp-open'));
+    document.removeEventListener('pointerdown', harfsPickerOutside, true);
     setTimeout(() => el.remove(), 240);
 }
-function harfsPickerOutside(e){ const el = document.getElementById('hp-pop'); if(el && !el.contains(e.target)) harfsPickerClose(); }
+function harfsPickerOutside(e){ const el = document.getElementById('hp-pop'); if(el && !el.contains(e.target) && !e.target.closest('.hp-open')) harfsPickerClose(); }
 function harfsPickerPop(anchor, items, activeIdx, icon){
+    const again = anchor && anchor.classList.contains('hp-open');   // second tap on the same pill = close
     harfsPickerClose();
-    if(!anchor) return;
+    if(!anchor || again) return;
+    anchor.classList.add('hp-open');
     const el = document.createElement('div'); el.id = 'hp-pop'; el.className = 'hp-pop';
     el.innerHTML = items.map((it, i) => `<button type="button" class="hp-row${i === activeIdx ? ' active' : ''}" style="--i:${Math.min(i, 9)}" data-i="${i}"><i class="fas ${icon || 'fa-calendar-alt'}"></i><span>${escapeHtml(it.label)}</span></button>`).join('');
     document.body.appendChild(el);

@@ -576,13 +576,14 @@ const HARFS_UPD_T = {
     es:{ checking:'', latest:'', ready:'Toca para actualizar', busy:'' }
 };
 function harfsUpdateUI(){
+    document.body.classList.toggle('upd-ready', !!harfsUpdate.ready);
     const b = document.getElementById('settings-update-btn'); if(!b) return;
     const st = harfsUpdate.busy ? 'busy' : harfsUpdate.ready ? 'ready' : (harfsUpdate.checking ? 'checking' : 'latest');
     const l = getAppLanguage(), T = HARFS_UPD_T[l] || HARFS_UPD_T.en;
     const lbl = document.getElementById('settings-update-lbl'), ic = document.getElementById('settings-update-ic');
     if(lbl && lbl.textContent !== T[st]){ lbl.textContent = T[st]; lbl.classList.remove('swap'); void lbl.offsetWidth; lbl.classList.add('swap'); }
     harfsUpdate.compact = false; b.classList.remove('compact');
-    if(ic){ const want = 'fas ' + ((st === 'latest' && !harfsUpdate.compact) ? 'fa-circle-check' : 'fa-rotate-right'); if(ic.className !== want){ ic.className = want; const w = b.querySelector('.pf-upd-ic'); if(w){ w.classList.remove('pop'); void w.offsetWidth; w.classList.add('pop'); } } }
+    if(ic){ const want = 'fas ' + ((st === 'latest' && !harfsUpdate.compact) ? 'fa-circle-check' : st === 'ready' ? 'fa-cloud-arrow-down' : 'fa-rotate-right'); if(ic.className !== want){ ic.className = want; const w = b.querySelector('.pf-upd-ic'); if(w){ w.classList.remove('pop'); void w.offsetWidth; w.classList.add('pop'); } } }
     if(b.dataset.state !== st){ b.dataset.state = st; const w = b.querySelector('.pf-upd-ic'); if(w){ w.classList.remove('pop'); void w.offsetWidth; w.classList.add('pop'); } }
     harfsUpdate.state = st;
 }
