@@ -409,3 +409,10 @@ html.lite-mode .chat-msg.theirs .chat-bubble, html.lite-mode .chat-compose{ back
 @keyframes popOut{ to{ opacity:0; transform:scale(.8) translateY(-6px); } }
 .chat-pop .chat-acts button{ animation:chatEmojiIn .3s cubic-bezier(.2,1.4,.4,1) both; animation-delay:120ms; }
 .chat-msg.sw-hit .chat-bubble{ box-shadow:0 0 0 2px var(--primary); }
+
+/* ===== Messages run under the composer and vanish only at the bottom of the wallpaper ===== */
+.chat-wall.under .chat-compose{ position:absolute; left:0; right:0; bottom:0; z-index:5; }
+.chat-wall.under .chat-scroll{ padding-bottom:calc(var(--compose-h,64px) + 10px); scroll-padding-bottom:var(--compose-h,64px); }
+.chat-wall.under .chat-jump{ margin-bottom:var(--compose-h,64px); z-index:6; }
+/* the small round buttons stay readable over passing messages */
+.chat-wall.under .chat-compose .chat-row > button:not(.chat-send){ -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); border-radius:50%; background-color:rgba(10,14,26,.55); }

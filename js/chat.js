@@ -1442,3 +1442,19 @@ else window.addEventListener('load', _scheduleGameSync, { once:true });
     window.addEventListener('click', e => { if(held && e.target.closest('#chat-messages .chat-bubble')){ held = false; e.stopPropagation(); e.preventDefault(); } }, true);
     document.addEventListener('contextmenu', e => { if(e.target.closest('#chat-messages .chat-bubble')) e.preventDefault(); });
 })();
+
+// ---------------- messages scroll behind the composer: keep the list's bottom room equal to its height ----------------
+(function chatComposeRoom(){
+    const start = () => {
+        const wall = document.querySelector('.chat-wall'), box = wall && wall.querySelector('.chat-compose'), sc = document.getElementById('chat-scroll');
+        if(!box || !sc || !window.ResizeObserver) return;
+        let last = 0;
+        new ResizeObserver(() => {
+            const h = box.offsetHeight; if(!h || h === last) return;
+            const atEnd = sc.scrollHeight - sc.scrollTop - sc.clientHeight < 40;
+            last = h; wall.style.setProperty('--compose-h', h + 'px'); wall.classList.add('under');
+            if(atEnd) sc.scrollTop = sc.scrollHeight;
+        }).observe(box);
+    };
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
