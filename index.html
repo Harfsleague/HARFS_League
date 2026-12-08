@@ -117,54 +117,84 @@
         <div class="team-picker-handle"></div>
         <div class="team-picker-title">Appearance</div>
 
-        <div class="ap-card">
-        <div class="appearance-section-label"><i class="fas fa-palette"></i><span id="ap-lbl-theme">Theme</span></div>
-        <div class="palette-grid" id="palette-grid"><!-- filled by JS from PALETTES --></div>
+        <!-- Appearance: one tidy list. Things with many options live in drop-down rows (tap a row to open it) -->
+        <div class="ap-stack">
 
-        <div id="custom-palette-editor" style="display:none;">
-            <div class="custom-color-row">
-                <label>Primary <input type="color" id="custom-primary-input" value="#60a5fa" oninput="applyCustomPalette()" onchange="applyCustomPalette()"></label>
-                <label>Accent <input type="color" id="custom-accent-input" value="#818cf8" oninput="applyCustomPalette()" onchange="applyCustomPalette()"></label>
-                <label>Background <input type="color" id="custom-bg-input" value="#1e1b4b" oninput="applyCustomPalette()" onchange="applyCustomPalette()"></label>
+        <div class="ap-card ap-acc" id="ap-acc-theme">
+            <button type="button" class="lang-toggle-btn ap-acc-head" onclick="apAccToggle('theme')" aria-expanded="false">
+                <div class="perf-option-icon"><i class="fas fa-palette"></i></div>
+                <div class="perf-option-textcol"><span class="perf-option-title" id="ap-lbl-theme">Theme</span><span class="perf-option-sub">Colours of the whole app</span></div>
+                <span class="ap-theme-dot" id="ap-theme-dot"></span><span class="lang-current-pill" id="ap-theme-current"></span>
+                <i class="fas fa-chevron-down lang-chevron"></i>
+            </button>
+            <div class="ap-acc-body"><div class="ap-acc-inner">
+                <div class="palette-grid" id="palette-grid"><!-- filled by JS from PALETTES --></div>
+                <div id="custom-palette-editor" style="display:none;">
+                    <div class="custom-color-row">
+                        <label>Primary <input type="color" id="custom-primary-input" value="#60a5fa" oninput="applyCustomPalette()" onchange="applyCustomPalette()"></label>
+                        <label>Accent <input type="color" id="custom-accent-input" value="#818cf8" oninput="applyCustomPalette()" onchange="applyCustomPalette()"></label>
+                        <label>Background <input type="color" id="custom-bg-input" value="#1e1b4b" oninput="applyCustomPalette()" onchange="applyCustomPalette()"></label>
+                    </div>
+                </div>
+            </div></div>
+        </div>
+
+        <div class="ap-card ap-acc" id="ap-acc-perf">
+            <button type="button" class="lang-toggle-btn ap-acc-head" onclick="apAccToggle('perf')" aria-expanded="false">
+                <div class="perf-option-icon"><i class="fas fa-bolt"></i></div>
+                <div class="perf-option-textcol"><span class="perf-option-title" id="ap-lbl-perf">Performance</span><span class="perf-option-sub">Effects, glass &amp; motion</span></div>
+                <span class="lang-current-pill" id="ap-perf-current"></span>
+                <i class="fas fa-chevron-down lang-chevron"></i>
+            </button>
+            <div class="ap-acc-body"><div class="ap-acc-inner">
+                <div class="segmented-control" id="perf-segmented">
+                    <button class="segmented-btn" data-value="lite" onclick="setPerformance('lite')"><i class="fas fa-leaf"></i> Lite</button>
+                    <button class="segmented-btn" data-value="custom" onclick="setPerformance('custom')"><i class="fas fa-sliders"></i> Custom</button>
+                </div>
+                <div id="perf-custom-options" style="display:none;">
+                    <div id="perf-group-toggles">
+                        <div class="perf-option-row">
+                            <div class="perf-option-icon"><i class="fas fa-droplet"></i></div>
+                            <div class="perf-option-textcol"><span class="perf-option-title">Liquid Glass</span><span class="perf-option-sub">Frosted blur, specular rims &amp; lens depth</span></div>
+                            <div class="perf-toggle on" id="perf-toggle-glass" onclick="togglePerfGroup('glass')"></div>
+                        </div>
+                        <div class="perf-option-row">
+                            <div class="perf-option-icon"><svg class="perf-orbs-ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><circle cx="9" cy="14" r="5.2" fill="currentColor"/><circle cx="17.5" cy="7.5" r="3.2" fill="currentColor" opacity=".8"/><circle cx="18" cy="17.5" r="2.2" fill="currentColor" opacity=".6"/><path d="M5 5.2l.7 1.5 1.5.7-1.5.7-.7 1.5-.7-1.5-1.5-.7 1.5-.7z" fill="currentColor"/></svg></div>
+                            <div class="perf-option-textcol"><span class="perf-option-title">Background Effects</span><span class="perf-option-sub">Floating orbs &amp; shimmer</span></div>
+                            <div class="perf-toggle" id="perf-toggle-background" onclick="togglePerfGroup('background')"></div>
+                        </div>
+                        <div class="perf-option-row">
+                            <div class="perf-option-icon"><i class="fas fa-wind"></i></div>
+                            <div class="perf-option-textcol"><span class="perf-option-title">Motion</span><span class="perf-option-sub">Slide/fade transitions between screens</span></div>
+                            <div class="perf-toggle" id="perf-toggle-motion" onclick="togglePerfGroup('motion')"></div>
+                        </div>
+                    </div>
+                </div>
+            </div></div>
+        </div>
+
+        <div class="ap-card ap-lang-card">
+            <button type="button" class="lang-toggle-btn" id="appearance-lang-btn" onclick="toggleLanguageOptions()" aria-expanded="false">
+                <div class="perf-option-icon"><i class="fas fa-message"></i></div>
+                <div class="perf-option-textcol">
+                    <span class="perf-option-title" id="ap-lang-title">Language</span>
+                    <span class="perf-option-sub" id="ap-lang-sub">Tap to choose app language</span>
+                </div>
+                <span class="lang-current-pill" id="ap-lang-current"></span>
+                <i class="fas fa-chevron-down lang-chevron" id="ap-lang-chevron"></i>
+            </button>
+            <div class="settings-lang-grid" id="settings-lang-grid" role="radiogroup" aria-label="App Language" hidden></div>
+        </div>
+
+        <div class="ap-card ap-beta-card">
+            <div class="perf-option-row ap-beta-row" id="ap-beta-nav-row" onclick="toggleBetaNav()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleBetaNav();}" role="button" tabindex="0">
+                <div class="perf-option-icon"><i class="fas fa-clock-rotate-left" id="ap-beta-nav-ic"></i></div>
+                <div class="perf-option-textcol">
+                    <span class="perf-option-title" id="ap-beta-nav-title">Previous theme</span>
+                    <span class="perf-option-sub" id="ap-beta-nav-sub">Bring back the bottom bar</span>
+                </div>
+                <span class="ap-prev-btn"><i class="fas fa-rotate"></i><span id="ap-beta-nav-btn-t">Switch</span></span>
             </div>
-        </div>
-
-        <div class="ap-card">
-        <div class="appearance-section-label"><i class="fas fa-gauge-high"></i><span id="ap-lbl-perf">Performance</span></div>
-        <div class="segmented-control" id="perf-segmented">
-            <button class="segmented-btn" data-value="lite" onclick="setPerformance('lite')"><i class="fas fa-leaf"></i> Lite</button>
-            <button class="segmented-btn" data-value="custom" onclick="setPerformance('custom')"><i class="fas fa-sliders"></i> Custom</button>
-        </div>
-
-        <div id="perf-custom-options" style="display:none;">
-            <div id="perf-group-toggles">
-                <div class="perf-option-row">
-                    <div class="perf-option-icon"><i class="fas fa-droplet"></i></div>
-                    <div class="perf-option-textcol">
-                        <span class="perf-option-title">Liquid Glass</span>
-                        <span class="perf-option-sub">Frosted blur, specular rims &amp; lens depth</span>
-                    </div>
-                    <div class="perf-toggle on" id="perf-toggle-glass" onclick="togglePerfGroup('glass')"></div>
-                </div>
-                <div class="perf-option-row">
-                    <div class="perf-option-icon"><svg class="perf-orbs-ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><circle cx="9" cy="14" r="5.2" fill="currentColor"/><circle cx="17.5" cy="7.5" r="3.2" fill="currentColor" opacity=".8"/><circle cx="18" cy="17.5" r="2.2" fill="currentColor" opacity=".6"/><path d="M5 5.2l.7 1.5 1.5.7-1.5.7-.7 1.5-.7-1.5-1.5-.7 1.5-.7z" fill="currentColor"/></svg></div>
-                    <div class="perf-option-textcol">
-                        <span class="perf-option-title">Background Effects</span>
-                        <span class="perf-option-sub">Floating orbs &amp; shimmer</span>
-                    </div>
-                    <div class="perf-toggle" id="perf-toggle-background" onclick="togglePerfGroup('background')"></div>
-                </div>
-                <div class="perf-option-row">
-                    <div class="perf-option-icon"><i class="fas fa-wind"></i></div>
-                    <div class="perf-option-textcol">
-                        <span class="perf-option-title">Motion</span>
-                        <span class="perf-option-sub">Slide/fade transitions between screens</span>
-                    </div>
-                    <div class="perf-toggle" id="perf-toggle-motion" onclick="togglePerfGroup('motion')"></div>
-                </div>
-            </div>
-        </div>
-
         </div>
 
         <div class="ap-card ap-font-card">
@@ -179,36 +209,9 @@
             </button>
         </div>
 
-        <!-- Floating Header = the main theme now. This card is the "Previous theme" button (and the way back from it) — js/beta-nav.js -->
-        <div class="ap-card ap-beta-card">
-            <div class="perf-option-row ap-beta-row" id="ap-beta-nav-row" onclick="toggleBetaNav()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleBetaNav();}" role="button" tabindex="0">
-                <div class="perf-option-icon"><i class="fas fa-clock-rotate-left" id="ap-beta-nav-ic"></i></div>
-                <div class="perf-option-textcol">
-                    <span class="perf-option-title" id="ap-beta-nav-title">Previous theme</span>
-                    <span class="perf-option-sub" id="ap-beta-nav-sub">Bring back the bottom bar</span>
-                </div>
-                <span class="ap-prev-btn"><i class="fas fa-rotate"></i><span id="ap-beta-nav-btn-t">Switch</span></span>
-            </div>
-        </div>
-
-        <div class="ap-card ap-lang-card">
-            <button type="button" class="lang-toggle-btn" id="appearance-lang-btn" onclick="toggleLanguageOptions()" aria-expanded="false">
-                <div class="perf-option-icon"><i class="fas fa-globe"></i></div>
-                <div class="perf-option-textcol">
-                    <span class="perf-option-title" id="ap-lang-title">Language</span>
-                    <span class="perf-option-sub" id="ap-lang-sub">Tap to choose app language</span>
-                </div>
-                <span class="lang-current-pill" id="ap-lang-current"></span>
-                <i class="fas fa-chevron-down lang-chevron" id="ap-lang-chevron"></i>
-            </button>
-            <div class="settings-lang-grid" id="settings-lang-grid" role="radiogroup" aria-label="App Language" hidden></div>
-        </div>
-
-        </div>
-
         <div class="ap-card ap-font-card">
             <button type="button" class="lang-toggle-btn" id="ap-font-btn" onclick="openFontSheet()">
-                <div class="perf-option-icon"><i class="fas fa-font"></i></div>
+                <div class="perf-option-icon"><i class="fas fa-sliders"></i></div>
                 <div class="perf-option-textcol">
                     <span class="perf-option-title">Fonts</span>
                     <span class="perf-option-sub">App font, magazine font &amp; text size</span>
@@ -216,6 +219,8 @@
                 <span class="lang-current-pill" id="ap-font-current"></span>
                 <i class="fas fa-chevron-right lang-chevron"></i>
             </button>
+        </div>
+
         </div>
     </div>
 </div>

@@ -240,6 +240,7 @@ function renderFontGrid(){
 }
 
 function openAppearanceSheet(){
+    document.querySelectorAll('#appearance-sheet .ap-acc.open').forEach(c => c.classList.remove('open'));
     if(typeof betaNavSyncUI==='function') betaNavSyncUI();
     renderPaletteGrid();
     renderFontGrid();
@@ -313,7 +314,23 @@ function renderPaletteGrid(){
         </div>`;
     grid.innerHTML = html;
 }
+// Appearance drop-down rows (Theme, Performance): one open at a time, the body unrolls smoothly
+function apAccToggle(id){
+    haptic([6]);
+    const card = document.getElementById('ap-acc-' + id); if(!card) return;
+    const willOpen = !card.classList.contains('open');
+    document.querySelectorAll('#appearance-sheet .ap-acc.open').forEach(c => { c.classList.remove('open'); const b = c.querySelector('.ap-acc-head'); if(b) b.setAttribute('aria-expanded', 'false'); });
+    if(willOpen){ card.classList.add('open'); const b = card.querySelector('.ap-acc-head'); if(b) b.setAttribute('aria-expanded', 'true'); setTimeout(() => card.scrollIntoView({ block:'nearest', behavior:'smooth' }), 120); }
+}
+function apAccSync(){
+    const pal = PALETTES.find(p => p.id === currentPalette);
+    const cur = document.getElementById('ap-theme-current'); if(cur) cur.textContent = pal ? pal.label : 'Custom';
+    const dot = document.getElementById('ap-theme-dot');
+    if(dot) dot.style.background = pal ? `linear-gradient(135deg,${pal.sw[0]},${pal.sw[1]},${pal.sw[2]})` : 'conic-gradient(#f87171,#fbbf24,#34d399,#60a5fa,#a78bfa,#f87171)';
+    const pf = document.getElementById('ap-perf-current'); if(pf) pf.textContent = performancePreset === 'lite' ? 'Lite' : 'Custom';
+}
 function syncAppearanceUI(){
+    apAccSync();
     document.querySelectorAll('#perf-segmented .segmented-btn').forEach(b=>{
         b.classList.toggle('active', b.dataset.value === performancePreset);
     });

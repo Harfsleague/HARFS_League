@@ -4977,3 +4977,22 @@ body .weird-card, body:not(.lite-mode) .weird-card{
     border:1px solid rgba(255,255,255,.09) !important; border-top-color:color-mix(in srgb,var(--primary) 34%,rgba(255,255,255,.12)) !important;
     box-shadow:0 16px 28px -10px rgba(0,0,0,.7), 0 0 18px -12px var(--primary-glow), inset 0 1px 0 rgba(255,255,255,.1), inset 0 -3px 6px -2px rgba(0,0,0,.3) !important;
 }
+
+
+/* =====================================================================================================
+   v175 — Appearance: one tidy list, drop-down rows for Theme and Performance
+   ===================================================================================================== */
+.ap-stack{ display:flex; flex-direction:column; gap:10px; }
+.ap-stack > .ap-card{ margin:0; }
+.ap-acc-head{ width:100%; }
+.ap-theme-dot{ flex:none; width:22px; height:22px; border-radius:50%; border:1.5px solid rgba(255,255,255,.35); box-shadow:0 0 10px -2px var(--primary-glow); margin-right:2px; }
+.ap-acc .lang-chevron{ transition:transform .45s cubic-bezier(.22,1,.36,1); }
+.ap-acc.open .lang-chevron{ transform:rotate(180deg); }
+.ap-acc-body{ display:grid; grid-template-rows:0fr; transition:grid-template-rows .55s cubic-bezier(.22,1,.36,1); }
+.ap-acc.open .ap-acc-body{ grid-template-rows:1fr; }
+.ap-acc-inner{ overflow:hidden; min-height:0; opacity:0; transform:translateY(-8px); transition:opacity .35s ease, transform .5s cubic-bezier(.22,1,.36,1); }
+.ap-acc.open .ap-acc-inner{ opacity:1; transform:none; padding-top:12px; }
+.ap-acc .palette-grid{ grid-template-columns:repeat(4,1fr); gap:10px 8px; }
+.ap-acc.open .palette-swatch{ animation:mpRise .45s cubic-bezier(.22,1,.36,1) both; }
+.ap-acc.open .palette-swatch:nth-child(4n+2){ animation-delay:.04s; } .ap-acc.open .palette-swatch:nth-child(4n+3){ animation-delay:.08s; } .ap-acc.open .palette-swatch:nth-child(4n){ animation-delay:.12s; }
+body.perf-no-anim .ap-acc-body, body.perf-no-anim .ap-acc-inner, body.perf-no-anim .ap-acc .lang-chevron{ transition:none; }
