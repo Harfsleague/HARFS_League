@@ -4942,9 +4942,13 @@ body:not(.hmini-top) .weird-top-fab{ z-index:60; }
 .hmini-cd::after, .hmini-cd.playing::after{ display:none !important; animation:none !important; }
 .cd-disc{
     background:
-        repeating-conic-gradient(from 3deg, rgba(255,255,255,.10) 0 .8deg, rgba(0,0,0,.10) .8deg 2.4deg),
-        conic-gradient(from 0deg, #f8fafc 0deg, #fde047 12deg, #f97316 24deg, #dc2626 36deg, #4b5563 52deg, #1e40af 70deg, #22d3ee 88deg, #ffffff 102deg, #3b82f6 116deg, #6d28d9 132deg,
-            #374151 150deg, #22c55e 170deg, #fde047 186deg, #ffffff 198deg, #06b6d4 214deg, #2563eb 232deg, #7c3aed 250deg, #ec4899 268deg, #ef4444 284deg, #f59e0b 300deg, #475569 320deg, #6366f1 340deg, #e0f2fe 352deg, #f8fafc 360deg);
+        radial-gradient(circle at 50% 50%, rgba(255,255,255,.16) 0 28%, rgba(255,255,255,0) 58%, rgba(0,0,0,.22) 100%),
+        repeating-radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 0 1.2px, rgba(0,0,0,.035) 1.4px 2.2px),
+        conic-gradient(from 8deg,
+            #1f232a 0deg, #2c4aa0 10deg, #6b3fa6 20deg, #c2453a 31deg, #e8903c 41deg, #f3d36e 52deg, #ffffff 62deg, #8fe3ea 72deg, #3d78d8 82deg,
+            #262b33 90deg, #3a5cc0 100deg, #1fb5c8 112deg, #f5f1d0 124deg, #f0b94a 136deg, #d8483a 150deg, #7a3a9a 164deg,
+            #232830 180deg, #5a3fa0 192deg, #2a8fb5 203deg, #7de3d6 214deg, #ffffff 228deg, #f6e08a 240deg, #e8803a 252deg, #b03a4a 262deg,
+            #20242b 270deg, #8a3a8f 282deg, #d0487a 294deg, #f2a04a 306deg, #f6e27c 316deg, #bfe9d8 326deg, #4fb0e0 338deg, #2b4fb0 350deg, #1f232a 360deg);
     box-shadow:inset 0 0 0 1px rgba(40,52,40,.85), inset 0 0 0 2px rgba(255,255,255,.10), 0 0 12px color-mix(in srgb,var(--primary) 22%,transparent), 0 4px 10px -3px rgba(0,0,0,.6);
 }
 /* the song cover sits in the silver ring around the hole, framed by the black ring of a real CD */
