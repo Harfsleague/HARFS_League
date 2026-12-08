@@ -2028,6 +2028,9 @@ function miniMusicExpand(){ mpSheetOpen(); }
 // ---- Hold a CD for 3 seconds: turn it over (cover side <-> mirror side) ----
 (function(){
     let timer = 0, x = 0, y = 0, held = false;
+    // the side the CD was left on survives closing the app
+    const restore = () => { try{ document.body.classList.toggle('cd-flipped', localStorage.getItem('harfs_cd_flipped') === '1'); }catch(_){} };
+    if(document.body) restore(); else document.addEventListener('DOMContentLoaded', restore);
     const cancel = () => { clearTimeout(timer); timer = 0; };
     document.addEventListener('pointerdown', e => {
         cancel(); held = false;
@@ -2036,7 +2039,7 @@ function miniMusicExpand(){ mpSheetOpen(); }
         timer = setTimeout(() => {
             held = true;
             if(cd.animate) cd.animate([{ scale:'1 1' }, { scale:'0 1' }, { scale:'1 1' }], { duration:600, easing:'ease-in-out' });
-            setTimeout(() => document.body.classList.toggle('cd-flipped'), 300);
+            setTimeout(() => { const on = document.body.classList.toggle('cd-flipped'); try{ localStorage.setItem('harfs_cd_flipped', on ? '1' : '0'); }catch(_){} }, 300);
             if(typeof haptic === 'function') haptic([12]);
         }, 3000);
     }, true);
