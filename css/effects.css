@@ -5111,3 +5111,7 @@ body.perf-no-anim .mq-t{ animation:none; transform:none; }
 /* turned over: the cover fills the whole disc */
 body.cd-flipped .cd-disc::before, body.cd-flipped .isl-cd .cd-disc::before{ inset:1px; }
 body.cd-flipped .isl-cd .cd-disc::after{ width:13px; height:13px; margin:-6.5px 0 0 -6.5px; }
+
+/* ===== Music player: the heart without a bubble around it ===== */
+body .mp-heart-only .react-chip.react-heart, body .mp-heart-only .react-chip.react-heart.mine{ background:transparent !important; border:0 !important; box-shadow:none !important; backdrop-filter:none; -webkit-backdrop-filter:none; }
+body .mp-heart-only .react-chip.react-heart::before, body .mp-heart-only .react-chip.react-heart::after{ display:none; }
