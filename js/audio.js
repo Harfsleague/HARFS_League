@@ -772,7 +772,8 @@ function mpLibMetaText(tracks){
     return (known === tracks.length && tracks.length) ? base + ' · ' + Math.max(1, Math.round(sum / 60)) + ' ' + mpLibT('min') : base;
 }
 function mpLibLoadDurations(tracks, token){
-    const upd = () => { if(token !== mpLibDurToken) return; const el = document.getElementById('mp-lib-meta'); if(el) el.textContent = mpLibMetaText(tracks); };
+    const upd = () => { if(token !== mpLibDurToken) return; const el = document.getElementById('mp-lib-meta'); if(el) el.textContent = mpLibMetaText(tracks);
+        const dd = mpLsGet(MP_DUR_KEY); document.querySelectorAll('#mp-lib-body .mp-lib-dur').forEach(s => { const n = dd[s.dataset.f]; if(n > 0) s.textContent = mpFmtTime(n); }); };
     const d = mpLsGet(MP_DUR_KEY); const todo = tracks.filter(t => !(d[t.file] > 0));
     if(!todo.length) return;
     let i = 0;
@@ -922,8 +923,8 @@ function renderMusicPage(){
         const sub = t.artist || mpLibT('unknown');
         const dots = `<button type="button" class="mp-lib-dots${mpEdCan(t) ? '' : ' ph'}" onclick="event.stopPropagation();mpLibRowMenu(${i},this)" aria-label="Song options"><i class="fas fa-ellipsis"></i></button>`;
         return `<div class="mp-lib-row${cur ? ' cur' : ''}${playing ? ' playing' : ''}" style="--i:${Math.min(i, 10)}" onclick="mpPlayFromQueue(${i})">
-            <span class="mp-lib-thumb${t.cover ? '' : ' no'}"${t.cover ? ` style="background-image:url('${q(t.cover)}')"` : ''}>${t.cover ? '' : '<i class="fas fa-music"></i>'}${playing ? '<span class="mp-lib-eq"><i></i><i></i><i></i></span>' : ''}</span>
-            <span class="mp-lib-rt"><span class="mp-lib-rn" dir="auto">${escapeHtml(t.title)}</span>${sub ? `<span class="mp-lib-ra" dir="auto">${escapeHtml(sub)}</span>` : ''}</span>${dots}
+            <span class="mp-lib-thumb${t.cover ? '' : ' no'}"${t.cover ? ` style="background-image:url('${q(t.cover)}')"` : ''}>${t.cover ? '' : '<i class="fas fa-music"></i>'}${playing ? '<span class="mp-lib-px pl-px"></span>' : ''}</span>
+            <span class="mp-lib-rt"><span class="mp-lib-rn" dir="auto">${escapeHtml(t.title)}</span>${sub ? `<span class="mp-lib-ra" dir="auto">${escapeHtml(sub)}</span>` : ''}</span><span class="mp-lib-dur" data-f="${escapeHtml(t.file)}">${mpLsGet(MP_DUR_KEY)[t.file] > 0 ? mpFmtTime(mpLsGet(MP_DUR_KEY)[t.file]) : ''}</span>${dots}
         </div>`; }).join('')}</div>`;
     const shuffleBtn = n => n ? `<button type="button" class="mp-lib-shuffle" onclick="mpLibShuffle()"><i class="fas fa-shuffle"></i><span>${escapeHtml(mpLibT('shuffle'))}</span></button>` : '';
     let tracks = all, html = '', title = mpLibT('title');
@@ -967,7 +968,8 @@ function renderMusicPage(){
     body.innerHTML = html;
     if(mpStageAnim){ mpStageAnim = false; body.dataset.dir = mpLibDir; body.classList.remove('mp-stage-in'); void body.offsetWidth; body.classList.add('mp-stage-in'); clearTimeout(body._t); body._t = setTimeout(() => body.classList.remove('mp-stage-in'), 1400); body.scrollTop = 0; }
     else if(keep) body.scrollTop = keep;
-    if(v.type === 'album'){ mpLibDurToken++; mpLibLoadDurations(tracks, mpLibDurToken); }
+    if(body.querySelector('.mp-lib-row')){ mpLibDurToken++; mpLibLoadDurations(tracks, mpLibDurToken); }
+    npxMountIn(body);
     mpLibMiniSync();
 }
 

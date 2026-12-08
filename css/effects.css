@@ -5048,3 +5048,14 @@ body.upd-ready #hero-prof::after, body.upd-ready #nav-settings::after{ content:'
 #season-history-list .mcm-team.is-loser{ opacity:.6; }
 #season-history-list .mcm-score{ display:flex; align-items:center; gap:7px; padding:7px 14px; border-radius:16px; font-size:1.3rem; font-weight:900; border:1px solid rgba(255,255,255,.1); box-shadow:inset 0 2px 8px rgba(0,0,0,.35); }
 #season-history-list .match-card-mini.hidden-by-filter{ display:none; }
+
+/* ===== Library rows: pixel equaliser on the cover + song length ===== */
+.mp-lib-px{ position:absolute; inset:0; background:rgba(5,10,22,.58); gap:2px; }
+.mp-lib-px .npx-cell{ width:5px; height:5px; }
+.mp-lib-thumb.no .mp-lib-px ~ i, .mp-lib-thumb.no:has(.mp-lib-px) > i{ visibility:hidden; }
+.mp-lib-dur{ flex:none; font-size:.68rem; font-weight:700; color:#94a3b8; font-variant-numeric:tabular-nums; direction:ltr; }
+
+/* ===== Music title: text only, centred in its capsule ===== */
+.mp-topbar .mp-topbar-title{ justify-content:center; gap:0; min-width:136px; min-height:42px; padding:6px 24px; }
+.mp-topbar .mp-topbar-title i{ display:none; }
+.mp-topbar #mp-header-title{ text-align:center; margin-right:-2.5px; }
