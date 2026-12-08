@@ -5104,7 +5104,10 @@ body.perf-no-anim .mq-t{ animation:none; transform:none; }
 .isl-cd .cd-disc::after{ width:7px; height:7px; margin:-3.5px 0 0 -3.5px; box-shadow:0 0 0 1.3px rgba(255,255,255,.9), 0 0 0 2.3px rgba(0,0,0,.3); }
 .isl-cd .cd-gloss{ -webkit-mask-image:radial-gradient(circle closest-side,transparent calc(100% - 9px),#000 calc(100% - 8px)); mask-image:radial-gradient(circle closest-side,transparent calc(100% - 9px),#000 calc(100% - 8px)); }
 
-/* ===== CD turned over: smaller cover, mirror rim stays around it ===== */
-body.cd-flipped .cd-disc::before, body.cd-flipped .isl-cd .cd-disc::before{ inset:6px; }
-body.cd-flipped .cd-gloss{ display:block; -webkit-mask-image:radial-gradient(circle closest-side,transparent calc(100% - 6px),#000 calc(100% - 5px)); mask-image:radial-gradient(circle closest-side,transparent calc(100% - 6px),#000 calc(100% - 5px)); }
-body.cd-flipped .cd-disc::after, body.cd-flipped .isl-cd .cd-disc::after{ width:11px; height:11px; margin:-5.5px 0 0 -5.5px; }
+
+/* ===== CD front: slightly smaller cover label, wider mirror area ===== */
+.cd-disc::before, .isl-cd .cd-disc::before{ inset:13.5px; }
+.cd-gloss, .isl-cd .cd-gloss{ -webkit-mask-image:radial-gradient(circle closest-side,transparent calc(100% - 10.5px),#000 calc(100% - 9.5px)); mask-image:radial-gradient(circle closest-side,transparent calc(100% - 10.5px),#000 calc(100% - 9.5px)); }
+/* turned over: the cover fills the whole disc */
+body.cd-flipped .cd-disc::before, body.cd-flipped .isl-cd .cd-disc::before{ inset:1px; }
+body.cd-flipped .isl-cd .cd-disc::after{ width:13px; height:13px; margin:-6.5px 0 0 -6.5px; }
