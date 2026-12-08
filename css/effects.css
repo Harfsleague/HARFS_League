@@ -4843,25 +4843,6 @@ body.perf-no-anim .pf-upd *{ animation:none !important; }
 
 
 /* =====================================================================================================
-   v168 — the top CD: no more blue ring pulse; a gramophone needle drops on it while a song plays and lifts when it stops
-   ===================================================================================================== */
-.hmini-cd.playing::after{ animation:none !important; }
-.hmini-cd{ overflow:visible; }
-.hmini-cd::after{
-    content:''; position:absolute; inset:auto; right:-3px; top:-5px; width:6px; height:30px; border:0; border-radius:3px; opacity:1; pointer-events:none; z-index:3;
-    background:
-        radial-gradient(circle at 50% 3px, #f1f5f9 0 2.6px, #64748b 3px, transparent 3.6px),
-        linear-gradient(90deg, rgba(255,255,255,.0) 0 38%, #cbd5e1 38% 62%, rgba(255,255,255,0) 62%) 0 5px / 100% 21px no-repeat,
-        linear-gradient(180deg,#e2e8f0,#94a3b8) 50% 100% / 5px 6px no-repeat;
-    filter:drop-shadow(0 2px 2px rgba(0,0,0,.55));
-    transform-origin:50% 3px; transform:rotate(-24deg);
-    transition:transform .85s cubic-bezier(.34,1.25,.5,1);
-}
-.hmini-cd.playing::after{ transform:rotate(21deg); }
-body.perf-no-anim .hmini-cd::after{ transition:none; }
-.isl-cd.playing::after{ animation:none !important; }
-
-/* =====================================================================================================
    v169 — ONE button material for the whole site: the half-3D glass of the Update / Back buttons
    (dark tinted glass · soft light from the top-left in the theme colour · thin lit top edge · soft drop shadow · springy press)
    ===================================================================================================== */
@@ -4907,30 +4888,6 @@ body .mp-submit-btn:active, body .confirm-btn-ok:active, body .mp-lib-shuffle:ac
 
 
 /* =====================================================================================================
-   v170 — the gramophone needle is its own element (not a child of the CD): it follows the song, lifts / swings back on a new song,
-   and fades in place without spinning or shrinking with the CD
-   ===================================================================================================== */
-.hmini-cd::after{ display:none !important; }
-.hmini-needle{
-    position:absolute; z-index:99; left:calc(var(--hm-cd-left,70%) + 41px); top:calc(var(--hm-cd-top,14px) - 5px); width:6px; height:30px; border-radius:3px; pointer-events:none;
-    background:
-        radial-gradient(circle at 50% 3px, #f1f5f9 0 2.6px, #64748b 3px, transparent 3.6px),
-        linear-gradient(90deg, rgba(255,255,255,0) 0 38%, #cbd5e1 38% 62%, rgba(255,255,255,0) 62%) 0 5px / 100% 21px no-repeat,
-        linear-gradient(180deg,#e2e8f0,#94a3b8) 50% 100% / 5px 6px no-repeat;
-    filter:drop-shadow(0 2px 2px rgba(0,0,0,.55));
-    transform-origin:50% 3px; transform:rotate(-24deg);
-    opacity:0; visibility:hidden;
-    transition:opacity .4s ease, visibility 0s linear .4s, left .5s cubic-bezier(.22,1,.36,1), top .5s cubic-bezier(.22,1,.36,1);
-}
-body.hmini-cd-on .hmini-needle{ opacity:1; visibility:visible; transition:opacity .55s ease .3s, visibility 0s, left .5s cubic-bezier(.22,1,.36,1), top .5s cubic-bezier(.22,1,.36,1); }
-.hmini-needle.snap, body.hmini-cd-on .hmini-needle.snap{ transition-property:opacity, visibility; }
-.hmini-needle.on{ transform:rotate(calc(10deg + var(--k,0) * 18deg)); }          /* from the outer groove to near the middle */
-.hmini-needle.on.lift{ transform:rotate(-24deg); }
-.hmini-needle.anim{ transition:transform .9s cubic-bezier(.34,1.2,.5,1), opacity .55s ease .3s, visibility 0s, left .5s cubic-bezier(.22,1,.36,1), top .5s cubic-bezier(.22,1,.36,1); }
-body:not(.hmini-top) .hmini-needle, body.game-fs .hmini-needle{ display:none !important; }
-body.perf-no-anim .hmini-needle{ transition:none !important; }
-
-/* =====================================================================================================
    v171 — the shared button glass takes its colour from the THEME (tinted by --primary, icons in the theme's light tint),
    so it reads blue on Ocean / white-blue, green on Emerald … instead of staying near-black
    ===================================================================================================== */
@@ -4952,7 +4909,7 @@ body .mp-lib-dots{ color:color-mix(in srgb,var(--header-text) 72%,transparent); 
 
 
 /* =====================================================================================================
-   v172 — Moments tiles in 3-D glass · Moments back-to-top · bigger list icons · needle stays on the rainbow part of the CD
+   v172 — Moments tiles in 3-D glass · Moments back-to-top · bigger list icons
    ===================================================================================================== */
 /* Moments tiles: same material as the buttons, deeper */
 body .weird-card, body:not(.lite-mode) .weird-card{
@@ -4976,6 +4933,43 @@ body:not(.hmini-top) .weird-top-fab{ z-index:60; }
 .mp-lib-cover > i{ font-size:3.6rem; }
 .mp-lib-cover-ic > i{ font-size:3rem; }
 .mp-lib-cover-ic > svg{ width:62px; height:62px; }
-/* needle: only across the rainbow ring of the CD (never onto the picture in its middle) */
-.hmini-needle.on{ transform:rotate(calc(3deg + var(--k,0) * 14deg)); }
-.hmini-needle.anim{ transition:transform .8s cubic-bezier(.45,.05,.25,1), opacity .55s ease .3s, visibility 0s, left .5s cubic-bezier(.22,1,.36,1), top .5s cubic-bezier(.22,1,.36,1); }
+
+
+/* =====================================================================================================
+   v173 — the top CD looks like a real CD (rainbow diffraction streaks, black ring, silver hub with the song cover) ·
+          darker buttons / Moments tiles: the theme is only a small halo, like the HARFS bubble
+   ===================================================================================================== */
+.hmini-cd::after, .hmini-cd.playing::after{ display:none !important; animation:none !important; }
+.cd-disc{
+    background:
+        repeating-conic-gradient(from 3deg, rgba(255,255,255,.10) 0 .8deg, rgba(0,0,0,.10) .8deg 2.4deg),
+        conic-gradient(from 0deg, #f8fafc 0deg, #fde047 12deg, #f97316 24deg, #dc2626 36deg, #4b5563 52deg, #1e40af 70deg, #22d3ee 88deg, #ffffff 102deg, #3b82f6 116deg, #6d28d9 132deg,
+            #374151 150deg, #22c55e 170deg, #fde047 186deg, #ffffff 198deg, #06b6d4 214deg, #2563eb 232deg, #7c3aed 250deg, #ec4899 268deg, #ef4444 284deg, #f59e0b 300deg, #475569 320deg, #6366f1 340deg, #e0f2fe 352deg, #f8fafc 360deg);
+    box-shadow:inset 0 0 0 1px rgba(40,52,40,.85), inset 0 0 0 2px rgba(255,255,255,.10), 0 0 12px color-mix(in srgb,var(--primary) 22%,transparent), 0 4px 10px -3px rgba(0,0,0,.6);
+}
+/* the song cover sits in the silver ring around the hole, framed by the black ring of a real CD */
+.cd-disc::before{
+    inset:12px;
+    background:var(--cv,none) center/cover no-repeat, radial-gradient(circle,#ffffff 0 38%,#e5e7eb 60%,#cbd5e1 100%);
+    box-shadow:0 0 0 .8px rgba(255,255,255,.75), 0 0 0 2.8px #05070b, 0 0 0 3.6px rgba(255,255,255,.12), inset 0 0 4px rgba(0,0,0,.35);
+}
+.cd-disc::after{ width:7px; height:7px; margin:-3.5px 0 0 -3.5px; background:#05070b; box-shadow:0 0 0 1.3px rgba(255,255,255,.9), 0 0 0 2.3px rgba(0,0,0,.3); }
+.cd-gloss{ background:conic-gradient(from 20deg,transparent 0 10%,rgba(255,255,255,.5) 15%,transparent 21% 60%,rgba(255,255,255,.35) 65%,transparent 71%); }
+.isl-cd .cd-disc::before{ inset:6px; box-shadow:0 0 0 .8px rgba(255,255,255,.75), 0 0 0 2.2px #05070b; }
+.isl-cd .cd-disc::after{ width:4px; height:4px; margin:-2px 0 0 -2px; box-shadow:0 0 0 1px rgba(255,255,255,.9); }
+
+/* Buttons: dark glass like the HARFS bubble; the theme is only a small halo */
+body{
+    --b3d-bg: color-mix(in srgb,var(--bg-mid) 90%,#040710);
+    --b3d-img: radial-gradient(130% 150% at 0% 0%,color-mix(in srgb,var(--primary) 13%,transparent),transparent 58%), linear-gradient(145deg,rgba(255,255,255,.07),transparent 52%,rgba(0,0,0,.26));
+    --b3d-border: 1px solid rgba(255,255,255,.09);
+    --b3d-top: color-mix(in srgb,var(--primary) 38%,rgba(255,255,255,.14));
+    --b3d-shadow: 0 8px 16px -6px rgba(0,0,0,.65), 0 0 12px -8px var(--primary-glow), inset 0 1px 0 rgba(255,255,255,.1);
+}
+/* Moments tiles: as dark as the Profile bubble */
+body .weird-card, body:not(.lite-mode) .weird-card{
+    background-color:color-mix(in srgb,var(--bg-mid) 90%,#040710) !important;
+    background-image:radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--primary) 12%,transparent),transparent 58%), linear-gradient(160deg,rgba(255,255,255,.07),transparent 45%,rgba(0,0,0,.28)) !important;
+    border:1px solid rgba(255,255,255,.09) !important; border-top-color:color-mix(in srgb,var(--primary) 34%,rgba(255,255,255,.12)) !important;
+    box-shadow:0 16px 28px -10px rgba(0,0,0,.7), 0 0 18px -12px var(--primary-glow), inset 0 1px 0 rgba(255,255,255,.1), inset 0 -3px 6px -2px rgba(0,0,0,.3) !important;
+}

@@ -1712,8 +1712,6 @@ function miniMusicPlace(){
             if(!document.body.classList.contains('hmini-cd-on')){ cd.classList.add('cd-snap'); clearTimeout(cd._snapT); cd._snapT = setTimeout(() => cd.classList.remove('cd-snap'), 1200); }
             cd.style.setProperty('--hm-cd-left', Math.round(Math.min(hv.right - hr.left + 10, hr.width - 52)) + 'px');
             cd.style.setProperty('--hm-cd-top', Math.round(hv.top - hr.top + (hv.height - 42) / 2) + 'px');
-            const nd = document.getElementById('hmini-needle');      // the gramophone needle is its own element: it follows the CD's place but not its spinning / shrinking
-            if(nd){ nd.style.setProperty('--hm-cd-left', cd.style.getPropertyValue('--hm-cd-left')); nd.style.setProperty('--hm-cd-top', cd.style.getPropertyValue('--hm-cd-top')); if(!document.body.classList.contains('hmini-cd-on')){ nd.classList.add('snap'); clearTimeout(nd._st); nd._st = setTimeout(() => nd.classList.remove('snap'), 1200); } }
         }
         return;
     }
@@ -1771,7 +1769,7 @@ function miniMusicRefresh(){
     const m = miniMusicEl(); if(!m) return;
     miniPosSync();
     const nav = document.getElementById('bottom-navigation');
-    if(nav && m.parentElement !== nav.parentElement){ nav.parentElement.appendChild(m); ['hmini-tabwrap','hmini-cd','hmini-needle'].forEach(id => { const e0 = document.getElementById(id); if(e0) nav.parentElement.appendChild(e0); }); }   // same stacking layer as the bar, so it can slide *under* it
+    if(nav && m.parentElement !== nav.parentElement){ nav.parentElement.appendChild(m); ['hmini-tabwrap','hmini-cd'].forEach(id => { const e0 = document.getElementById(id); if(e0) nav.parentElement.appendChild(e0); }); }   // same stacking layer as the bar, so it can slide *under* it
     const want = miniMusicWanted(), show = want && !miniHidden && !miniDirect;
     if(want) miniMusicPlace();
     document.body.classList.toggle('hmini-top', miniPos === 'top');
@@ -1806,23 +1804,6 @@ function miniMusicRestore(){ if(miniDirect){ if(typeof haptic === 'function') ha
 function miniMusicCoverUrl(){
     const cur = (bgMusic && bgMusic.src && typeof mpCurrentTrackInfo === 'function') ? mpCurrentTrackInfo() : null;
     return mpCoverOf(cur);
-}
-// gramophone needle: lowered on the record while a song plays and moving inwards with it; lifted when it stops;
-// when the song changes it lifts, swings back to the start of the record and lowers again
-let miniNeedleKey, miniNeedlePlaying = false, miniNeedleOffT = 0;
-function miniNeedleSync(playing, key){
-    const n = document.getElementById('hmini-needle'); if(!n) return;
-    const changed = miniNeedleKey !== undefined && !!key && key !== miniNeedleKey;
-    if(key) miniNeedleKey = key;
-    const anim = () => { n.classList.add('anim'); clearTimeout(n._at); n._at = setTimeout(() => n.classList.remove('anim'), 1700); };
-    if(playing){
-        clearTimeout(miniNeedleOffT); miniNeedleOffT = 0;                       // a song change reports "not playing" for a blink — that is not a stop
-        if(!miniNeedlePlaying){ miniNeedlePlaying = true; anim(); }
-        n.classList.add('on');
-        if(changed){ anim(); n.classList.add('lift'); clearTimeout(n._lt); n._lt = setTimeout(() => n.classList.remove('lift'), 600); }   // lift, swing back to the start of the record, lower again
-    } else if(miniNeedlePlaying && !miniNeedleOffT){
-        miniNeedleOffT = setTimeout(() => { miniNeedleOffT = 0; miniNeedlePlaying = false; anim(); n.classList.remove('on', 'lift'); }, 450);   // really stopped: lift away
-    }
 }
 function miniMusicSync(){
     const m = miniMusicEl(); if(!m) return;
@@ -1859,7 +1840,6 @@ function miniMusicSync(){
     if(cdb){
         miniSpin(document.getElementById('hmini-cd-disc'), playing);
         cdb.classList.toggle('playing', playing);
-        miniNeedleSync(playing, cur ? (cur.file || cur.title) : '');
         const cdd = document.getElementById('hmini-cd-disc'); if(cdd) cdd.style.setProperty('--cv', url ? `url('${url}')` : 'none');
         if(cdb._song !== undefined && cdb._song !== title){ cdb.classList.remove('bump'); void cdb.offsetWidth; cdb.classList.add('bump'); setTimeout(() => cdb.classList.remove('bump'), 520); }
         cdb._song = title;
@@ -1893,7 +1873,6 @@ function miniMusicPaint(k){
     f.style.transform = `scaleX(${k})`;
     if(f.parentElement) f.parentElement.style.setProperty('--k', k.toFixed(4));      // the little dot rides on the end of the bar
     const rf = document.getElementById('hmini-rfill'); if(rf) rf.style.transform = `scaleX(${k})`;
-    const nd = document.getElementById('hmini-needle'); if(nd) nd.style.setProperty('--k', k.toFixed(4));   // the needle walks towards the middle of the record as the song goes on
 }
 function miniMusicProgress(){
     if(!bgMusic || miniSeekDrag) return;
