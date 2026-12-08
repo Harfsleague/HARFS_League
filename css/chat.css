@@ -397,3 +397,15 @@ html.lite-mode .chat-msg.theirs .chat-bubble, html.lite-mode .chat-compose{ back
 @keyframes emojiL{ from{ transform:translateX(-70%); opacity:0; } }
 .chat-emoji-tabs button{ transition:transform .25s cubic-bezier(.34,1.56,.64,1), opacity .2s ease; }
 .chat-emoji-tabs button.on{ transform:scale(1.18); }
+
+/* ===== Emoji panel: leaves as smoothly as it arrives ===== */
+.chat-emoji.closing{ animation:emojiOut .22s ease-in both; pointer-events:none; }
+@keyframes emojiOut{ to{ opacity:0; transform:translateY(16px) scaleY(.88); } }
+
+/* ===== Hold a message: it sinks while held, the options spring in and fade out ===== */
+#chat-messages .chat-bubble{ user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+#chat-messages .chat-bubble.holding{ transform:scale(.95); transition:transform .45s ease; }
+.chat-pop.closing{ animation:popOut .18s ease-in both; pointer-events:none; }
+@keyframes popOut{ to{ opacity:0; transform:scale(.8) translateY(-6px); } }
+.chat-pop .chat-acts button{ animation:chatEmojiIn .3s cubic-bezier(.2,1.4,.4,1) both; animation-delay:120ms; }
+.chat-msg.sw-hit .chat-bubble{ box-shadow:0 0 0 2px var(--primary); }

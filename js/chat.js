@@ -369,10 +369,10 @@ function chatBubbleTap(ev, id){
     if(Date.now() - chatSwipeAt < 350) return;                                   // that was the end of a swipe
     if(ev.target.closest('a, video, audio, button, .chat-media, .chat-quote, .react-chip')) return;
     const sel = window.getSelection && window.getSelection(); if(sel && String(sel).length) return;   // the person is selecting text
-    chatTogglePop(id);
+    chatClosePop();
 }
 function chatClosePop(){
-    document.querySelectorAll('#chat-messages .chat-pop').forEach(p=>p.remove());
+    document.querySelectorAll('#chat-messages .chat-pop:not(.closing)').forEach(p=>{ p.classList.add('closing'); setTimeout(()=>p.remove(), 180); });
     chatNodes.forEach(n=>n.classList.remove('pop-open'));
     chatPopFor = null;
 }
@@ -419,7 +419,7 @@ async function chatReact(id, emoji){
     }
 }
 
-// ---------------- swipe a message to the left → reply ----------------
+// ---------------- swipe a message → reply (others: either way, own: left) ----------------
 let chatSw = null;
 (function chatSwipeInit(){
     const SHOW = 12, HIT = 58, MAX = 84;
@@ -435,13 +435,14 @@ let chatSw = null;
         const dx = e.clientX - chatSw.x, dy = e.clientY - chatSw.y;
         if(!chatSw.active){
             if(Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)){ chatSw = null; return; }          // a scroll, not a swipe
-            if(dx < -SHOW && Math.abs(dx) > Math.abs(dy) * 1.3){ chatSw.active = true; chatSw.b.style.transition = 'none'; chatClosePop(); }
+            const both = chatSw.row.classList.contains('theirs');
+            if((dx < -SHOW || (both && dx > SHOW)) && Math.abs(dx) > Math.abs(dy) * 1.3){ chatSw.dir = dx < 0 ? -1 : 1; chatSw.active = true; chatSw.b.style.transition = 'none'; chatClosePop(); }
             else return;
         }
-        const t = Math.max(-MAX, Math.min(0, dx));
+        const t = chatSw.dir * Math.max(0, Math.min(MAX, dx * chatSw.dir));
         chatSw.b.style.transform = `translateX(${t}px)`;
-        chatSw.row.style.setProperty('--sw', String(Math.min(1, -t / HIT)));
-        const hit = -t >= HIT;
+        chatSw.row.style.setProperty('--sw', String(Math.min(1, Math.abs(t) / HIT)));
+        const hit = Math.abs(t) >= HIT;
         if(hit !== chatSw.hit){ chatSw.hit = hit; chatSw.row.classList.toggle('sw-hit', hit); if(hit) haptic([10]); }
         if(e.cancelable) e.preventDefault();
     }, { capture:true, passive:false });
@@ -619,9 +620,13 @@ const CHAT_EMOJI_TABS = ["😀", "👋", "🐵", "🍇", "🌍", "🎃", "👓",
 let chatEmojiTab = 0;
 function chatToggleEmoji(force){
     const p = chatEl('chat-emoji'); if(!p) return;
-    const open = force === undefined ? p.hidden : force;
-    p.hidden = !open; chatEl('chat-emoji-btn').classList.toggle('on', open);
-    if(open) chatRenderEmoji();
+    const shown = !p.hidden && !p.classList.contains('closing');
+    const open = force === undefined ? !shown : !!force;
+    chatEl('chat-emoji-btn').classList.toggle('on', open);
+    if(!open && !shown) return;
+    clearTimeout(p._t); p.classList.toggle('closing', !open);
+    if(open){ p.hidden = false; chatRenderEmoji(); }
+    else p._t = setTimeout(() => { p.hidden = true; p.classList.remove('closing'); }, 220);
 }
 function chatRenderEmoji(){
     const p = chatEl('chat-emoji');
@@ -1416,3 +1421,24 @@ const _scheduleGameSync = ()=>{
 };
 if(document.readyState === 'complete') _scheduleGameSync();
 else window.addEventListener('load', _scheduleGameSync, { once:true });
+
+// ---------------- hold a message → reactions + options ----------------
+(function chatHoldInit(){
+    let timer = 0, x = 0, y = 0, held = false;
+    const cancel = () => { clearTimeout(timer); timer = 0; document.querySelectorAll('.chat-bubble.holding').forEach(b => b.classList.remove('holding')); };
+    document.addEventListener('pointerdown', e => {
+        cancel(); held = false;
+        const b = e.target.closest && e.target.closest('#chat-messages .chat-bubble');
+        if(!b || e.target.closest('video, audio, input, textarea') || (e.pointerType === 'mouse' && e.button !== 0)) return;
+        x = e.clientX; y = e.clientY; b.classList.add('holding');
+        timer = setTimeout(() => {
+            const id = b.closest('.chat-item').dataset.id;
+            cancel(); held = true; chatSw = null;
+            if(chatPopFor !== id){ chatTogglePop(id); haptic([12]); }
+        }, 450);
+    }, true);
+    document.addEventListener('pointermove', e => { if(timer && Math.hypot(e.clientX - x, e.clientY - y) > 10) cancel(); }, true);
+    ['pointerup','pointercancel'].forEach(n => document.addEventListener(n, cancel, true));
+    window.addEventListener('click', e => { if(held && e.target.closest('#chat-messages .chat-bubble')){ held = false; e.stopPropagation(); e.preventDefault(); } }, true);
+    document.addEventListener('contextmenu', e => { if(e.target.closest('#chat-messages .chat-bubble')) e.preventDefault(); });
+})();
