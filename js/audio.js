@@ -1046,15 +1046,18 @@ async function mpEdSave(){
 }
 
 // ---- the little bubble that opens from a ⋯ button ----
-function mpLibPopClose(){ const p = document.getElementById('mp-lib-pop'); if(!p) return; p.classList.remove('show'); setTimeout(() => p.remove(), 220); document.removeEventListener('pointerdown', mpLibPopOutside, true); }
-function mpLibPopOutside(e){ const p = document.getElementById('mp-lib-pop'); if(p && !p.contains(e.target)) mpLibPopClose(); }
+function mpLibPopClose(){ const p = document.getElementById('mp-lib-pop'); if(!p) return; p.classList.remove('show'); p.removeAttribute('id'); document.querySelectorAll('.pop-anchor').forEach(b => b.classList.remove('pop-anchor')); setTimeout(() => p.remove(), 220); document.removeEventListener('pointerdown', mpLibPopOutside, true); }
+function mpLibPopOutside(e){ const p = document.getElementById('mp-lib-pop'); if(p && !p.contains(e.target) && !e.target.closest('.pop-anchor')) mpLibPopClose(); }
 function mpLibPopOpen(btn, label, fn){
+    const again = btn && btn.classList.contains('pop-anchor');   // second tap on the same dots = close
     mpLibPopClose();
+    if(again) return;
     const lib = document.getElementById('mp-lib'); if(!lib || !btn) return;
     const pop = document.createElement('div'); pop.id = 'mp-lib-pop'; pop.className = 'mp-lib-pop';
     pop.innerHTML = `<button type="button"><i class="fas fa-pen"></i><span>${escapeHtml(label)}</span></button>`;
     pop.firstChild.onclick = e => { e.stopPropagation(); mpLibPopClose(); fn(); };
     lib.appendChild(pop);
+    btn.classList.add('pop-anchor');
     const r = btn.getBoundingClientRect(), lr = lib.getBoundingClientRect(), pw = pop.offsetWidth || 130;
     const left = Math.max(8, Math.min(lr.width - pw - 8, r.left - lr.left));
     pop.style.left = left + 'px'; pop.style.top = Math.min(lr.height - 60, r.bottom - lr.top + 6) + 'px';
@@ -2032,4 +2035,26 @@ function miniMusicExpand(){ mpSheetOpen(); }
     window.addEventListener('resize', () => { if(miniMusicEl()?.classList.contains('show')) miniMusicPlace(); });
     document.addEventListener('DOMContentLoaded', () => setTimeout(miniMusicRefresh, 400));
     setTimeout(miniMusicRefresh, 900);
+})();
+
+// ---- Hold a CD for 3 seconds: turn it over (cover side <-> mirror side) ----
+(function(){
+    let timer = 0, x = 0, y = 0, held = false;
+    const cancel = () => { clearTimeout(timer); timer = 0; };
+    document.addEventListener('pointerdown', e => {
+        cancel(); held = false;
+        const cd = e.target.closest && e.target.closest('.hmini-cd, .isl-cd'); if(!cd) return;
+        x = e.clientX; y = e.clientY;
+        timer = setTimeout(() => {
+            held = true;
+            if(cd.animate) cd.animate([{ scale:'1 1' }, { scale:'0 1' }, { scale:'1 1' }], { duration:600, easing:'ease-in-out' });
+            setTimeout(() => document.body.classList.toggle('cd-flipped'), 300);
+            if(typeof haptic === 'function') haptic([12]);
+        }, 3000);
+    }, true);
+    document.addEventListener('pointermove', e => { if(timer && Math.hypot(e.clientX - x, e.clientY - y) > 12) cancel(); }, true);
+    ['pointerup','pointercancel'].forEach(n => document.addEventListener(n, cancel, true));
+    // the release after a hold must not also count as a tap
+    window.addEventListener('click', e => { if(held && e.target.closest('.hmini-cd, .isl-cd')){ held = false; e.stopPropagation(); e.preventDefault(); } }, true);
+    document.addEventListener('contextmenu', e => { if(e.target.closest('.hmini-cd, .isl-cd')) e.preventDefault(); });
 })();
