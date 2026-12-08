@@ -5087,3 +5087,24 @@ body.cd-flipped .cd-disc::before{ inset:1px; box-shadow:inset 0 0 0 1px rgba(255
 body.cd-flipped .cd-disc::after{ width:13px; height:13px; margin:-6.5px 0 0 -6.5px; box-shadow:0 0 0 1px rgba(255,255,255,.5); }
 body.cd-flipped .isl-cd .cd-disc::after{ width:8px; height:8px; margin:-4px 0 0 -4px; }
 body.cd-flipped .cd-gloss{ display:none; }
+
+/* ===== Long song names: endless ticker with soft edges ===== */
+.mq-box{ overflow:hidden !important; text-overflow:clip !important; white-space:nowrap !important; direction:ltr !important; text-align:left !important; justify-content:flex-start !important;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent); mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent); }
+.mq-box #hmini-rtitle{ transform:none !important; animation:none !important; }
+.mq-t{ display:inline-block; width:max-content; padding-left:40px; unicode-bidi:isolate; animation:mqRun 10s linear infinite; }
+.mq-t::after{ content:attr(data-mq); padding-left:40px; unicode-bidi:isolate; }
+@keyframes mqRun{ from{ transform:translateX(-50%); } to{ transform:translateX(0); } }
+body.perf-no-anim .mq-t{ animation:none; transform:none; }
+
+/* ===== Magazine CD = the home CD, drawn at the same proportions and scaled down ===== */
+.isl-cd{ width:30px; height:30px; margin-top:-15px; }
+.isl-cd .cd-disc, .isl-cd .cd-gloss{ inset:auto; left:-7px; top:-7px; width:44px; height:44px; scale:.682; }
+.isl-cd .cd-disc::before{ inset:12px; box-shadow:0 0 0 .8px rgba(255,255,255,.75), 0 0 0 2.8px #05070b, 0 0 0 3.6px rgba(255,255,255,.12), inset 0 0 4px rgba(0,0,0,.35); }
+.isl-cd .cd-disc::after{ width:7px; height:7px; margin:-3.5px 0 0 -3.5px; box-shadow:0 0 0 1.3px rgba(255,255,255,.9), 0 0 0 2.3px rgba(0,0,0,.3); }
+.isl-cd .cd-gloss{ -webkit-mask-image:radial-gradient(circle closest-side,transparent calc(100% - 9px),#000 calc(100% - 8px)); mask-image:radial-gradient(circle closest-side,transparent calc(100% - 9px),#000 calc(100% - 8px)); }
+
+/* ===== CD turned over: smaller cover, mirror rim stays around it ===== */
+body.cd-flipped .cd-disc::before, body.cd-flipped .isl-cd .cd-disc::before{ inset:6px; }
+body.cd-flipped .cd-gloss{ display:block; -webkit-mask-image:radial-gradient(circle closest-side,transparent calc(100% - 6px),#000 calc(100% - 5px)); mask-image:radial-gradient(circle closest-side,transparent calc(100% - 6px),#000 calc(100% - 5px)); }
+body.cd-flipped .cd-disc::after, body.cd-flipped .isl-cd .cd-disc::after{ width:11px; height:11px; margin:-5.5px 0 0 -5.5px; }

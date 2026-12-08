@@ -1855,19 +1855,7 @@ function miniMusicSync(){
 }
 // the song name inside the round player: centred when it fits, otherwise it slides back and forth so the whole name can be read
 function miniMusicOrbTitle(title){
-    const el = document.getElementById('hmini-rtitle'); if(!el) return;
-    if(el._t !== title){
-        el._t = title; el.textContent = title; el.classList.remove('scroll'); el.style.removeProperty('--hr-from'); el.style.removeProperty('--hr-to');
-        requestAnimationFrame(() => {
-            const box = el.parentElement, ov = Math.ceil(el.scrollWidth - (box ? box.clientWidth : 0));
-            if(ov > 2){
-                const rtl = /[\u0590-\u08FF]/.test(title);
-                el.style.setProperty('--hr-from', (rtl ? -ov : 0) + 'px'); el.style.setProperty('--hr-to', (rtl ? 0 : -ov) + 'px');
-                el.style.setProperty('--hr-dur', Math.max(4, ov / 14 + 2.5).toFixed(1) + 's');
-                el.classList.add('scroll');
-            }
-        });
-    }
+    const el = document.getElementById('hmini-rtitle'); if(el && el.textContent !== title) el.textContent = title;
 }
 function miniMusicOrbTap(){
     const rb = document.getElementById('hmini-restore');
@@ -2057,4 +2045,34 @@ function miniMusicExpand(){ mpSheetOpen(); }
     // the release after a hold must not also count as a tap
     window.addEventListener('click', e => { if(held && e.target.closest('.hmini-cd, .isl-cd')){ held = false; e.stopPropagation(); e.preventDefault(); } }, true);
     document.addEventListener('contextmenu', e => { if(e.target.closest('.hmini-cd, .isl-cd')) e.preventDefault(); });
+})();
+
+// ---- Long song names: a slow, endless ticker (moves right, comes back in from the left) ----
+(function(){
+    const watch = (id, useParent) => {
+        const el = document.getElementById(id); if(!el) return;
+        const box = useParent ? el.parentElement : el;
+        let last = '';
+        const opts = { childList:true, characterData:true, subtree:true };
+        const fit = () => {
+            const text = el.textContent, w = box.clientWidth, key = text + '|' + w;
+            if(!w || (key === last && (el.querySelector('.mq-t') || !box.classList.contains('mq-box')))) return;
+            last = key; mo.disconnect();
+            box.classList.remove('mq-box'); el.textContent = text;
+            if(el.scrollWidth > w + 2){
+                const s = document.createElement('span'); s.className = 'mq-t'; s.dataset.mq = text; s.textContent = text;
+                el.textContent = ''; el.appendChild(s); box.classList.add('mq-box');
+                const dur = (s.scrollWidth / 2) / 26;                       // about 26px per second
+                s.style.animationDuration = dur + 's';
+                s.style.animationDelay = -((performance.now() / 1000) % dur) + 's';   // a redraw does not restart the loop
+            }
+            mo.observe(el, opts);
+        };
+        const mo = new MutationObserver(fit);
+        mo.observe(el, opts);
+        if(window.ResizeObserver) new ResizeObserver(fit).observe(box);
+        fit();
+    };
+    const start = () => { watch('mp-now-title'); watch('hmini-title'); watch('hmini-rtitle', true); };
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
