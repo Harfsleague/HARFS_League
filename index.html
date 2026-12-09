@@ -1257,7 +1257,7 @@
                     <button class="chat-jump" id="chat-jump" onclick="chatScrollBottom(true)" hidden><i class="fas fa-chevron-down"></i><b id="chat-jump-n"></b></button>
                 </div>
                 <div class="chat-compose">
-                    <div class="chat-chip" id="chat-replybar" hidden><span><i class="fas fa-reply"></i> <b id="chat-reply-name"></b> <em id="chat-reply-text"></em></span><button type="button" onclick="chatCancelReply()" aria-label="Cancel"><i class="fas fa-xmark"></i></button></div>
+                    <div class="chat-chip" id="chat-replybar" hidden><img class="chat-reply-thumb" id="chat-reply-thumb" alt="" hidden><span><i class="fas fa-reply"></i> <b id="chat-reply-name"></b> <em id="chat-reply-text"></em></span><button type="button" onclick="chatCancelReply()" aria-label="Cancel"><i class="fas fa-xmark"></i></button></div>
                     <div class="chat-chip chat-attach" id="chat-attachbar" hidden></div>
                     <div class="chat-progress" id="chat-progress" hidden><span id="chat-progress-bar"></span></div>
                     <div class="chat-rec" id="chat-rec" hidden>
@@ -1266,6 +1266,11 @@
                         <button type="button" class="chat-send" onclick="chatRecSend()" aria-label="Send voice"><i class="fas fa-paper-plane"></i></button>
                     </div>
                     <div class="chat-emoji" id="chat-emoji" hidden></div>
+                    <div class="chat-emoji-sw" id="chat-emoji-sw" data-mode="emoji" hidden>
+                        <span class="chat-sw-hl"></span>
+                        <button type="button" data-m="emoji" onclick="chatEmojiSetMode('emoji')"><i class="far fa-face-smile"></i><span>Emoji</span></button>
+                        <button type="button" data-m="gif" onclick="chatEmojiSetMode('gif')"><i class="fas fa-film"></i><span>GIF</span></button>
+                    </div>
                     <div class="chat-mention-pop" id="chat-mention-pop" hidden></div>
                     <div class="chat-row" id="chat-row">
                         <button type="button" class="chat-icon-btn" id="chat-emoji-btn" onclick="chatToggleEmoji()" aria-label="Emoji"><i class="far fa-face-smile"></i></button>

@@ -284,7 +284,10 @@ function renderWeirdEventsNow(){
                     <div class="weird-card-date">
                         <i class="far fa-calendar-alt"></i>${dt.date} · ${dt.time}
                     </div>
-                    ${ev.pinned?'<div class="weird-pin-badge"><i class="fas fa-thumbtack"></i> Pinned</div>':''}
+                    <div class="weird-top-r">
+                        ${ev.pinned?'<div class="weird-pin-badge"><i class="fas fa-thumbtack"></i> Pinned</div>':''}
+                        <button type="button" class="weird-reply-btn" onclick="chatReplyToMoment(${ev.id})" title="Reply in chat" aria-label="Reply in chat"><i class="fas fa-reply"></i></button>
+                    </div>
                 </div>
                 <div class="weird-card-row">
                     ${mediaCol}

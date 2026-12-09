@@ -416,3 +416,70 @@ html.lite-mode .chat-msg.theirs .chat-bubble, html.lite-mode .chat-compose{ back
 .chat-wall.under .chat-jump{ margin-bottom:var(--compose-h,64px); z-index:6; }
 /* the small round buttons stay readable over passing messages */
 .chat-wall.under .chat-compose .chat-row > button:not(.chat-send){ -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); border-radius:50%; background-color:rgba(10,14,26,.55); }
+
+
+/* ===== v189 — liquid glass for the round composer buttons, the back-to-bottom button and the Emoji | GIF bubbles =====
+   (the composer bar itself has no glass strip behind it any more: only the message field and these small bubbles are glass) */
+body:not(.lite-mode):not(.perf-no-blur) #chat-screen :is(.chat-icon-btn, .chat-jump, .chat-emoji-sw){
+    background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 45%,rgba(255,255,255,.1)) !important;
+    -webkit-backdrop-filter:blur(14px) saturate(180%); backdrop-filter:blur(14px) saturate(180%);
+    border:1px solid rgba(255,255,255,.2) !important; border-top-color:rgba(255,255,255,.42) !important;
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.3), inset 0 -6px 12px -8px rgba(255,255,255,.25), 0 8px 20px -10px rgba(0,0,0,.8) !important;
+}
+body:not(.lite-mode):not(.perf-no-blur) #chat-screen .chat-icon-btn.on{
+    background:linear-gradient(135deg,color-mix(in srgb,var(--primary) 55%,rgba(255,255,255,.2)),color-mix(in srgb,var(--primary) 18%,rgba(255,255,255,.04)) 55%,color-mix(in srgb,var(--primary) 32%,rgba(255,255,255,.1))) !important;
+}
+body:not(.lite-mode):not(.perf-no-blur) #chat-screen .chat-icon-btn.on i{ color:#fff !important; }
+#chat-screen .chat-jump{ color:var(--primary); }
+
+/* ===== Emoji panel: two pages (emoji, GIF) that slide, switched by two bubbles underneath ===== */
+.chat-emoji-pages{ display:flex; width:200%; transition:transform .42s cubic-bezier(.22,1,.36,1); will-change:transform; }
+.chat-emoji-pages[data-mode="gif"]{ transform:translateX(-50%); }
+.chat-emoji-page{ width:50%; flex:none; min-width:0; display:flex; flex-direction:column; }
+.chat-emoji-pages[data-mode="gif"] .chat-emoji-page:first-child, .chat-emoji-pages:not([data-mode="gif"]) .chat-gif-page{ pointer-events:none; }
+.chat-emoji-sw{ position:relative; align-self:center; display:flex; gap:2px; padding:4px; border-radius:999px; width:max-content;
+    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); transform-origin:bottom center; animation:chatEmojiPanel .24s cubic-bezier(.22,1,.36,1) both; }
+.chat-emoji-sw[hidden]{ display:none; }
+.chat-emoji-sw.closing{ animation:emojiOut .22s ease-in both; pointer-events:none; }
+.chat-emoji-sw button{ position:relative; z-index:1; display:flex; align-items:center; justify-content:center; gap:6px; min-width:84px; padding:7px 14px; border:none; background:none; border-radius:999px;
+    color:#cbd5e1; font-family:inherit; font-size:.74rem; font-weight:800; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:color .3s ease, transform .15s ease; }
+.chat-emoji-sw button:active{ transform:scale(.94); }
+.chat-emoji-sw[data-mode="emoji"] button[data-m="emoji"], .chat-emoji-sw[data-mode="gif"] button[data-m="gif"]{ color:#fff; }
+.chat-sw-hl{ position:absolute; z-index:0; top:4px; bottom:4px; left:4px; width:calc(50% - 5px); border-radius:999px; pointer-events:none;
+    background:linear-gradient(135deg,color-mix(in srgb,var(--primary) 62%,rgba(255,255,255,.2)),color-mix(in srgb,var(--primary) 30%,rgba(0,0,0,.2)));
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.4), 0 4px 14px -4px var(--primary-glow,rgba(0,0,0,.5));
+    transition:transform .42s cubic-bezier(.34,1.4,.5,1); }
+.chat-emoji-sw[data-mode="gif"] .chat-sw-hl{ transform:translateX(calc(100% + 2px)); }
+@media (prefers-reduced-motion:reduce){ .chat-emoji-pages, .chat-sw-hl{ transition-duration:.01s; } .chat-emoji-sw{ animation:none; } }
+
+/* ===== GIF page ===== */
+.chat-gif-head{ display:flex; align-items:center; justify-content:space-between; height:37px; padding:0 10px 0 14px; border-bottom:1px solid rgba(255,255,255,.08); font-size:.74rem; color:#cbd5e1; }
+.chat-gif-add{ width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--primary); font-size:.8rem;
+    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16); transition:transform .15s ease; }
+.chat-gif-add:active{ transform:scale(.88); }
+.chat-gif-grid{ height:190px; overflow-y:auto; display:grid; grid-template-columns:repeat(3,1fr); grid-auto-rows:78px; gap:5px; padding:6px; align-content:start; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.chat-gif-grid::-webkit-scrollbar{ display:none; }
+.chat-gif-tile{ padding:0; border:none; border-radius:10px; overflow:hidden; background:rgba(255,255,255,.06); cursor:pointer; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; transition:transform .15s ease; animation:chatEmojiIn .28s cubic-bezier(.2,1.2,.4,1) both; }
+.chat-gif-tile:active{ transform:scale(.94); }
+.chat-gif-tile img{ width:100%; height:100%; object-fit:cover; display:block; pointer-events:none; }
+.chat-gif-empty{ grid-column:1 / -1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; height:170px; padding:0 22px; text-align:center; color:#94a3b8; font-size:.72rem; line-height:1.6; }
+.chat-gif-empty i{ font-size:1.6rem; opacity:.55; }
+
+/* ===== quote cards: a Moment / the magazine / a comment, with picture + text ===== */
+.chat-xquote{ flex-direction:row; align-items:center; gap:8px; cursor:pointer; }
+.chat-xquote .cq-thumb{ flex:none; width:40px; height:40px; border-radius:8px; overflow:hidden; background:rgba(255,255,255,.08); }
+.chat-xquote .cq-thumb[hidden]{ display:none; }
+.chat-xquote .cq-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+.chat-xquote .cq-body{ min-width:0; display:flex; flex-direction:column; }
+.chat-xquote .cq-body span{ max-width:190px; }
+.chat-reply-thumb{ flex:none; width:34px; height:34px; border-radius:8px; object-fit:cover; background:rgba(255,255,255,.08); }
+.chat-reply-thumb[hidden]{ display:none; }
+#chat-replybar > span{ flex:1; }
+
+/* ===== reply button on a Moment (top right of the card) and the chat button under a magazine comment ===== */
+.weird-top-r{ display:flex; align-items:center; gap:8px; margin-inline-start:auto; }
+.weird-reply-btn{ width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:.78rem; color:var(--primary);
+    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16); -webkit-tap-highlight-color:transparent; transition:transform .15s ease, background .2s ease; }
+.weird-reply-btn:active{ transform:scale(.86); background:rgba(255,255,255,.16); }
+body:not(.lite-mode):not(.perf-no-blur) .weird-reply-btn{ -webkit-backdrop-filter:blur(10px) saturate(160%); backdrop-filter:blur(10px) saturate(160%); }
+.mag-c-acts button.mag-c-chat:active{ color:var(--primary); }

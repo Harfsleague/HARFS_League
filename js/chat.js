@@ -38,6 +38,8 @@ let chatEditing = null;           // own message being edited (the composer is i
 let chatDraftHold = '';           // what was typed before the edit started — put back afterwards
 const chatMentionSeen = new Set();// messages that already raised a "mentioned you" banner
 let chatRec = null;               // { rec, stream, chunks, t0, timer, cancelled }
+let chatQuoteDraft = null;        // {k:'m'|'c', a, b} — a Moment / a magazine comment the next message answers (see chatNorm)
+let chatEmojiMode = 'emoji';      // which page of the emoji panel is showing: 'emoji' | 'gif'
 let chatRenderedOnce = false;     // false until the first full render → later (new) bubbles spring in, the first screenful fades up
 
 function chatEl(id){ return document.getElementById(id); }
@@ -130,7 +132,7 @@ async function chatPoll(){
 // logged out (or switched account): forget everything about the previous account
 function chatReset(){
     if(!chatLoaded && !chatUnread && !chatSeenVersion) return;
-    chatMsgs = []; chatLoaded = false; chatSeenVersion = ''; chatReadTs = 0; chatReply = null; chatEditing = null; chatMentionSeen.clear();
+    chatMsgs = []; chatLoaded = false; chatSeenVersion = ''; chatReadTs = 0; chatReply = null; chatQuoteDraft = null; chatQuoteBarClear(); chatEditing = null; chatMentionSeen.clear();
     chatNodes.clear(); chatRenderedOnce = false; const box = chatEl('chat-messages'); if(box) box.innerHTML = '';
     chatBlobsForget(); chatReacts = {}; chatReadAtOpen = null;
     chatSetUnread(0);
@@ -151,7 +153,7 @@ async function chatLoad(){
     chatSeenVersion = d.v;
     const nearBottom = chatIsNearBottom();
     const before = chatMsgs.length ? chatMsgs[chatMsgs.length-1].ts : 0;
-    chatMsgs = (d.messages || []).slice();
+    chatMsgs = (d.messages || []).map(chatNorm);
     chatReacts = d.reactions || {};
     chatLoaded = true;
     chatRender();
@@ -163,7 +165,7 @@ async function chatLoad(){
 }
 function chatMerge(list){
     const byId = new Map(chatMsgs.map(m=>[m.id,m]));
-    list.forEach(m=>byId.set(m.id,m));
+    list.forEach(m=>byId.set(m.id, chatNorm(m)));
     chatMsgs = [...byId.values()].sort((a,b)=> a.id < b.id ? -1 : 1);
 }
 
@@ -216,8 +218,140 @@ function chatMentionsMe(m){
 function chatTextHtml(m){ return m.x ? chatLinkify(chatMentionize(escapeHtml(m.x))) : ''; }
 function chatMetaHtml(m){ return (m.ed ? '<span class="chat-edited">edited</span>' : '') + chatTime(m.ts); }
 function chatLinkify(escaped){ return escaped.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>'); }
+
+// ---------------- quotes of a Moment / a magazine comment ----------------
+// The Worker only knows "reply to a chat message", so what a message answers (a Moment, or the magazine / a comment of it) rides at the very
+// END of the text as a tiny token — "[[q:m:<momentId>]]" or "[[q:c:<issueKey>:<parentCommentId>]]". chatNorm() cuts it off again
+// (m.xq keeps it), the bubble shows a quote card (picture + text) built from the live data, and edits put it back.
+const CHAT_QRE = /\s*\[\[q:(m|c):([^\]:\s]{1,60})(?::([^\]:\s]{0,60}))?\]\]\s*$/;
+function chatQuoteToken(q){ return `[[q:${q.k}:${q.a}${q.k === 'c' ? ':' + (q.b || '') : ''}]]`; }
+function chatNorm(m){
+    if(m && typeof m.x === 'string'){
+        const r = CHAT_QRE.exec(m.x);
+        if(r){ m.xq = { k:r[1], a:r[2], b:r[3] || '' }; m.x = m.x.slice(0, r.index); }
+    }
+    if(m && m.xq === undefined) m.xq = null;
+    return m;
+}
+function chatWithQuote(text, q){ q = q === undefined ? chatQuoteDraft : q; return q ? (text ? text + '\n' : '') + chatQuoteToken(q) : text; }
+function chatMaxText(){
+    const q = chatEditing ? chatEditing.xq : chatQuoteDraft;
+    return CHAT_MAX_TEXT - (q ? chatQuoteToken(q).length + 1 : 0);
+}
+function chatApplyMax(){ const i = chatEl('chat-input'); if(i) i.maxLength = chatMaxText(); }
+const chatPlain = html => { try{ return (new DOMParser().parseFromString(String(html || ''), 'text/html').body.textContent || '').replace(/\s+/g, ' ').trim(); }catch(e){ return ''; } };
+
+const chatInfoMemo = new Map();                   // key -> { t, p } so a screenful of quotes asks the data once
+function chatMemo(key, ms, make){
+    const hit = chatInfoMemo.get(key);
+    if(hit && Date.now() - hit.t < ms) return hit.p;
+    const p = Promise.resolve().then(make); p.catch(() => chatInfoMemo.delete(key));
+    chatInfoMemo.set(key, { t:Date.now(), p });
+    return p;
+}
+async function chatMomentInfo(id){
+    return chatMemo('m:' + id, 60000, async () => {
+        const label = '⭐ لحظهٔ طلایی';
+        let evs = (typeof weirdEvents !== 'undefined' && weirdEvents) || [];
+        if(!evs.length && typeof loadWeirdEventsFromGitHub === 'function'){ try{ evs = await loadWeirdEventsFromGitHub() || []; }catch(e){} }
+        const ev = evs.find(e => String(e.id) === String(id));
+        if(!ev) return { label, text:'این لحظه دیگر در دسترس نیست' };
+        const media = getMomentMedia(ev), vis = media.find(x => x.type !== 'audio');
+        let img = '';
+        if(vis){
+            const v = vis.thumb || (vis.type === 'image' ? vis.src : null);
+            try{ img = (typeof v === 'string' && v.startsWith('HENC1:')) ? await momentResolveOne(v) : (v || ''); }catch(e){}
+        }
+        return { label, text: chatPlain(ev.text).slice(0, 140) || (vis ? '📷' : ''), img };
+    });
+}
+async function chatMagazineIssue(key){
+    let arr = (typeof magazineArchive !== 'undefined' && magazineArchive.length) ? magazineArchive : null;
+    const find = a => (a || []).find(i => magIssueKey(i) === key);
+    if(find(arr)) return find(arr);
+    try{ const c = await idbGet('magazineArchive', 'v'); if(find(c)) return find(c); }catch(e){}
+    try{
+        const r = await fetch(`${GITHUB_IMAGE_BASE_URL}${GITHUB_MAGAZINE_FILE}?cachebust=${Date.now()}`);
+        if(r.ok){ const d = await r.json(); return find(Array.isArray(d) ? d : [d]); }
+    }catch(e){}
+    return null;
+}
+async function chatMagazineInfo(key){
+    return chatMemo('g:' + key, 300000, async () => {
+        const issue = await chatMagazineIssue(key);
+        if(!issue) return { label:'📰 HARFS WEEKLY', text:'این شماره در دسترس نیست' };
+        const cover = `${GITHUB_IMAGE_BASE_URL}${issue.coverImage || DEFAULT_MAGAZINE_COVER}?v=${issue.issueDate}`;
+        return { label:`📰 HARFS WEEKLY · شمارهٔ ${issue.issueNumber ?? ''}`, text: issue.issueTitle || issue.coverSubtitle || '', img: cover };
+    });
+}
+async function chatCommentInfo(key, id){
+    const list = await chatMemo('cl:' + key, 45000, async () => (await chatApi('/comments?issue=' + encodeURIComponent(key))).comments || []);
+    const c = list.find(x => x.id === id);
+    if(!c || c.deleted) return { label:'📰 نظر مجله', text:'این نظر حذف شد' };
+    return { label:'📰 ' + (TEAM_DISPLAY_NAMES[c.team] || c.team), text: String(c.text || '').slice(0, 140) || (c.gif ? 'GIF' : ''), imgAuth: c.gif ? c.gif.url : '' };
+}
+async function chatQuoteInfo(q){
+    try{
+        if(q.k === 'm') return await chatMomentInfo(q.a);
+        return q.b ? await chatCommentInfo(q.a, q.b) : await chatMagazineInfo(q.a);
+    }catch(e){ return { label: q.k === 'm' ? '⭐ لحظهٔ طلایی' : '📰 HARFS WEEKLY', text:'' }; }
+}
+function chatXQuoteHtml(q){
+    return `<div class="chat-quote chat-xquote" data-xq="${escapeHtml(chatQuoteToken(q))}" onclick="event.stopPropagation();chatXQuoteOpen('${q.k}','${escapeHtml(q.a)}')"><div class="cq-thumb" hidden><img alt=""></div><div class="cq-body"><b></b><span dir="auto"></span></div></div>`;
+}
+function chatPaintInfo(box, info){
+    if(!box) return;
+    const b = box.querySelector('b'), sp = box.querySelector('span'), th = box.querySelector('.cq-thumb'), im = th && th.querySelector('img');
+    if(b) b.textContent = info.label || ''; if(sp) sp.textContent = info.text || '';
+    if(th && im){
+        if(info.img){ im.src = info.img; th.hidden = false; }
+        else if(info.imgAuth){ harfsAuthImg(im, info.imgAuth); th.hidden = false; }
+        else th.hidden = true;
+    }
+}
+function chatXQuoteFill(node, q){
+    const box = node.querySelector('.chat-xquote'); if(!box) return;
+    box.querySelector('b').textContent = q.k === 'm' ? '⭐ لحظهٔ طلایی' : '📰 HARFS WEEKLY';
+    chatQuoteInfo(q).then(info => chatPaintInfo(box, info));
+}
+function chatXQuoteOpen(k, a){
+    if(k === 'm'){ navigate('weird'); return; }
+    chatMagazineIssue(a).then(issue => {
+        if(typeof magazineArchive !== 'undefined' && issue){ const i = magazineArchive.findIndex(x => magIssueKey(x) === a); if(i >= 0) magazineIssueIdx = i; }
+        if(typeof openMagazinePanel === 'function') openMagazinePanel();
+    });
+}
+// the reply bar above the composer, for a quote
+function chatQuoteBar(){
+    const b = chatEl('chat-replybar'), q = chatQuoteDraft; if(!b || !q) return;
+    b.classList.remove('editing'); const c = document.querySelector('.chat-compose'); if(c) c.classList.remove('editing');
+    const ic = b.querySelector('span > i'); if(ic) ic.className = 'fas fa-reply';
+    chatEl('chat-reply-name').textContent = q.k === 'm' ? '⭐ لحظهٔ طلایی' : '📰 HARFS WEEKLY';
+    chatEl('chat-reply-text').textContent = '…';
+    const th = chatEl('chat-reply-thumb'); if(th){ th.hidden = true; th.removeAttribute('src'); }
+    b.hidden = false;
+    chatQuoteInfo(q).then(info => {
+        if(chatQuoteDraft !== q) return;
+        chatEl('chat-reply-name').textContent = info.label || '';
+        chatEl('chat-reply-text').textContent = info.text || '';
+        if(th){ if(info.img){ th.src = info.img; th.hidden = false; } else if(info.imgAuth){ harfsAuthImg(th, info.imgAuth); th.hidden = false; } }
+    });
+}
+function chatQuoteBarClear(){ const th = chatEl('chat-reply-thumb'); if(th){ th.hidden = true; th.removeAttribute('src'); } }
+// entry points: the reply button on a Moment / the chat button on a magazine comment
+function chatQuoteStart(q){
+    if(!loggedInTeam || !harfsSessionToken){ showToast('Log in to use the chat','error',2400); return; }
+    openChatPage();
+    if(chatEditing) chatCancelEdit();
+    chatReply = null; chatQuoteDraft = q; chatQuoteBar(); chatApplyMax();
+    setTimeout(() => { const i = chatEl('chat-input'); if(i && chatQuoteDraft === q) i.focus({ preventScroll:true }); }, 450);
+}
+function chatReplyToMoment(id){ haptic([8]); chatQuoteStart({ k:'m', a:String(id), b:'' }); }
+// a top-level comment answers the magazine (title + cover); a comment that answers another comment shows that comment
+function chatReplyToComment(issueKey, parentId){ haptic([8]); chatQuoteStart({ k:'c', a:String(issueKey), b:String(parentId || '') }); }
 function chatPreviewText(m){
     if(m.x) return m.x.slice(0,60);
+    if(m.xq) return m.xq.k === 'm' ? '⭐ Moment' : '📰 Magazine';
     return m.k==='image' ? '📷 Photo' : m.k==='video' ? '🎬 Video' : m.k==='audio' ? '🎤 Voice message' : (m.mn ? '📎 '+m.mn : '📎 File');
 }
 const CHAT_QUICK = ['👍','❤️','🔥','😂','😮','🙏'];            // used only if the shared reaction list is not loaded
@@ -239,6 +373,7 @@ function chatBuildNode(m){
         media = `<div class="chat-media" onclick="event.stopPropagation();chatMediaTap('${m.id}')">${inner}</div>`;
     }
     const quote = m.r ? `<div class="chat-quote" onclick="event.stopPropagation();chatJumpTo('${m.r}')"><b style="color:${parent?chatColor(parent.t):'inherit'}">${parent ? escapeHtml(TEAM_DISPLAY_NAMES[parent.t]||parent.t) : ''}</b><span dir="auto">${parent ? escapeHtml(chatPreviewText(parent)) : 'پیام حذف شده'}</span></div>` : '';
+    const xquote = m.xq ? chatXQuoteHtml(m.xq) : '';
     const el = document.createElement('div');
     el.className = 'chat-item'; el.dataset.id = m.id; el.dataset.ts = m.ts;
     el.innerHTML = `<div class="chat-day" hidden></div><div class="chat-new" hidden><span>پیام‌های جدید</span></div>
@@ -248,7 +383,7 @@ function chatBuildNode(m){
             <div class="chat-col">
                 <div class="chat-bubble" onclick="chatBubbleTap(event,'${m.id}')">
                     ${mine ? '' : `<div class="chat-name" style="color:${chatColor(m.t)}" onclick="event.stopPropagation();chatMentionUser('${m.t}')">${name}</div>`}
-                    ${quote}${media}
+                    ${quote}${xquote}${media}
                     <div class="chat-text" dir="auto"${m.x ? '' : ' hidden'}>${chatTextHtml(m)}</div>
                     <div class="chat-meta">${chatMetaHtml(m)}</div>
                 </div>
@@ -257,6 +392,7 @@ function chatBuildNode(m){
         </div>`;
     el.dataset.tsig = (m.x||'') + '|' + (m.ed||0);
     el.classList.toggle('has-mention', !mine && chatMentionsMe(m));
+    if(m.xq) chatXQuoteFill(el, m.xq);
     return el;
 }
 // a cached bubble whose text changed (edited here or on another device): repaint only the text + the time line
@@ -387,6 +523,7 @@ function chatTogglePop(id){
         <div class="chat-acts">
             <button type="button" onclick="event.stopPropagation();chatStartReply('${id}')"><i class="fas fa-reply"></i><span>Reply</span></button>
             ${mine ? `<button type="button" onclick="event.stopPropagation();chatStartEdit('${id}')"><i class="fas fa-pen"></i><span>Edit</span></button>` : `<button type="button" onclick="event.stopPropagation();chatClosePop();chatMentionUser('${m.t}')"><i class="fas fa-at"></i><span>Mention</span></button>`}
+            ${m.k === 'image' && m.mi ? `<button type="button" onclick="event.stopPropagation();chatSaveGifFrom('${id}')"><i class="fas fa-film"></i><span>Save GIF</span></button>` : ''}
             ${m.x ? `<button type="button" onclick="event.stopPropagation();chatCopy('${id}')"><i class="fas fa-copy"></i><span>Copy</span></button>` : ''}
             ${canDel ? `<button type="button" class="danger" onclick="event.stopPropagation();chatDelete('${id}')"><i class="fas fa-trash"></i><span>Delete</span></button>` : ''}
         </div>`;
@@ -463,7 +600,7 @@ let chatSw = null;
 // ---------------- reply / copy / delete ----------------
 function chatStartReply(id){
     const m = chatMsgs.find(x=>x.id===id); if(!m) return;
-    chatReply = m;
+    chatReply = m; chatQuoteDraft = null; chatQuoteBarClear(); chatApplyMax();
     chatEl('chat-reply-name').textContent = TEAM_DISPLAY_NAMES[m.t] || m.t;
     chatEl('chat-reply-text').textContent = chatPreviewText(m);
     chatEl('chat-replybar').hidden = false;
@@ -472,7 +609,8 @@ function chatStartReply(id){
 }
 function chatCancelReply(){
     if(chatEditing){ chatCancelEdit(); return; }
-    chatReply = null; const b = chatEl('chat-replybar'); if(b) b.hidden = true;
+    chatReply = null; chatQuoteDraft = null; chatQuoteBarClear(); chatApplyMax();
+    const b = chatEl('chat-replybar'); if(b) b.hidden = true;
 }
 // ---- edit one of my own messages ----
 function chatEditBar(on, m){
@@ -491,7 +629,7 @@ function chatStartEdit(id){
     chatClosePop(); chatToggleEmoji(false);
     const i = chatEl('chat-input');
     if(!chatEditing) chatDraftHold = i.value;
-    chatReply = null; chatEditing = m;
+    chatReply = null; chatQuoteDraft = null; chatQuoteBarClear(); chatEditing = m; chatApplyMax();
     chatEditBar(true, m);
     i.value = m.x || ''; chatAutoGrow(i); i.focus();
     try{ i.setSelectionRange(i.value.length, i.value.length); }catch(e){}
@@ -501,17 +639,17 @@ function chatCancelEdit(){
     const m = chatEditing; if(!m) return;
     chatEditing = null;
     const node = chatNodes.get(m.id); if(node) node.classList.remove('is-editing');
-    chatEditBar(false);
+    chatEditBar(false); chatApplyMax();
     const i = chatEl('chat-input'); i.value = chatDraftHold || ''; chatDraftHold = ''; chatAutoGrow(i);
 }
 async function chatSubmitEdit(){
     const m = chatEditing; if(!m || chatSending) return;
     const input = chatEl('chat-input'), text = input.value.trim();
     if(text === (m.x || '')){ chatCancelEdit(); return; }
-    if(!text && !m.mi){ showToast('A message can’t be empty — delete it instead','info',2400); return; }
+    if(!text && !m.mi && !m.xq){ showToast('A message can’t be empty — delete it instead','info',2400); return; }
     chatSending = true; chatEl('chat-send').disabled = true;
     try{
-        const d = await chatApi('/chat/edit','POST',{ id:m.id, text });
+        const d = await chatApi('/chat/edit','POST',{ id:m.id, text: chatWithQuote(text, m.xq) });
         m.x = text; m.ed = (d && d.ed) || Date.now();
         if(d && d.v) chatSeenVersion = d.v;
         chatCancelEdit(); chatRender();
@@ -543,7 +681,7 @@ function chatMentionPick(team){
     const el = chatEl('chat-input'), name = String(TEAM_DISPLAY_NAMES[team] || team);
     const pos = el.selectionStart || el.value.length, before = el.value.slice(0, pos), after = el.value.slice(pos);
     const cut = before.replace(/@[^\s@]{0,20}$/, '');
-    el.value = (cut + '@' + name + ' ' + after).slice(0, CHAT_MAX_TEXT);
+    el.value = (cut + '@' + name + ' ' + after).slice(0, chatMaxText());
     const at = Math.min(el.value.length, (cut + '@' + name + ' ').length);
     el.focus(); try{ el.setSelectionRange(at, at); }catch(e){}
     chatMentionClose(); chatAutoGrow(el);
@@ -555,7 +693,7 @@ function chatMentionUser(team){
     const name = String(TEAM_DISPLAY_NAMES[team] || team), tag = '@' + name + ' ';
     if(el.value.toLowerCase().includes(tag.toLowerCase())){ el.focus(); return; }
     const sep = el.value && !/\s$/.test(el.value) ? ' ' : '';
-    el.value = (el.value + sep + tag).slice(0, CHAT_MAX_TEXT);
+    el.value = (el.value + sep + tag).slice(0, chatMaxText());
     el.focus(); try{ el.setSelectionRange(el.value.length, el.value.length); }catch(e){}
     chatAutoGrow(el);
 }
@@ -619,25 +757,156 @@ const CHAT_EMOJI = [
 const CHAT_EMOJI_TABS = ["😀", "👋", "🐵", "🍇", "🌍", "🎃", "👓", "🏧", "🏁"];
 let chatEmojiTab = 0;
 function chatToggleEmoji(force){
-    const p = chatEl('chat-emoji'); if(!p) return;
+    const p = chatEl('chat-emoji'), sw = chatEl('chat-emoji-sw'); if(!p) return;
     const shown = !p.hidden && !p.classList.contains('closing');
     const open = force === undefined ? !shown : !!force;
     chatEl('chat-emoji-btn').classList.toggle('on', open);
     if(!open && !shown) return;
-    clearTimeout(p._t); p.classList.toggle('closing', !open);
-    if(open){ p.hidden = false; chatRenderEmoji(); }
-    else p._t = setTimeout(() => { p.hidden = true; p.classList.remove('closing'); }, 220);
+    clearTimeout(p._t); p.classList.toggle('closing', !open); if(sw) sw.classList.toggle('closing', !open);
+    if(open){ p.hidden = false; if(sw){ sw.hidden = false; sw.dataset.mode = chatEmojiMode; } chatRenderEmoji(); }
+    else p._t = setTimeout(() => { p.hidden = true; p.classList.remove('closing'); if(sw){ sw.hidden = true; sw.classList.remove('closing'); } chatGifRelease(); }, 220);
 }
 function chatRenderEmoji(){
     const p = chatEl('chat-emoji');
-    p.innerHTML = `<div class="chat-emoji-tabs">${CHAT_EMOJI_TABS.map((t,i)=>`<button type="button" onclick="chatEmojiGo(${i})">${t}</button>`).join('')}</div><div class="chat-emoji-view"></div>`;
+    p.innerHTML = `<div class="chat-emoji-pages" data-mode="${chatEmojiMode}">
+        <div class="chat-emoji-page">
+            <div class="chat-emoji-tabs">${CHAT_EMOJI_TABS.map((t,i)=>`<button type="button" onclick="chatEmojiGo(${i})">${t}</button>`).join('')}</div>
+            <div class="chat-emoji-view"></div>
+        </div>
+        <div class="chat-emoji-page chat-gif-page">
+            <div class="chat-gif-head"><b>My GIFs</b><label class="chat-gif-add" aria-label="Add a GIF"><i class="fas fa-plus"></i><input type="file" accept="image/gif,image/webp,image/png,image/jpeg,video/*" onchange="chatGifPick(event)" hidden></label></div>
+            <div class="chat-gif-grid" id="chat-gif-grid"></div>
+        </div>
+    </div>`;
     chatEmojiPaint(0);
     // swipe sideways to move between categories
     const v = p.querySelector('.chat-emoji-view'); let x = 0, y = 0;
     v.ontouchstart = e => { x = e.touches[0].clientX; y = e.touches[0].clientY; };
     v.ontouchend = e => { const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
         if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) chatEmojiGo(chatEmojiTab + (dx < 0 ? 1 : -1)); };
+    if(chatEmojiMode === 'gif') chatGifRender();
 }
+// the two bubbles under the panel: Emoji | GIF — the pages slide, the highlight glides
+async function chatEmojiSetMode(mode){
+    if(mode === chatEmojiMode) return;
+    haptic([6]);
+    if(mode === 'gif') await chatGifRender();                 // the page is filled before it slides in
+    chatEmojiMode = mode;
+    const pg = document.querySelector('#chat-emoji .chat-emoji-pages'), sw = chatEl('chat-emoji-sw');
+    if(pg) pg.dataset.mode = mode;
+    if(sw) sw.dataset.mode = mode;
+}
+
+// ---------------- my GIFs (saved on this device, per account) ----------------
+// A GIF / picture / short video (turned into a GIF, like in the magazine comments) is added once and stays in the list; hold a picture in the
+// chat and "Save GIF" puts it here too. Tap a GIF to send it, hold it to take it out of the list.
+const CHAT_GIF_DB = 'harfs_chat_gifs';
+let chatGifUrls = [];
+const chatGifMap = new Map();
+function chatGifDb(){
+    if(!chatGifDb.p) chatGifDb.p = new Promise((res, rej) => {
+        if(!window.indexedDB){ rej(new Error('no indexedDB')); return; }
+        const r = indexedDB.open(CHAT_GIF_DB, 1);
+        r.onupgradeneeded = () => { const st = r.result.createObjectStore('g', { keyPath:'id' }); st.createIndex('team', 'team'); };
+        r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+    return chatGifDb.p;
+}
+async function chatGifAll(){
+    const db = await chatGifDb();
+    return new Promise((res, rej) => { const q = db.transaction('g').objectStore('g').index('team').getAll(loggedInTeam || ''); q.onsuccess = () => res((q.result || []).sort((a,b) => b.ts - a.ts)); q.onerror = () => rej(q.error); });
+}
+async function chatGifGet(id){ const db = await chatGifDb(); return new Promise((res, rej) => { const q = db.transaction('g').objectStore('g').get(id); q.onsuccess = () => res(q.result || null); q.onerror = () => rej(q.error); }); }
+async function chatGifPut(rec){ const db = await chatGifDb(); return new Promise((res, rej) => { const t = db.transaction('g', 'readwrite'); t.objectStore('g').put(rec); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); }
+async function chatGifDel(id){ const db = await chatGifDb(); return new Promise((res, rej) => { const t = db.transaction('g', 'readwrite'); t.objectStore('g').delete(id); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); }
+async function chatGifId(blob){
+    let h;
+    try{ const d = await crypto.subtle.digest('SHA-1', await blob.arrayBuffer()); h = [...new Uint8Array(d)].slice(0, 10).map(b => b.toString(16).padStart(2, '0')).join(''); }
+    catch(e){ h = blob.size + '-' + Date.now().toString(36); }
+    return (loggedInTeam || '') + ':' + h;
+}
+function chatGifRelease(){ chatGifUrls.forEach(u => URL.revokeObjectURL(u)); chatGifUrls = []; }
+async function chatGifRender(){
+    const g = chatEl('chat-gif-grid'); if(!g) return;
+    let list = [];
+    try{ list = await chatGifAll(); }
+    catch(e){ g.innerHTML = '<div class="chat-gif-empty"><i class="fas fa-triangle-exclamation"></i><span>This browser can’t keep GIFs</span></div>'; return; }
+    chatGifRelease(); chatGifMap.clear();
+    if(!list.length){ g.innerHTML = '<div class="chat-gif-empty"><i class="fas fa-film"></i><span>No GIFs yet — tap + to add one, or hold a picture in the chat and choose Save GIF</span></div>'; return; }
+    g.innerHTML = list.map(r => {
+        const u = URL.createObjectURL(r.blob); chatGifUrls.push(u); chatGifMap.set(r.id, r);
+        return `<button type="button" class="chat-gif-tile" data-id="${escapeHtml(r.id)}"><img src="${u}" alt="" draggable="false"></button>`;
+    }).join('');
+}
+async function chatGifSave(blob, name, mime){
+    if(!loggedInTeam){ showToast('Log in first','error',2000); return false; }
+    const id = await chatGifId(blob);
+    if(await chatGifGet(id)){ showToast('Already in your GIFs','info',1800); return false; }
+    await chatGifPut({ id, team:loggedInTeam, blob, name: name || 'gif', mime: mime || blob.type || 'image/gif', ts:Date.now() });
+    showToast('Saved to your GIFs','success',1600);
+    if(!chatEl('chat-emoji').hidden && chatEmojiMode === 'gif') chatGifRender();
+    return true;
+}
+async function chatGifPick(ev){
+    const file = ev.target.files && ev.target.files[0]; ev.target.value = ''; if(!file) return;
+    try{
+        let blob = file, name = file.name || 'gif';
+        if(file.type.startsWith('video/')){
+            if(typeof HarfsGif === 'undefined') throw new Error('Video to GIF is not ready yet');
+            if(file.size > 150 * 1048576) throw new Error('This video is too big');
+            blob = await HarfsGif.fromVideo(file, { maxSeconds:10, maxBytes:3600000, onProgress:f => chatSetProgress(f * 0.95) });
+            name = name.replace(/\.\w+$/, '') + '.gif';
+        } else if(!/^image\//.test(file.type)) throw new Error('Pick a GIF, a picture or a short video');
+        else if(file.size > 8 * 1048576) throw new Error('A GIF can be 8 MB at most');
+        await chatGifSave(blob, name, blob.type);
+        chatEmojiSetMode('gif');
+    }catch(e){ showToast(e.message || 'Could not add the GIF','error',3200); }
+    chatSetProgress(null);
+}
+// hold a picture / GIF someone sent → it joins my list
+async function chatSaveGifFrom(id){
+    chatClosePop();
+    const m = chatMsgs.find(x => x.id === id); if(!m || m.k !== 'image' || !m.mi) return;
+    try{ const url = await chatBlob(m); const blob = await (await fetch(url)).blob(); await chatGifSave(blob, m.mn || 'gif', chatSafeType(m)); }
+    catch(e){ showToast('Could not save it','error',2400); }
+}
+async function chatGifSend(id){
+    if(chatSending) return;
+    if(chatEditing){ showToast('Finish editing first','info',1800); return; }
+    if(!loggedInTeam || !harfsSessionToken){ showToast('Log in to use the chat','error',2400); return; }
+    const rec = chatGifMap.get(id); if(!rec) return;
+    chatSending = true; chatEl('chat-send').disabled = true;
+    try{
+        const media = await chatUpload({ blob:rec.blob, name: rec.name || 'gif.gif', mime: rec.mime || 'image/gif' });
+        await chatPost({ text: chatWithQuote(''), media, replyTo: chatReply ? chatReply.id : null });
+        chatCancelReply(); chatToggleEmoji(false); chatSentFx();
+    }catch(e){ showToast(e.message || 'Could not send the GIF','error',3200); }
+    chatSetProgress(null);
+    chatSending = false; chatEl('chat-send').disabled = false;
+}
+async function chatGifRemove(id){
+    const ok = await showConfirm({ icon:'🗑️', title:'Remove this GIF?', message:'It only leaves your own list.', okLabel:'Remove', okColor:'red' });
+    if(!ok) return;
+    try{ await chatGifDel(id); chatGifRender(); }catch(e){ showToast('Could not remove it','error',2200); }
+}
+(function chatGifTiles(){
+    let timer = 0, held = false, x = 0, y = 0;
+    const tile = e => e.target.closest && e.target.closest('#chat-gif-grid .chat-gif-tile');
+    const cancel = () => { clearTimeout(timer); timer = 0; };
+    document.addEventListener('pointerdown', e => {
+        cancel(); held = false; const t = tile(e); if(!t) return;
+        x = e.clientX; y = e.clientY;
+        timer = setTimeout(() => { timer = 0; held = true; haptic([12]); chatGifRemove(t.dataset.id); }, 600);
+    }, true);
+    document.addEventListener('pointermove', e => { if(timer && Math.hypot(e.clientX - x, e.clientY - y) > 10) cancel(); }, true);
+    ['pointerup','pointercancel'].forEach(n => document.addEventListener(n, cancel, true));
+    document.addEventListener('click', e => {
+        const t = tile(e); if(!t) return;
+        if(held){ held = false; e.preventDefault(); return; }
+        chatGifSend(t.dataset.id);
+    });
+    document.addEventListener('contextmenu', e => { if(tile(e)) e.preventDefault(); });
+})();
 function chatEmojiGo(i){
     if(i < 0 || i >= CHAT_EMOJI.length || i === chatEmojiTab) return;
     const dir = i > chatEmojiTab ? 1 : -1; chatEmojiTab = i; chatEmojiPaint(dir);
@@ -652,7 +921,7 @@ function chatEmojiPaint(dir){
 function chatInsertEmoji(e){
     const i = chatEl('chat-input'); if(!i) return;
     const a = i.selectionStart == null ? i.value.length : i.selectionStart, b = i.selectionEnd == null ? a : i.selectionEnd;
-    if(i.value.length - (b-a) + e.length > CHAT_MAX_TEXT) return;
+    if(i.value.length - (b-a) + e.length > chatMaxText()) return;
     i.value = i.value.slice(0,a) + e + i.value.slice(b); i.selectionStart = i.selectionEnd = a + e.length;
     chatAutoGrow(i);
 }
@@ -660,7 +929,7 @@ function chatInsertEmoji(e){
 // ---------------- composing ----------------
 function chatAutoGrow(el){
     el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 110) + 'px'; chatToggleMic();
-    const left = CHAT_MAX_TEXT - el.value.length, c = chatEl('chat-count');
+    const left = chatMaxText() - el.value.length, c = chatEl('chat-count');
     if(c){ c.hidden = left > 50; c.textContent = left; c.classList.toggle('low', left <= 15); }
     if(!chatEditing) chatDraftSave(el.value);
     chatMentionCheck(el);
@@ -750,13 +1019,13 @@ async function chatSend(){
     try{
         const replyTo = chatReply ? chatReply.id : null;
         if(!chatPending.length){
-            await chatPost({ text, replyTo });
+            await chatPost({ text: chatWithQuote(text), replyTo });
         } else {
             let first = true;
             while(chatPending.length){
                 const a = chatPending[0];
                 const media = await chatUpload(a);
-                await chatPost({ text: first?text:'', media, replyTo: first?replyTo:null });
+                await chatPost({ text: first ? chatWithQuote(text) : '', media, replyTo: first?replyTo:null });
                 if(a.url) URL.revokeObjectURL(a.url);
                 chatPending.shift(); first = false; chatRenderAttach();
             }
@@ -828,7 +1097,7 @@ async function chatRecFinished(){
     chatSending = true; chatEl('chat-send').disabled = true;
     try{
         const media = await chatUpload({ blob, name:`voice-${Date.now()}.${ext}`, mime });
-        await chatPost({ text:'', media, replyTo: chatReply ? chatReply.id : null });
+        await chatPost({ text: chatWithQuote(''), media, replyTo: chatReply ? chatReply.id : null });
         chatCancelReply();
     }catch(e){ showToast(e.message || 'Could not send the voice message','error',3200); }
     chatSetProgress(null);

@@ -20,8 +20,7 @@
         { sel:'.magazine-issue-picker' },                         // issue archive drop-down
         { sel:'.back-to-top-fab' },
         { sel:'.rec-top-fab' },
-        { sel:'.chat-jump' },
-        { sel:'.chat-compose' },
+        // (chat: the message bar, its round buttons and the back-to-bottom button are drawn by css/chat.css — a full-width glass strip behind the composer is not wanted)
         { sel:'.game-fab-btn' },
         { sel:'.react-who-pop' }                                  // "who reacted" card
     ];
