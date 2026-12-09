@@ -2079,3 +2079,36 @@ function miniMusicExpand(){ mpSheetOpen(); }
     const start = () => { watch('mp-now-title'); watch('hmini-title'); watch('hmini-rtitle', true); };
     if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+
+// ============================================================
+// Soft motion on the player buttons (home mini player, Music page, Music list mini player)
+//   • play ⇄ pause: the old symbol shrinks and turns away while the new one turns in
+//   • next / previous: the symbol slides off in its direction and slides back in from the other side
+// ============================================================
+(function playerButtonFx(){
+    function kindOf(b){ const i = b.querySelector('i:not(.pi-ghost)'); return i && i.classList.contains('fa-pause') ? 'pause' : 'play'; }
+    function arm(b){
+        if(b._pfx) return; const st = b._pfx = { k:kindOf(b) };
+        if(getComputedStyle(b).position === 'static') b.style.position = 'relative';
+        const mo = new MutationObserver(() => {
+            const k = kindOf(b); if(k === st.k) return;
+            const old = st.k; st.k = k;
+            const ni = b.querySelector('i:not(.pi-ghost)'); if(!ni) return;
+            const g = document.createElement('i'); g.className = 'fas fa-' + old + ' pi-ghost';
+            b.appendChild(g); ni.classList.add('pi-in'); mo.takeRecords();
+            setTimeout(() => { g.remove(); ni.classList.remove('pi-in'); mo.takeRecords(); }, 420);
+        });
+        mo.observe(b, { childList:true, subtree:true, attributes:true, attributeFilter:['class'] });
+    }
+    function start(){ document.querySelectorAll('.hmini-play, .mpx-play').forEach(arm); }
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+    document.addEventListener('click', e => {
+        const b = e.target.closest && e.target.closest('button'); if(!b) return;
+        const ic = b.querySelector('.fa-forward-step, .fa-backward-step');
+        if(!ic && !b.classList.contains('mpx-skip')) return;
+        const dir = ic ? (ic.classList.contains('fa-forward-step') ? 1 : -1) : (/next/i.test(b.getAttribute('aria-label') || '') ? 1 : -1);
+        const t = ic || b.querySelector('svg'); if(!t) return;
+        t.style.setProperty('--sk', dir); t.classList.remove('sk-go'); void t.getBoundingClientRect(); t.classList.add('sk-go');
+        clearTimeout(t._skT); t._skT = setTimeout(() => t.classList.remove('sk-go'), 560);
+    }, true);
+})();

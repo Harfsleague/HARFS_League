@@ -12,6 +12,7 @@ let magCList = [];
 let magCReplyTo = null;          // comment id we are replying to
 let magCGif = null;              // { url } attached to the comment being written
 let magCSending = false;
+let magSeen = new Set(), magSeenReady = false;     // comments already drawn → only a NEW one eases in
 let magGifTimer = null;
 const MAG_COMMENT_MAX = 600;
 
@@ -26,7 +27,7 @@ const magApi = workerApi;
 function magCommentsMount(issue){
     const body = document.getElementById('magazine-body'); if(!body) return;
     const old = document.getElementById('mag-comments'); if(old) old.remove();
-    magCIssue = magIssueKey(issue); magCList = []; magCReplyTo = null; magCGif = null;
+    magCIssue = magIssueKey(issue); magCList = []; magCReplyTo = null; magCGif = null; magSeen = new Set(); magSeenReady = false;
     body.insertAdjacentHTML('beforeend', `
     <section class="magazine-page mag-comments" id="mag-comments">
         <h2 class="magazine-section-title"><i class="fas fa-comments"></i> نظرات <span class="mag-c-count" id="mag-c-count"></span></h2>
@@ -34,17 +35,13 @@ function magCommentsMount(issue){
         <div class="mgc" id="mgc">
             <div class="mgc-chip" id="mag-c-replybar"><span>پاسخ به <b id="mag-c-replyname"></b></span><button type="button" onclick="magCancelReply()" aria-label="لغو"><i class="fas fa-xmark"></i></button></div>
             <div class="mgc-chip mgc-gifchip" id="mag-c-gifprev"><img alt="GIF"><button type="button" onclick="magClearGif()" aria-label="حذف GIF"><i class="fas fa-xmark"></i></button></div>
+            <div class="chat-emoji" id="mag-emoji" hidden></div>
             <div class="mgc-bar">
-                <button type="button" class="mgc-btn mgc-gifbtn" onclick="magToggleGifPicker()" aria-label="GIF">GIF</button>
+                <button type="button" class="mgc-btn mgc-emojibtn" id="mag-emoji-btn" onclick="epToggle('mag')" aria-label="Emoji"><i class="far fa-face-smile"></i></button>
                 <textarea id="mag-c-input" class="mgc-input" rows="1" maxlength="${MAG_COMMENT_MAX}" dir="auto" enterkeyhint="send" autocomplete="off" aria-label="نظر" placeholder="نظرت رو بنویس…"></textarea>
                 <button type="button" class="mgc-btn mgc-send" id="mag-c-send" onclick="magSendComment()" aria-label="ارسال" disabled><i class="fas fa-paper-plane"></i></button>
             </div>
             <div class="mgc-foot"><span id="mgc-count"></span></div>
-            <div class="mgc-picker mag-gif-picker" id="mag-gif-picker">
-                <label class="mag-gif-upload"><i class="fas fa-photo-film"></i> آپلود GIF یا ویدئو<input type="file" accept="image/gif,image/webp,image/png,image/jpeg,video/*" onchange="magUploadMedia(event)" hidden></label>
-                <p class="mag-gif-note">ویدئو (حداکثر ۱۰ ثانیهٔ اول) به‌صورت خودکار و با کیفیت به GIF تبدیل می‌شود.</p>
-                <div class="mag-gif-status" id="mag-gif-status"><div class="mag-gif-bar"><span id="mag-gif-bar"></span></div><span id="mag-gif-msg"></span></div>
-            </div>
         </div>
     </section>`);
     magComposerBind();
@@ -64,6 +61,7 @@ function magComposerChanged(){
 function magComposerBind(){
     const inp = document.getElementById('mag-c-input'); if(!inp) return;
     inp.addEventListener('input', magComposerChanged);
+    inp.addEventListener('focus', ()=>epToggle('mag', false));
     inp.addEventListener('keydown', e=>{ if(e.key==='Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); magSendComment(); } });
     magComposerChanged();
 }
@@ -106,6 +104,8 @@ function magCommentsRender(){
         return `<div class="mag-thread">${magCommentHtml(c,false)}${replies.length?`<div class="mag-replies">${replies.map(r=>magCommentHtml(r,true)).join('')}</div>`:''}</div>`;
     }).join('');
     box.querySelectorAll('img[data-authsrc]').forEach(img=>harfsAuthImg(img, img.dataset.authsrc));
+    box.querySelectorAll('.mag-c').forEach(el=>{ if(!magSeen.has(el.id)){ magSeen.add(el.id); if(magSeenReady) el.classList.add('fresh'); } });
+    magSeenReady = true;
 }
 
 // Loads a picture that needs the login token (our own encrypted /comments/gif/<id>) into an <img>; any other URL is used as is.
@@ -148,9 +148,12 @@ async function magSendComment(){
     const btn = document.getElementById('mag-c-send'); if(btn){ btn.disabled = true; btn.classList.add('busy'); }
     try{
         await magApi('/comments','POST',{ issue:magCIssue, text, gif:magCGif||undefined, replyTo:magCReplyTo||undefined });
-        inp.value=''; magCancelReply(); magClearGif(); magCloseGifPicker();
+        inp.value=''; magCancelReply(); magClearGif(); epToggle('mag', false);
         await magCommentsLoad();
         haptic([8]);
+        if(btn){ btn.classList.remove('sent'); void btn.offsetWidth; btn.classList.add('sent'); setTimeout(()=>btn.classList.remove('sent'), 700); }
+        const mine = document.querySelectorAll('#mag-c-list .mag-c.mine.fresh'); const last = mine[mine.length-1];
+        if(last) last.scrollIntoView({ block:'center', behavior:'smooth' });
     }catch(e){ showToast(e.message||'ارسال نشد','error',3200); }
     magCSending = false; if(btn) btn.classList.remove('busy');
     magComposerChanged();
@@ -170,44 +173,18 @@ function magSetGif(url){
     magCloseGifPicker(); magComposerChanged();
 }
 function magClearGif(){ magCGif = null; const box=document.getElementById('mag-c-gifprev'); if(box){ magShow('mag-c-gifprev', false); box.querySelector('img').removeAttribute('src'); } magComposerChanged(); }
-function magCloseGifPicker(){ magShow('mag-gif-picker', false); }
-function magToggleGifPicker(){
-    const p = document.getElementById('mag-gif-picker'); if(!p) return;
-    p.classList.toggle('show');
-}
-function magGifStatus(frac, msg){
-    const box = document.getElementById('mag-gif-status'); if(!box) return;
-    box.classList.toggle('show', frac!==null);
-    if(frac===null) return;
-    document.getElementById('mag-gif-bar').style.width = Math.round(frac*100)+'%';
-    document.getElementById('mag-gif-msg').textContent = msg || '';
-}
+function magCloseGifPicker(){ epToggle('mag', false); }
 function magBlobToDataUrl(blob){
     return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>rej(new Error('read failed')); r.readAsDataURL(blob); });
 }
-const MAG_GIF_MAX = 3600000;      // bytes of the finished GIF (the Worker accepts up to 4 MB)
-let magUploading = false;
-async function magUploadMedia(e){
-    const file = e.target.files && e.target.files[0]; e.target.value = '';
-    if(!file || magUploading) return;
-    magUploading = true;
+const MAG_GIF_MAX = 3900000;      // bytes the Worker accepts for a comment GIF (4 MB)
+// a GIF from "My GIFs" (shared with the Chat) becomes this comment's GIF
+async function magGifPick(id){
+    const rec = chatGifMap.get(id); if(!rec) return;
+    if(rec.blob.size > MAG_GIF_MAX){ showToast('این GIF بزرگ‌تر از ۴ مگابایت است','error',3200); return; }
     try{
-        let blob = file;
-        if(file.type.startsWith('video/')){
-            if(file.size > 150*1024*1024) throw new Error('حجم ویدئو بیش از حد است');
-            magGifStatus(0.02, 'در حال خواندن ویدئو…');
-            blob = await HarfsGif.fromVideo(file, { maxSeconds:10, maxBytes:MAG_GIF_MAX, onProgress:(f,m)=>magGifStatus(f*0.92, m==='Reading the video…'?'در حال خواندن ویدئو…':'در حال ساخت GIF…') });
-        } else if(blob.size > 4000000){
-            throw new Error('حجم فایل باید کمتر از ۴ مگابایت باشد');
-        }
-        magGifStatus(0.94, 'در حال آپلود…');
-        const d = await magApi('/comments/gif','POST',{ data: await magBlobToDataUrl(blob) });
+        showToast('در حال آپلود…','info',1500);
+        const d = await magApi('/comments/gif','POST',{ data: await magBlobToDataUrl(rec.blob) });
         magSetGif(d.url);
-        magGifStatus(null);
-    }catch(err){
-        magGifStatus(null);
-        const m = String(err && err.message || '');
-        showToast(/video error|cannot be read|timeout/.test(m) ? 'این ویدئو قابل خواندن نیست (فرمت پشتیبانی نمی‌شود)' : (m || 'آپلود نشد'),'error',4200);
-    }
-    magUploading = false;
+    }catch(e){ showToast(e.message || 'آپلود نشد','error',3200); }
 }

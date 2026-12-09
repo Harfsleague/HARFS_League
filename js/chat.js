@@ -39,7 +39,6 @@ let chatDraftHold = '';           // what was typed before the edit started — 
 const chatMentionSeen = new Set();// messages that already raised a "mentioned you" banner
 let chatRec = null;               // { rec, stream, chunks, t0, timer, cancelled }
 let chatQuoteDraft = null;        // {k:'m'|'c', a, b} — a Moment / a magazine comment the next message answers (see chatNorm)
-let chatEmojiMode = 'emoji';      // which page of the emoji panel is showing: 'emoji' | 'gif'
 let chatRenderedOnce = false;     // false until the first full render → later (new) bubbles spring in, the first screenful fades up
 
 function chatEl(id){ return document.getElementById(id); }
@@ -431,7 +430,7 @@ function chatRender(){
         let node = chatNodes.get(m.id);
         if(!node){
             node = chatBuildNode(m); chatNodes.set(m.id,node);
-            if(chatRenderedOnce){ node.classList.add('chat-fresh'); setTimeout(()=>node.classList.remove('chat-fresh'), 700); }
+            if(chatRenderedOnce){ node.classList.add('chat-fresh'); setTimeout(()=>node.classList.remove('chat-fresh'), 900); }
             else if(i >= chatMsgs.length - 12){ node.style.setProperty('--d', ((i - (chatMsgs.length - 12)) * 28) + 'ms'); node.classList.add('chat-intro'); setTimeout(()=>node.classList.remove('chat-intro'), 900); }
             if(m.k==='image' && m.mi && (m.ms||0) <= 6*1048576) setTimeout(()=>chatMediaTap(m.id),0); }
         if(node.parentNode !== box || node.previousElementSibling !== prev) box.insertBefore(node, prev ? prev.nextSibling : box.firstChild);
@@ -755,51 +754,85 @@ const CHAT_EMOJI = [
  "🏁 🚩 🎌 🏴 🏳️ 🏳️‍🌈 🏳️‍⚧️ 🏴‍☠️ 🇦🇨 🇦🇩 🇦🇪 🇦🇫 🇦🇬 🇦🇮 🇦🇱 🇦🇲 🇦🇴 🇦🇶 🇦🇷 🇦🇸 🇦🇹 🇦🇺 🇦🇼 🇦🇽 🇦🇿 🇧🇦 🇧🇧 🇧🇩 🇧🇪 🇧🇫 🇧🇬 🇧🇭 🇧🇮 🇧🇯 🇧🇱 🇧🇲 🇧🇳 🇧🇴 🇧🇶 🇧🇷 🇧🇸 🇧🇹 🇧🇻 🇧🇼 🇧🇾 🇧🇿 🇨🇦 🇨🇨 🇨🇩 🇨🇫 🇨🇬 🇨🇭 🇨🇮 🇨🇰 🇨🇱 🇨🇲 🇨🇳 🇨🇴 🇨🇵 🇨🇶 🇨🇷 🇨🇺 🇨🇻 🇨🇼 🇨🇽 🇨🇾 🇨🇿 🇩🇪 🇩🇬 🇩🇯 🇩🇰 🇩🇲 🇩🇴 🇩🇿 🇪🇦 🇪🇨 🇪🇪 🇪🇬 🇪🇭 🇪🇷 🇪🇸 🇪🇹 🇪🇺 🇫🇮 🇫🇯 🇫🇰 🇫🇲 🇫🇴 🇫🇷 🇬🇦 🇬🇧 🇬🇩 🇬🇪 🇬🇫 🇬🇬 🇬🇭 🇬🇮 🇬🇱 🇬🇲 🇬🇳 🇬🇵 🇬🇶 🇬🇷 🇬🇸 🇬🇹 🇬🇺 🇬🇼 🇬🇾 🇭🇰 🇭🇲 🇭🇳 🇭🇷 🇭🇹 🇭🇺 🇮🇨 🇮🇩 🇮🇪 🇮🇱 🇮🇲 🇮🇳 🇮🇴 🇮🇶 🇮🇷 🇮🇸 🇮🇹 🇯🇪 🇯🇲 🇯🇴 🇯🇵 🇰🇪 🇰🇬 🇰🇭 🇰🇮 🇰🇲 🇰🇳 🇰🇵 🇰🇷 🇰🇼 🇰🇾 🇰🇿 🇱🇦 🇱🇧 🇱🇨 🇱🇮 🇱🇰 🇱🇷 🇱🇸 🇱🇹 🇱🇺 🇱🇻 🇱🇾 🇲🇦 🇲🇨 🇲🇩 🇲🇪 🇲🇫 🇲🇬 🇲🇭 🇲🇰 🇲🇱 🇲🇲 🇲🇳 🇲🇴 🇲🇵 🇲🇶 🇲🇷 🇲🇸 🇲🇹 🇲🇺 🇲🇻 🇲🇼 🇲🇽 🇲🇾 🇲🇿 🇳🇦 🇳🇨 🇳🇪 🇳🇫 🇳🇬 🇳🇮 🇳🇱 🇳🇴 🇳🇵 🇳🇷 🇳🇺 🇳🇿 🇴🇲 🇵🇦 🇵🇪 🇵🇫 🇵🇬 🇵🇭 🇵🇰 🇵🇱 🇵🇲 🇵🇳 🇵🇷 🇵🇸 🇵🇹 🇵🇼 🇵🇾 🇶🇦 🇷🇪 🇷🇴 🇷🇸 🇷🇺 🇷🇼 🇸🇦 🇸🇧 🇸🇨 🇸🇩 🇸🇪 🇸🇬 🇸🇭 🇸🇮 🇸🇯 🇸🇰 🇸🇱 🇸🇲 🇸🇳 🇸🇴 🇸🇷 🇸🇸 🇸🇹 🇸🇻 🇸🇽 🇸🇾 🇸🇿 🇹🇦 🇹🇨 🇹🇩 🇹🇫 🇹🇬 🇹🇭 🇹🇯 🇹🇰 🇹🇱 🇹🇲 🇹🇳 🇹🇴 🇹🇷 🇹🇹 🇹🇻 🇹🇼 🇹🇿 🇺🇦 🇺🇬 🇺🇲 🇺🇳 🇺🇸 🇺🇾 🇺🇿 🇻🇦 🇻🇨 🇻🇪 🇻🇬 🇻🇮 🇻🇳 🇻🇺 🇼🇫 🇼🇸 🇽🇰 🇾🇪 🇾🇹 🇿🇦 🇿🇲 🇿🇼 🏴󠁧󠁢󠁥󠁮󠁧󠁿 🏴󠁧󠁢󠁳󠁣󠁴󠁿 🏴󠁧󠁢󠁷󠁬󠁳󠁿"
 ].map(s => s.split(' '));
 const CHAT_EMOJI_TABS = ["😀", "👋", "🐵", "🍇", "🌍", "🎃", "👓", "🏧", "🏁"];
-let chatEmojiTab = 0;
-function chatToggleEmoji(force){
-    const p = chatEl('chat-emoji'), sw = chatEl('chat-emoji-sw'); if(!p) return;
+// ---------------- emoji | GIF panel (one build, used by the Chat and by the magazine comments) ----------------
+// ctx 'chat' | 'mag' → EP[ctx] says which input it types into and what tapping a saved GIF does.
+const EP = {
+    chat:{ id:'chat-emoji', btn:'chat-emoji-btn', mode:'emoji', tab:0,
+           input:() => chatEl('chat-input'), changed:el => chatAutoGrow(el), max:() => chatMaxText(), pick:id => chatGifSend(id), prog:f => chatSetProgress(f) },
+    mag: { id:'mag-emoji', btn:'mag-emoji-btn', mode:'emoji', tab:0,
+           input:() => document.getElementById('mag-c-input'), changed:() => magComposerChanged(), max:() => MAG_COMMENT_MAX, pick:id => magGifPick(id), prog:f => { if(f === 0.02) showToast('در حال ساخت GIF…','info',2000); } }
+};
+const epEl = c => document.getElementById(EP[c].id);
+function chatToggleEmoji(force){ epToggle('chat', force); }
+function epToggle(c, force){
+    const x = EP[c], p = epEl(c); if(!p) return;
     const shown = !p.hidden && !p.classList.contains('closing');
     const open = force === undefined ? !shown : !!force;
-    chatEl('chat-emoji-btn').classList.toggle('on', open);
+    const b = document.getElementById(x.btn); if(b) b.classList.toggle('on', open);
     if(!open && !shown) return;
-    clearTimeout(p._t); p.classList.toggle('closing', !open); if(sw) sw.classList.toggle('closing', !open);
-    if(open){ p.hidden = false; if(sw){ sw.hidden = false; sw.dataset.mode = chatEmojiMode; } chatRenderEmoji(); }
-    else p._t = setTimeout(() => { p.hidden = true; p.classList.remove('closing'); if(sw){ sw.hidden = true; sw.classList.remove('closing'); } chatGifRelease(); }, 220);
+    clearTimeout(p._t); p.classList.toggle('closing', !open);
+    if(open){ p.hidden = false; epRender(c); }
+    else p._t = setTimeout(() => { p.hidden = true; p.classList.remove('closing'); chatGifRelease(); }, 220);
 }
-function chatRenderEmoji(){
-    const p = chatEl('chat-emoji');
-    p.innerHTML = `<div class="chat-emoji-pages" data-mode="${chatEmojiMode}">
+function epRender(c){
+    const x = EP[c], p = epEl(c);
+    p.innerHTML = `<div class="chat-emoji-pages" data-mode="${x.mode}">
         <div class="chat-emoji-page">
-            <div class="chat-emoji-tabs">${CHAT_EMOJI_TABS.map((t,i)=>`<button type="button" onclick="chatEmojiGo(${i})">${t}</button>`).join('')}</div>
+            <div class="chat-emoji-tabs">${CHAT_EMOJI_TABS.map((t,i)=>`<button type="button" onclick="epGo('${c}',${i})">${t}</button>`).join('')}</div>
             <div class="chat-emoji-view"></div>
         </div>
         <div class="chat-emoji-page chat-gif-page">
-            <div class="chat-gif-head"><b>My GIFs</b><label class="chat-gif-add" aria-label="Add a GIF"><i class="fas fa-plus"></i><input type="file" accept="image/gif,image/webp,image/png,image/jpeg,video/*" onchange="chatGifPick(event)" hidden></label></div>
-            <div class="chat-gif-grid" id="chat-gif-grid"></div>
+            <div class="chat-gif-head"><b>My GIFs</b><label class="chat-gif-add" aria-label="Add a GIF"><i class="fas fa-plus"></i><input type="file" accept="image/gif,image/webp,image/png,image/jpeg,video/*" onchange="epGifPick('${c}',event)" hidden></label></div>
+            <div class="chat-gif-grid" data-ep="${c}"></div>
         </div>
+    </div>
+    <div class="chat-emoji-sw" data-mode="${x.mode}"><span class="chat-sw-hl"></span>
+        <button type="button" data-m="emoji" onclick="epMode('${c}','emoji')"><i class="far fa-face-smile"></i><span>Emoji</span></button>
+        <button type="button" data-m="gif" onclick="epMode('${c}','gif')"><i class="fas fa-film"></i><span>GIF</span></button>
     </div>`;
-    chatEmojiPaint(0);
-    // swipe sideways to move between categories
-    const v = p.querySelector('.chat-emoji-view'); let x = 0, y = 0;
-    v.ontouchstart = e => { x = e.touches[0].clientX; y = e.touches[0].clientY; };
-    v.ontouchend = e => { const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
-        if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) chatEmojiGo(chatEmojiTab + (dx < 0 ? 1 : -1)); };
-    if(chatEmojiMode === 'gif') chatGifRender();
+    epPaint(c, 0);
+    const v = p.querySelector('.chat-emoji-view'); let sx = 0, sy = 0;       // swipe sideways between categories
+    v.ontouchstart = e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; };
+    v.ontouchend = e => { const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+        if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) epGo(c, x.tab + (dx < 0 ? 1 : -1)); };
+    if(x.mode === 'gif') epGifRender(c);
 }
-// the two bubbles under the panel: Emoji | GIF — the pages slide, the highlight glides
-async function chatEmojiSetMode(mode){
-    if(mode === chatEmojiMode) return;
+function chatEmojiGo(i){ epGo('chat', i); }
+function epGo(c, i){
+    const x = EP[c];
+    if(i < 0 || i >= CHAT_EMOJI.length || i === x.tab) return;
+    const dir = i > x.tab ? 1 : -1; x.tab = i; epPaint(c, dir);
+}
+function epPaint(c, dir){
+    const x = EP[c], p = epEl(c);
+    p.querySelectorAll('.chat-emoji-tabs button').forEach((b,i) => b.classList.toggle('on', i === x.tab));
+    const g = document.createElement('div'); g.className = 'chat-emoji-grid' + (dir ? (dir > 0 ? ' from-right' : ' from-left') : '');
+    g.innerHTML = CHAT_EMOJI[x.tab].map(e => `<button type="button" onclick="epInsert('${c}','${e}')">${e}</button>`).join('');
+    p.querySelector('.chat-emoji-view').replaceChildren(g);
+}
+function epInsert(c, e){
+    const x = EP[c], i = x.input(); if(!i) return;
+    const a = i.selectionStart == null ? i.value.length : i.selectionStart, b = i.selectionEnd == null ? a : i.selectionEnd;
+    if(i.value.length - (b-a) + e.length > x.max()) return;
+    i.value = i.value.slice(0,a) + e + i.value.slice(b); i.selectionStart = i.selectionEnd = a + e.length;
+    x.changed(i);
+}
+// the two bubbles inside the panel: Emoji | GIF — the pages slide, the highlight glides
+function chatEmojiSetMode(m){ return epMode('chat', m); }
+async function epMode(c, mode){
+    const x = EP[c]; if(mode === x.mode) return;
     haptic([6]);
-    if(mode === 'gif') await chatGifRender();                 // the page is filled before it slides in
-    chatEmojiMode = mode;
-    const pg = document.querySelector('#chat-emoji .chat-emoji-pages'), sw = chatEl('chat-emoji-sw');
+    if(mode === 'gif') await epGifRender(c);                  // the page is filled before it slides in
+    x.mode = mode;
+    const p = epEl(c); if(!p) return;
+    const pg = p.querySelector('.chat-emoji-pages'), sw = p.querySelector('.chat-emoji-sw');
     if(pg) pg.dataset.mode = mode;
     if(sw) sw.dataset.mode = mode;
 }
 
 // ---------------- my GIFs (saved on this device, per account) ----------------
 // A GIF / picture / short video (turned into a GIF, like in the magazine comments) is added once and stays in the list; hold a picture in the
-// chat and "Save GIF" puts it here too. Tap a GIF to send it, hold it to take it out of the list.
+// chat and "Save GIF" puts it here too. Tap a GIF to use it, hold it to take it out of the list.
 const CHAT_GIF_DB = 'harfs_chat_gifs';
 let chatGifUrls = [];
 const chatGifMap = new Map();
@@ -826,8 +859,8 @@ async function chatGifId(blob){
     return (loggedInTeam || '') + ':' + h;
 }
 function chatGifRelease(){ chatGifUrls.forEach(u => URL.revokeObjectURL(u)); chatGifUrls = []; }
-async function chatGifRender(){
-    const g = chatEl('chat-gif-grid'); if(!g) return;
+async function epGifRender(c){
+    const p = epEl(c), g = p && p.querySelector('.chat-gif-grid'); if(!g) return;
     let list = [];
     try{ list = await chatGifAll(); }
     catch(e){ g.innerHTML = '<div class="chat-gif-empty"><i class="fas fa-triangle-exclamation"></i><span>This browser can’t keep GIFs</span></div>'; return; }
@@ -838,30 +871,33 @@ async function chatGifRender(){
         return `<button type="button" class="chat-gif-tile" data-id="${escapeHtml(r.id)}"><img src="${u}" alt="" draggable="false"></button>`;
     }).join('');
 }
+function epGifRefresh(){ Object.keys(EP).forEach(c => { const p = epEl(c); if(p && !p.hidden && EP[c].mode === 'gif') epGifRender(c); }); }
 async function chatGifSave(blob, name, mime){
     if(!loggedInTeam){ showToast('Log in first','error',2000); return false; }
     const id = await chatGifId(blob);
     if(await chatGifGet(id)){ showToast('Already in your GIFs','info',1800); return false; }
     await chatGifPut({ id, team:loggedInTeam, blob, name: name || 'gif', mime: mime || blob.type || 'image/gif', ts:Date.now() });
     showToast('Saved to your GIFs','success',1600);
-    if(!chatEl('chat-emoji').hidden && chatEmojiMode === 'gif') chatGifRender();
+    epGifRefresh();
     return true;
 }
-async function chatGifPick(ev){
+async function epGifPick(c, ev){
     const file = ev.target.files && ev.target.files[0]; ev.target.value = ''; if(!file) return;
+    const x = EP[c];
     try{
         let blob = file, name = file.name || 'gif';
         if(file.type.startsWith('video/')){
             if(typeof HarfsGif === 'undefined') throw new Error('Video to GIF is not ready yet');
             if(file.size > 150 * 1048576) throw new Error('This video is too big');
-            blob = await HarfsGif.fromVideo(file, { maxSeconds:10, maxBytes:3600000, onProgress:f => chatSetProgress(f * 0.95) });
+            x.prog(0.02);
+            blob = await HarfsGif.fromVideo(file, { maxSeconds:10, maxBytes:3600000, onProgress:f => x.prog(f * 0.95) });
             name = name.replace(/\.\w+$/, '') + '.gif';
         } else if(!/^image\//.test(file.type)) throw new Error('Pick a GIF, a picture or a short video');
         else if(file.size > 8 * 1048576) throw new Error('A GIF can be 8 MB at most');
         await chatGifSave(blob, name, blob.type);
-        chatEmojiSetMode('gif');
+        epMode(c, 'gif');
     }catch(e){ showToast(e.message || 'Could not add the GIF','error',3200); }
-    chatSetProgress(null);
+    if(c === 'chat') chatSetProgress(null);
 }
 // hold a picture / GIF someone sent → it joins my list
 async function chatSaveGifFrom(id){
@@ -887,11 +923,11 @@ async function chatGifSend(id){
 async function chatGifRemove(id){
     const ok = await showConfirm({ icon:'🗑️', title:'Remove this GIF?', message:'It only leaves your own list.', okLabel:'Remove', okColor:'red' });
     if(!ok) return;
-    try{ await chatGifDel(id); chatGifRender(); }catch(e){ showToast('Could not remove it','error',2200); }
+    try{ await chatGifDel(id); epGifRefresh(); }catch(e){ showToast('Could not remove it','error',2200); }
 }
 (function chatGifTiles(){
     let timer = 0, held = false, x = 0, y = 0;
-    const tile = e => e.target.closest && e.target.closest('#chat-gif-grid .chat-gif-tile');
+    const tile = e => e.target.closest && e.target.closest('.chat-gif-grid .chat-gif-tile');
     const cancel = () => { clearTimeout(timer); timer = 0; };
     document.addEventListener('pointerdown', e => {
         cancel(); held = false; const t = tile(e); if(!t) return;
@@ -903,28 +939,11 @@ async function chatGifRemove(id){
     document.addEventListener('click', e => {
         const t = tile(e); if(!t) return;
         if(held){ held = false; e.preventDefault(); return; }
-        chatGifSend(t.dataset.id);
+        const c = t.closest('.chat-gif-grid').dataset.ep || 'chat';
+        EP[c].pick(t.dataset.id);
     });
     document.addEventListener('contextmenu', e => { if(tile(e)) e.preventDefault(); });
 })();
-function chatEmojiGo(i){
-    if(i < 0 || i >= CHAT_EMOJI.length || i === chatEmojiTab) return;
-    const dir = i > chatEmojiTab ? 1 : -1; chatEmojiTab = i; chatEmojiPaint(dir);
-}
-function chatEmojiPaint(dir){
-    const p = chatEl('chat-emoji');
-    p.querySelectorAll('.chat-emoji-tabs button').forEach((b,i) => b.classList.toggle('on', i === chatEmojiTab));
-    const g = document.createElement('div'); g.className = 'chat-emoji-grid' + (dir ? (dir > 0 ? ' from-right' : ' from-left') : '');
-    g.innerHTML = CHAT_EMOJI[chatEmojiTab].map(e => `<button type="button" onclick="chatInsertEmoji('${e}')">${e}</button>`).join('');
-    p.querySelector('.chat-emoji-view').replaceChildren(g);
-}
-function chatInsertEmoji(e){
-    const i = chatEl('chat-input'); if(!i) return;
-    const a = i.selectionStart == null ? i.value.length : i.selectionStart, b = i.selectionEnd == null ? a : i.selectionEnd;
-    if(i.value.length - (b-a) + e.length > chatMaxText()) return;
-    i.value = i.value.slice(0,a) + e + i.value.slice(b); i.selectionStart = i.selectionEnd = a + e.length;
-    chatAutoGrow(i);
-}
 
 // ---------------- composing ----------------
 function chatAutoGrow(el){
