@@ -89,7 +89,7 @@ function magCommentHtml(c, isReply){
             <div class="mag-c-head"><b dir="auto">${escapeHtml(name)}</b><span>${magAgo(c.ts)}</span></div>
             ${c.text?`<div class="mag-c-text" dir="auto">${escapeHtml(c.text).replace(/\n/g,'<br>')}</div>`:''}
             ${c.gif?`<img class="mag-c-gif" data-authsrc="${escapeHtml(c.gif.url)}" alt="GIF" referrerpolicy="no-referrer">`:''}
-            <div class="mag-c-acts"><button type="button" onclick="magReplyTo('${c.id}')"><i class="fas fa-reply"></i> پاسخ</button><button type="button" class="mag-c-chat" onclick="magReplyInChat('${c.id}')"><i class="fas fa-comment-dots"></i> در چت</button>${magCanDelete(c)?`<button type="button" class="del" onclick="magDeleteComment('${c.id}')"><i class="fas fa-trash"></i> حذف</button>`:''}</div>
+            <div class="mag-c-acts"><button type="button" onclick="magReplyTo('${c.id}')"><i class="fas fa-reply"></i> پاسخ</button>${magCanDelete(c)?`<button type="button" class="del" onclick="magDeleteComment('${c.id}')"><i class="fas fa-trash"></i> حذف</button>`:''}</div>
         </div>
     </div>`;
 }
@@ -130,12 +130,6 @@ function magReplyTo(id){
     if(nm) nm.textContent = TEAM_DISPLAY_NAMES[c.team] || c.team;
     magShow('mag-c-replybar', true);
     const inp = document.getElementById('mag-c-input'); if(inp){ inp.scrollIntoView({block:'center',behavior:'smooth'}); setTimeout(()=>inp.focus({preventScroll:true}),250); }
-}
-// "در چت": opens the Chat with a message ready to write that answers this comment's place in the thread —
-// a top-level comment answers the magazine (cover + title), a comment that answers another comment shows that comment
-function magReplyInChat(id){
-    const c = magCList.find(x=>x.id===id); if(!c) return;
-    if(typeof chatReplyToComment === 'function') chatReplyToComment(magCIssue, c.replyTo || '');
 }
 function magCancelReply(){ magCReplyTo = null; magShow('mag-c-replybar', false); }
 async function magSendComment(){

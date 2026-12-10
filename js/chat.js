@@ -518,13 +518,15 @@ function chatTogglePop(id){
     const mine = m.t === loggedInTeam, mineReact = (chatReacts[id] || {})[loggedInTeam] || null;
     const canDel = mine || loggedInTeam === 'Bayern';
     const pop = document.createElement('div'); pop.className = 'chat-pop' + (mine ? ' mine' : '');
-    pop.innerHTML = `<div class="react-picker chat-picker">${chatReactList().map(e=>`<button type="button" class="${mineReact===e?'mine':''}" onclick="event.stopPropagation();chatReact('${id}','${e}')">${e}</button>`).join('')}</div>
+    const rx = chatReactList();
+    const item = (cls, ic, label, js) => `<button type="button" class="${cls}" onclick="event.stopPropagation();${js}"><i class="${ic}"></i><span>${label}</span></button>`;
+    pop.innerHTML = `<div class="react-picker chat-picker">${rx.map((e,i)=>`<button type="button" class="${mineReact===e?'mine':''}${i>=6?' xtra':''}" onclick="event.stopPropagation();chatReact('${id}','${e}')">${e}</button>`).join('')}${rx.length > 6 ? `<button type="button" class="more" aria-label="More" onclick="event.stopPropagation();this.closest('.chat-picker').classList.toggle('open')"><i class="fas fa-chevron-down"></i></button>` : ''}</div>
         <div class="chat-acts">
-            <button type="button" onclick="event.stopPropagation();chatStartReply('${id}')"><i class="fas fa-reply"></i><span>Reply</span></button>
-            ${mine ? `<button type="button" onclick="event.stopPropagation();chatStartEdit('${id}')"><i class="fas fa-pen"></i><span>Edit</span></button>` : `<button type="button" onclick="event.stopPropagation();chatClosePop();chatMentionUser('${m.t}')"><i class="fas fa-at"></i><span>Mention</span></button>`}
-            ${m.k === 'image' && m.mi ? `<button type="button" onclick="event.stopPropagation();chatSaveGifFrom('${id}')"><i class="fas fa-film"></i><span>Save GIF</span></button>` : ''}
-            ${m.x ? `<button type="button" onclick="event.stopPropagation();chatCopy('${id}')"><i class="fas fa-copy"></i><span>Copy</span></button>` : ''}
-            ${canDel ? `<button type="button" class="danger" onclick="event.stopPropagation();chatDelete('${id}')"><i class="fas fa-trash"></i><span>Delete</span></button>` : ''}
+            ${item('', 'fas fa-reply', 'Reply', `chatStartReply('${id}')`)}
+            ${mine ? item('', 'fas fa-pen', 'Edit', `chatStartEdit('${id}')`) : item('', 'fas fa-at', 'Mention', `chatClosePop();chatMentionUser('${m.t}')`)}
+            ${m.k === 'image' && m.mi ? item('', 'fas fa-film', 'Save GIF', `chatSaveGifFrom('${id}')`) : ''}
+            ${m.x ? item('', 'far fa-copy', 'Copy', `chatCopy('${id}')`) : ''}
+            ${canDel ? item('danger', 'far fa-trash-can', 'Delete', `chatDelete('${id}')`) : ''}
         </div>`;
     node.querySelector('.chat-col').appendChild(pop);
     node.classList.add('pop-open'); chatPopFor = id;
@@ -790,25 +792,38 @@ function epRender(c){
         <button type="button" data-m="emoji" onclick="epMode('${c}','emoji')"><i class="far fa-face-smile"></i><span>Emoji</span></button>
         <button type="button" data-m="gif" onclick="epMode('${c}','gif')"><i class="fas fa-film"></i><span>GIF</span></button>
     </div>`;
-    epPaint(c, 0);
-    const v = p.querySelector('.chat-emoji-view'); let sx = 0, sy = 0;       // swipe sideways between categories
-    v.ontouchstart = e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; };
-    v.ontouchend = e => { const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-        if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) epGo(c, x.tab + (dx < 0 ? 1 : -1)); };
+    epPaint(c);
     if(x.mode === 'gif') epGifRender(c);
 }
 function chatEmojiGo(i){ epGo('chat', i); }
+// the categories are one connected list: scrolling past the end of one carries straight on into the next; the tabs follow, and a tab jumps there
 function epGo(c, i){
-    const x = EP[c];
-    if(i < 0 || i >= CHAT_EMOJI.length || i === x.tab) return;
-    const dir = i > x.tab ? 1 : -1; x.tab = i; epPaint(c, dir);
+    const x = EP[c], p = epEl(c); if(!p || i < 0 || i >= CHAT_EMOJI.length) return;
+    const g = p.querySelector('.chat-emoji-grid'), first = g && g.querySelector(`[data-cat="${i}"]`); if(!first) return;
+    x.tab = i; epTabs(c);
+    g.scrollTo({ top: Math.max(0, first.offsetTop - 4), behavior: 'smooth' });
 }
-function epPaint(c, dir){
+function epTabs(c){
+    const x = EP[c], p = epEl(c); if(!p) return;
+    const tabs = p.querySelectorAll('.chat-emoji-tabs button');
+    tabs.forEach((b,i) => b.classList.toggle('on', i === x.tab));
+    const on = tabs[x.tab]; if(on && on.scrollIntoView) on.scrollIntoView({ block:'nearest', inline:'center' });
+}
+function epPaint(c){
     const x = EP[c], p = epEl(c);
-    p.querySelectorAll('.chat-emoji-tabs button').forEach((b,i) => b.classList.toggle('on', i === x.tab));
-    const g = document.createElement('div'); g.className = 'chat-emoji-grid' + (dir ? (dir > 0 ? ' from-right' : ' from-left') : '');
-    g.innerHTML = CHAT_EMOJI[x.tab].map(e => `<button type="button" onclick="epInsert('${c}','${e}')">${e}</button>`).join('');
+    const g = document.createElement('div'); g.className = 'chat-emoji-grid';
+    g.innerHTML = CHAT_EMOJI.map((cat, ci) => cat.map((e, k) => `<button type="button"${k === 0 ? ` data-cat="${ci}"` : ''} onclick="epInsert('${c}','${e}')">${e}</button>`).join('')).join('');
     p.querySelector('.chat-emoji-view').replaceChildren(g);
+    let tick = 0;
+    g.addEventListener('scroll', () => {
+        if(tick) return;
+        tick = requestAnimationFrame(() => {
+            tick = 0; let cur = 0;
+            g.querySelectorAll('[data-cat]').forEach(b => { if(b.offsetTop <= g.scrollTop + 28) cur = +b.dataset.cat; });
+            if(cur !== x.tab){ x.tab = cur; epTabs(c); }
+        });
+    }, { passive:true });
+    x.tab = 0; epTabs(c);
 }
 function epInsert(c, e){
     const x = EP[c], i = x.input(); if(!i) return;

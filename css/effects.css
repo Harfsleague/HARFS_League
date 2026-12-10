@@ -5170,3 +5170,35 @@ body.cd-flipped .cd-disc::before, body.cd-flipped .isl-cd .cd-disc::before{
 }
 body.perf-no-anim .pi-in, body.perf-no-anim .pi-ghost, body.perf-no-anim .sk-go{ animation:none; }
 @media (prefers-reduced-motion:reduce){ .pi-in, .pi-ghost, .sk-go{ animation:none; } .pi-ghost{ display:none !important; } }
+
+
+/* =====================================================================================================
+   v191 — CD: the rainbow reaches the label · darker theme label · brighter stars · Match History arrow
+   ===================================================================================================== */
+.cd-gloss, .isl-cd .cd-gloss{
+    -webkit-mask-image:radial-gradient(circle closest-side,transparent calc(100% - 13.6px),#000 calc(100% - 12.6px));
+    mask-image:radial-gradient(circle closest-side,transparent calc(100% - 13.6px),#000 calc(100% - 12.6px));
+}
+.cd-disc{
+    --cd-stars:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath fill='white' fill-opacity='.78' d='M5 1l1.1 2.3 2.5.3-1.8 1.7.5 2.5L5 6.6 2.7 7.8l.5-2.5L1.4 3.6l2.5-.3zM15 11l1.1 2.3 2.5.3-1.8 1.7.5 2.5L15 16.6l-2.3 1.2.5-2.5-1.8-1.7 2.5-.3z'/%3E%3C/svg%3E");
+}
+.cd-disc::before, .isl-cd .cd-disc::before, body.cd-flipped .cd-disc::before, body.cd-flipped .isl-cd .cd-disc::before{
+    background:
+        var(--cv,none) center/cover no-repeat,
+        var(--cd-ring) center/100% 100% no-repeat,
+        var(--cd-stars) 0 0/7px 7px,
+        radial-gradient(circle at 32% 26%,color-mix(in srgb,var(--primary) 52%,#0a0f1a) 0,color-mix(in srgb,var(--primary) 34%,#05070b) 45%,color-mix(in srgb,var(--primary) 16%,#020305) 100%) !important;
+}
+body.cd-flipped .cd-disc::before, body.cd-flipped .isl-cd .cd-disc::before{
+    background:
+        var(--cv,none) center/cover no-repeat,
+        var(--cd-ring) center/67% 67% no-repeat,
+        var(--cd-stars) 0 0/9px 9px,
+        radial-gradient(circle at 32% 26%,color-mix(in srgb,var(--primary) 52%,#0a0f1a) 0,color-mix(in srgb,var(--primary) 34%,#05070b) 45%,color-mix(in srgb,var(--primary) 16%,#020305) 100%) !important;
+}
+
+/* Match History open: the arrow in the circle points UP and keeps nudging upward (the closed one points down and nudges down) */
+@keyframes prNudgeUp{ 0%,100%{ transform:translateY(1px); } 50%{ transform:translateY(-3px); } }
+.pr-head.pr-done .pr-ring .pr-ic-ok{ opacity:1; transform:none; animation:prNudgeUp 1.6s ease-in-out infinite; }
+body.perf-no-anim .pr-head.pr-done .pr-ring .pr-ic-ok{ animation:none; }
+@media (prefers-reduced-motion:reduce){ .pr-head.pr-done .pr-ring .pr-ic-ok{ animation:none; } }

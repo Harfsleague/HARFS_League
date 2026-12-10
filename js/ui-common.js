@@ -381,7 +381,8 @@ function pullRevealMake(cfg){
         if(h){ h.classList.toggle('pr-done', S.revealed); if(!S.revealed) h.classList.remove('pr-full'); }
         const ring = cfg.ring && cfg.ring();
         if(ring) ring.style.strokeDashoffset = String(S.revealed ? 0 : C);
-        if(room && S.revealed) room.style.height = '0px';
+        if(room && S.revealed){ room.style.transition = 'none'; room.style.height = '0px'; void room.offsetHeight; room.style.transition = ''; }   // open: the extra pull-room is gone at once, the page scrolls freely
+        document.body.classList.toggle('pr-open', S.revealed);
     }
     // let go before the ring is full -> the page eases straight back to where the ring is empty again
     const uid = 'pr' + Math.random().toString(36).slice(2, 8);

@@ -547,3 +547,52 @@ body .chat-compose.editing .chat-send i{ color:#1f1300 !important; }
     -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
 }
 .weird-reply-btn:active{ background-color:var(--b3d-bg); border-color:var(--primary); }
+
+
+/* ===== v191 — hold menu in the Telegram style · one connected emoji list · no spinning plane ===== */
+/* the plane no longer turns round while a message is on its way: it gently breathes, then flies off and a fresh one settles in */
+.chat-send:disabled i, .mgc-send.busy i{ animation:planeWait 1.1s ease-in-out infinite !important; }
+@keyframes planeWait{ 0%,100%{ transform:translate(0,0); opacity:1; } 50%{ transform:translate(2px,-2px); opacity:.55; } }
+@keyframes planeGo{
+    0%{ transform:none; opacity:1; }
+    28%{ transform:translate(-3px,3px) scale(.92); opacity:1; }
+    60%{ transform:translate(30px,-30px) scale(1.08); opacity:0; }
+    61%{ transform:translate(0,4px) scale(.4); opacity:0; }
+    100%{ transform:none; opacity:1; }
+}
+.chat-row.sent .chat-send i, .mgc-send.sent i{ animation:planeGo .7s cubic-bezier(.45,0,.2,1) both !important; }
+
+/* long-press on a message: a round reaction pill and, under it, a dark menu with an icon in front of every action */
+.chat-pop{ display:flex; flex-direction:column; align-items:flex-start; gap:8px; margin-top:8px; }
+.chat-pop.mine{ align-items:flex-end; }
+.chat-pop .chat-picker{
+    display:flex; flex-wrap:wrap; justify-content:flex-start; align-items:center; gap:2px; padding:6px 8px; border-radius:26px; max-width:min(300px,82vw);
+    background:color-mix(in srgb,var(--bg-mid) 80%,#000); border:1px solid rgba(255,255,255,.1);
+    box-shadow:0 12px 34px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.1);
+}
+.chat-pop .chat-picker button{ width:36px; height:36px; font-size:1.35rem; }
+.chat-pop .chat-picker button.xtra{ display:none; }
+.chat-pop .chat-picker.open button.xtra{ display:block; animation:cardIn .2s ease both; }
+.chat-pop .chat-picker button.more{
+    width:30px; height:30px; margin-inline-start:4px; border-radius:50%; font-size:.7rem; color:#cbd5e1; background:rgba(255,255,255,.1); display:flex; align-items:center; justify-content:center;
+}
+.chat-pop .chat-picker button.more i{ transition:transform .3s cubic-bezier(.22,1,.36,1); }
+.chat-pop .chat-picker.open button.more i{ transform:rotate(180deg); }
+.chat-acts{
+    display:flex; flex-direction:column; gap:0; margin:0; padding:6px; min-width:210px; border-radius:18px;
+    background:color-mix(in srgb,var(--bg-mid) 80%,#000); border:1px solid rgba(255,255,255,.1);
+    box-shadow:0 14px 38px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.1);
+}
+.chat-pop.mine .chat-acts{ justify-content:flex-start; }
+.chat-acts button{
+    display:flex; align-items:center; gap:16px; width:100%; padding:10px 12px; border:none; border-radius:12px; background:none; color:#f1f5f9;
+    font-size:.84rem; font-weight:600; text-align:start; font-family:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:background .15s ease;
+}
+.chat-acts button i{ width:20px; text-align:center; font-size:1rem; color:#cbd5e1; }
+.chat-acts button:active{ background:rgba(255,255,255,.1); }
+.chat-acts button.danger, .chat-acts button.danger i{ color:#f87171; }
+
+/* the emoji list is one connected scroll: every category follows the one before it */
+.chat-emoji-grid{ position:relative; scroll-behavior:auto; overscroll-behavior:contain; }
+.chat-emoji-tabs{ overflow-x:auto; scrollbar-width:none; }
+.chat-emoji-tabs::-webkit-scrollbar{ display:none; }
