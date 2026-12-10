@@ -798,6 +798,7 @@ function mpLibOpen(){
     const ov = document.getElementById('mp-lib'); if(!ov) return;
     mpLibView = { type:'home', id:'' }; mpStageAnim = true; mpLibDir = 'up';
     clearTimeout(ov._t); const fr = document.getElementById('mp-player-frame'); if(fr) fr.classList.add('lib-on');
+    const msc = document.getElementById('music-screen'); if(msc) msc.classList.add('mp-lib-on');      // the page's own Back / ⋯ buttons melt away while the list is open
     ov.hidden = false; ov.setAttribute('aria-hidden', 'false');
     renderMusicPage();
     requestAnimationFrame(() => ov.classList.add('open'));
@@ -822,6 +823,7 @@ function mpLibClose(instant, rise){
     mpLibPopClose();
     const ov = document.getElementById('mp-lib'); clearInterval(mpLibWatch); mpLibDurToken++;
     const btn = document.getElementById('hmp-pl-btn'); if(btn){ btn.classList.remove('on'); btn.setAttribute('aria-expanded', 'false'); }
+    const msc = document.getElementById('music-screen'); if(msc) msc.classList.remove('mp-lib-on');
     if(!ov || ov.hidden) return;
     ov.classList.remove('open'); ov.setAttribute('aria-hidden', 'true');
     const fr = document.getElementById('mp-player-frame');

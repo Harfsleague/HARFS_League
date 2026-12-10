@@ -155,6 +155,13 @@ function toggleBetaNav(){
     el.addEventListener('pointerup', () => {
         if(!armed || moved || Date.now() - t0 > 450) { armed = false; return; }
         armed = false;
+        // the Music page is a sheet laid over whatever page is underneath: the capsule closes it and goes Home like on every other page
+        const ms = document.getElementById('music-screen');
+        if(ms && ms.classList.contains('active')){
+            if(typeof mpSheetClose === 'function') mpSheetClose();
+            if(betaNavRoute !== 'main-league' && typeof navigate === 'function') navigate('main-league');
+            return;
+        }
         if(betaNavRoute === 'main-league'){
             const sc = document.getElementById('main-league-screen');
             if(sc && sc.scrollTo) sc.scrollTo({ top: 0, behavior: 'smooth' });

@@ -801,24 +801,26 @@ function epGo(c, i){
     const x = EP[c], p = epEl(c); if(!p || i < 0 || i >= CHAT_EMOJI.length) return;
     const g = p.querySelector('.chat-emoji-grid'), first = g && g.querySelector(`[data-cat="${i}"]`); if(!first) return;
     x.tab = i; epTabs(c);
-    g.scrollTo({ top: Math.max(0, first.offsetTop - 4), behavior: 'smooth' });
+    const top = Math.max(0, first.offsetTop - 4); if(g.scrollTo) g.scrollTo({ top, behavior:'smooth' }); else g.scrollTop = top;
 }
 function epTabs(c){
     const x = EP[c], p = epEl(c); if(!p) return;
     const tabs = p.querySelectorAll('.chat-emoji-tabs button');
     tabs.forEach((b,i) => b.classList.toggle('on', i === x.tab));
-    const on = tabs[x.tab]; if(on && on.scrollIntoView) on.scrollIntoView({ block:'nearest', inline:'center' });
+    const tr = p.querySelector('.chat-emoji-tabs'), on = tabs[x.tab];      // (scrollIntoView would also slide the clipped panel sideways onto the GIF page)
+    if(tr && on){ const left = on.offsetLeft - (tr.clientWidth - on.offsetWidth) / 2; if(tr.scrollTo) tr.scrollTo({ left, behavior:'smooth' }); else tr.scrollLeft = left; }
+    p.scrollLeft = 0;
 }
 function epPaint(c){
     const x = EP[c], p = epEl(c);
     const g = document.createElement('div'); g.className = 'chat-emoji-grid';
-    g.innerHTML = CHAT_EMOJI.map((cat, ci) => cat.map((e, k) => `<button type="button"${k === 0 ? ` data-cat="${ci}"` : ''} onclick="epInsert('${c}','${e}')">${e}</button>`).join('')).join('');
+    g.innerHTML = CHAT_EMOJI.map((cat, ci) => cat.map((e, k) => `<button type="button"${k === 0 ? ` data-cat="${ci}"` : ''} onclick="epInsert('${c}','${e}')">${e}</button>`).join('')).join('<i class="chat-emoji-gap" aria-hidden="true"></i>');
     p.querySelector('.chat-emoji-view').replaceChildren(g);
     let tick = 0;
     g.addEventListener('scroll', () => {
         if(tick) return;
         tick = requestAnimationFrame(() => {
-            tick = 0; let cur = 0;
+            tick = 0; let cur = 0; p.scrollLeft = 0;
             g.querySelectorAll('[data-cat]').forEach(b => { if(b.offsetTop <= g.scrollTop + 28) cur = +b.dataset.cat; });
             if(cur !== x.tab){ x.tab = cur; epTabs(c); }
         });

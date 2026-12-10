@@ -1293,6 +1293,7 @@
             <div class="mp-topbar">
                 <button type="button" class="mp-back-top btn3d-round" onclick="mpSheetClose()" aria-label="Back"><i class="fas fa-chevron-down"></i></button>
                 <div class="mp-topbar-title">
+                    <button type="button" class="mp-lib-btn mp-title-dots" id="mp-lib-dots" onclick="mpLibAlbumMenu(this)" aria-label="Album options" hidden><i class="fas fa-ellipsis"></i></button>
                     <i class="fas fa-headphones"></i>
                     <span id="mp-header-title">MUSIC</span>
                 </div>
@@ -1344,7 +1345,6 @@
                 <!-- MUSIC LIST: lives inside the player's own frame (the two glass bubbles), nowhere else -->
                 <div id="mp-lib" class="mp-lib" hidden aria-hidden="true">
                     <div class="mp-lib-top">
-                        <button type="button" class="mp-lib-btn" id="mp-lib-dots" onclick="mpLibAlbumMenu(this)" aria-label="Album options" hidden><i class="fas fa-ellipsis"></i></button>
                         <span class="mp-lib-spacer"></span>
                         <button type="button" class="mp-lib-btn" id="mp-lib-back" onclick="mpLibBack()" aria-label="Back"><i class="fas fa-chevron-right"></i></button>
                     </div>

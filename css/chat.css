@@ -596,3 +596,14 @@ body .chat-compose.editing .chat-send i{ color:#1f1300 !important; }
 .chat-emoji-grid{ position:relative; scroll-behavior:auto; overscroll-behavior:contain; }
 .chat-emoji-tabs{ overflow-x:auto; scrollbar-width:none; }
 .chat-emoji-tabs::-webkit-scrollbar{ display:none; }
+
+
+/* ===== v192 — the hold-menu reaction pill keeps the arrow in the same row · the emoji list shows where a category ends ===== */
+.chat-pop .chat-picker:not(.open){ flex-wrap:nowrap; width:max-content; max-width:none; }
+.chat-pop .chat-picker.open{ flex-wrap:wrap; width:min(300px,82vw); }
+.chat-pop .chat-picker:not(.open) button.xtra{ display:none !important; }
+.chat-pop .chat-picker button{ flex:none; }
+.chat-pop .chat-picker button.more{ margin-inline-start:2px; }
+.chat-emoji-tabs{ position:relative; }
+.chat-emoji-gap{ grid-column:1 / -1; display:block; height:30px; position:relative; }
+.chat-emoji-gap::after{ content:''; position:absolute; left:18%; right:18%; top:50%; height:1px; background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent); }
