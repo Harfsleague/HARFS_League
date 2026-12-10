@@ -477,7 +477,7 @@ function recordsRender(){
     };
     const REC_ORDER = ['goals','bgf','gd', 'clean','conc','fewest', 'wins','wrate','wstreak', 'unb','draws','defeats', 'reign','bpts','top','pts', 'silver','bronze','decor', 'played'];   // scoring · defending · winning · results · the table · medals
     const ord = c=>{ const k = REC_ORDER.indexOf(c.id); return k<0 ? 99 : k; };
-    const feat = cards.filter(c=>c.feat || c.special).sort((a,b)=>(b.special?1:0)-(a.special?1:0)), rest = cards.filter(c=>!(c.feat || c.special)).sort((a,b)=>ord(a)-ord(b));
+    const feat = cards.filter(c=>c.feat || c.special).sort((a,b)=>(b.special?1:0)-(a.special?1:0)), rest = cards.filter(c=>!(c.feat || c.special) && !(recordsScope==='season' && ['top','pts','played'].includes(c.id))).sort((a,b)=>ord(a)-ord(b));
     const tiles = [ feat.length ? `<div class="rec-grid rec-grid-feat${feat.length===1?' solo':''}">${feat.map(featTile).join('')}</div>` : '', `<div class="rec-grid">${rest.map(tile).join('')}</div>` ];
     const match = (id, icon, title, data)=> data ? `
         <div class="rec-card rec-match" style="--d:${id==='big' ? 40 : 120}ms">

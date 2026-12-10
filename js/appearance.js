@@ -1704,3 +1704,11 @@ function applyAppLanguage(){
     if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once:true });
     else start();
 })();
+
+// Light themes (Graphite, Frost, a pale custom colour …): the filled buttons need dark icons and text instead of white.
+(function harfsOnPrimary(){
+    const bright = hex => { const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim()); if(!m) return 0; const n = parseInt(m[1], 16); return .299*(n>>16) + .587*((n>>8)&255) + .114*(n&255); };
+    const sync = () => { const cs = getComputedStyle(document.body); document.body.classList.toggle('light-primary', (bright(cs.getPropertyValue('--primary')) + bright(cs.getPropertyValue('--accent'))) / 2 > 165); };
+    new MutationObserver(sync).observe(document.body, { attributes:true, attributeFilter:['data-palette','style'] });
+    sync(); window.addEventListener('load', sync);
+})();

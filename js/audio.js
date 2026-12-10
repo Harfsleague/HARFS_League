@@ -398,17 +398,20 @@ function mpCloseVolPop(){
     if(btn){ btn.setAttribute('aria-expanded', 'false'); btn.classList.remove('on'); }
 }
 // ---- Top-right menu of the Music page: a button that opens a small pop-up with Upload + the background-glow switch ----
-function mpToggleMenu(e){
+function mpToggleMenu(e, base){
     if(e) e.stopPropagation();
-    const pop = document.getElementById('mp-menu-pop'), btn = document.getElementById('mp-menu-btn'); if(!pop) return;
+    base = base || 'mp-menu';
+    const pop = document.getElementById(base + '-pop'), btn = document.getElementById(base + '-btn'); if(!pop) return;
     const open = !pop.classList.contains('open');
     pop.classList.toggle('open', open);
     if(btn){ btn.setAttribute('aria-expanded', open ? 'true' : 'false'); btn.classList.toggle('on', open); }
 }
 function mpCloseMenu(){
-    const pop = document.getElementById('mp-menu-pop'), btn = document.getElementById('mp-menu-btn');
-    if(pop) pop.classList.remove('open');
-    if(btn){ btn.setAttribute('aria-expanded', 'false'); btn.classList.remove('on'); }
+    ['mp-menu', 'mp-lib-menu'].forEach(base => {
+        const pop = document.getElementById(base + '-pop'), btn = document.getElementById(base + '-btn');
+        if(pop) pop.classList.remove('open');
+        if(btn){ btn.setAttribute('aria-expanded', 'false'); btn.classList.remove('on'); }
+    });
 }
 function mpMenuUpload(){ mpCloseMenu(); openMusicUploadModal(); }
 document.addEventListener('click', mpCloseMenu);
@@ -820,7 +823,7 @@ function mpLibMiniExpand(){
     setTimeout(() => { mini.classList.remove('expanding'); if(ov) ov.classList.remove('rising'); }, 900);
 }
 function mpLibClose(instant, rise){
-    mpLibPopClose();
+    mpLibPopClose(); mpCloseMenu();
     const ov = document.getElementById('mp-lib'); clearInterval(mpLibWatch); mpLibDurToken++;
     const btn = document.getElementById('hmp-pl-btn'); if(btn){ btn.classList.remove('on'); btn.setAttribute('aria-expanded', 'false'); }
     const msc = document.getElementById('music-screen'); if(msc) msc.classList.remove('mp-lib-on');

@@ -1099,6 +1099,7 @@
     <!-- ============ RECORDS (Home → Records) ============ -->
     <div id="records-sheet" class="team-picker-sheet as-modal" onclick="if(event.target===this)closeRecordsSheet()">
         <div class="team-picker-panel hero-modal records-modal">
+            <div class="rec-flow">
             <div class="modal-x-close" onclick="closeRecordsSheet()"><i class="fas fa-times"></i></div>
             <div class="rec-banner rec-banner-big rec-hdr" id="rec-hdr" role="img" aria-label="Records &amp; Achievements"></div>
             <div class="profile-body" style="flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;">
@@ -1109,6 +1110,7 @@
                     <button type="button" data-scope="season" role="tab" onclick="setRecordsScope('season')">Latest season</button>
                 </div>
                 <div id="records-list" class="team-panel-scroll" style="flex:1;min-height:0;"></div>
+            </div>
             </div>
             <div class="rec-top-wrap"><button type="button" class="rec-top-fab" id="rec-top-fab" aria-label="Back to top" onclick="recordsScrollTop()"><i class="fas fa-arrow-up"></i></button></div>
         </div>
@@ -1345,6 +1347,13 @@
                 <!-- MUSIC LIST: lives inside the player's own frame (the two glass bubbles), nowhere else -->
                 <div id="mp-lib" class="mp-lib" hidden aria-hidden="true">
                     <div class="mp-lib-top">
+                        <div class="mp-menu-wrap mp-lib-menu">
+                            <button type="button" class="mp-lib-btn" id="mp-lib-menu-btn" onclick="mpToggleMenu(event,'mp-lib-menu')" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><i class="fas fa-ellipsis"></i></button>
+                            <div class="mp-menu-pop" id="mp-lib-menu-pop" role="menu" onclick="event.stopPropagation()">
+                                <button type="button" class="mp-menu-item" role="menuitem" onclick="mpMenuUpload()"><i class="fas fa-cloud-arrow-up"></i><span>Upload</span></button>
+                                <button type="button" class="mp-menu-item" role="menuitem" onclick="mpMenuPersonalize()"><i class="fas fa-sliders"></i><span>Personalize</span></button>
+                            </div>
+                        </div>
                         <span class="mp-lib-spacer"></span>
                         <button type="button" class="mp-lib-btn" id="mp-lib-back" onclick="mpLibBack()" aria-label="Back"><i class="fas fa-chevron-right"></i></button>
                     </div>
