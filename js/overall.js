@@ -62,7 +62,7 @@ function renderMainLeagueTable(){
                         <img src="${teamLogoUrl(t.name)}" class="pod-avatar" alt="" onerror="this.style.opacity='0.3'" onload="this.style.opacity='1'">
                     </div>
                 </div>
-                <div class="pod-team-name">${TEAM_DISPLAY_NAMES[t.name]}</div>
+                <div class="pod-team-name">${hofName(t.name)}</div>
                 <div class="pod-pedestal">
                     <div class="pod-medals">${podMedals}</div>
                 </div>
@@ -81,7 +81,7 @@ function renderMainLeagueTable(){
                 <div class="ranking-badge">${rankBadgeContent}</div>
                 <img src="${teamLogoUrl(t.name)}" class="ranking-avatar" alt="" onerror="this.style.opacity='0.3'" onload="this.style.opacity='1'">
                 <div class="ranking-info">
-                    <div class="ranking-name">${TEAM_DISPLAY_NAMES[t.name]}</div>
+                    <div class="ranking-name">${hofName(t.name)}</div>
                     <div class="ranking-sub">Tap for Trophy Cabinet &amp; Record</div>
                 </div>
                 <div class="ranking-trophy-block">${restMedals}</div>
@@ -143,3 +143,9 @@ function closePeopleSheet(){
 
 
 
+
+// Overall Ranking & Trophies: "Nifa Mahmoz in your area" is too long there, so it shows as NMIYA
+function hofName(team){
+    const n = String(TEAM_DISPLAY_NAMES[team] || team);
+    return /^\s*nifa\s*mahm/i.test(n) ? 'NMIYA' : n;
+}

@@ -373,6 +373,12 @@ function pullRevealMake(cfg){
         }
         S.measured = true;
     }
+    function trim(){
+        const sc = cfg.scroller(), room = cfg.room(); if(!sc || !room || !sc.clientHeight) return;
+        const h = room.offsetHeight; if(!h) return;
+        const want = Math.max(0, Math.ceil(sc.scrollTop + sc.clientHeight - (sc.scrollHeight - h)));
+        if(want < h){ room.style.transition = 'none'; room.style.height = want + 'px'; }
+    }
     function set(on, instant){
         S.revealed = !!on;
         const box = cfg.collapse(), room = cfg.room(), h = cfg.head();
@@ -381,7 +387,12 @@ function pullRevealMake(cfg){
         if(h){ h.classList.toggle('pr-done', S.revealed); if(!S.revealed) h.classList.remove('pr-full'); }
         const ring = cfg.ring && cfg.ring();
         if(ring) ring.style.strokeDashoffset = String(S.revealed ? 0 : C);
-        if(room && S.revealed){ room.style.transition = 'none'; room.style.height = '0px'; void room.offsetHeight; room.style.transition = ''; }   // open: the extra pull-room is gone at once, the page scrolls freely
+        // open: removing the pull-room at once (before the content has unfolded) made the page jump up, so it shrinks as the content takes its place
+        if(S.revealed){
+            const until = performance.now() + 1400;
+            const step = ()=>{ if(!S.revealed) return; trim(); if(performance.now() < until) requestAnimationFrame(step); };
+            step();
+        }
         document.body.classList.toggle('pr-open', S.revealed);
     }
     // let go before the ring is full -> the page eases straight back to where the ring is empty again
@@ -408,7 +419,8 @@ function pullRevealMake(cfg){
         S.snapT = setTimeout(snapBack, 110);
     }
     function sync(){
-        if(S.revealed || S.closing) return;
+        if(S.revealed){ trim(); return; }
+        if(S.closing) return;
         if(cfg.applicable && !cfg.applicable()) return;
         const sc = cfg.scroller(), h = cfg.head(); if(!sc || !h) return;
         bindTouch(sc);

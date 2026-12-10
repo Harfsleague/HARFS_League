@@ -2808,7 +2808,7 @@ body.perf-no-anim .rec-detail-ov, body.perf-no-anim .rec-detail{ transition:none
 
 /* League tabs (All-time | Latest season): same bubble as the Season League | Cup switch — glass bar + sliding theme-coloured pill */
 .records-modal .rec-scope{
-    width:min(268px,100%); padding:4px; border-radius:999px;
+    width:min(232px,calc(100% - 100px)); padding:4px; border-radius:999px;
     background:rgba(3,7,14,0.94);
     border:1.5px solid color-mix(in srgb,var(--primary) 70%,rgba(255,255,255,0.5));
     box-shadow:0 0 0 6px color-mix(in srgb,var(--bg-mid) 94%,#040710), 0 0 18px color-mix(in srgb,var(--primary) 28%,transparent), inset 0 1px 0 rgba(255,255,255,0.14);
@@ -5293,3 +5293,8 @@ body.light-primary .mpx-plbtn svg{ filter:none; }
 body.perf-no-anim .chat-wall > .chat-pop{ transition:none; }
 /* Light themes: dark glyph on the Appearance icon */
 body.light-primary #settings-screen .settings-page-tile.wide .ap-hero-ic > i, body.light-primary .ap-hero-ic > i{ color:#0b1220 !important; }
+
+.pr-room{ overflow-anchor:none; }
+/* team panel: content fades out softly under the top line (like the magazine) + back-to-top arrow */
+#team-panel-overlay .team-panel-scroll{ -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 var(--tpfade,0px)); mask-image:linear-gradient(180deg,transparent 0,#000 var(--tpfade,0px)); }
+.tp-top-wrap{ position:absolute; left:0; right:0; bottom:14px; height:0; z-index:40; pointer-events:none; }

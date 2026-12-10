@@ -607,3 +607,9 @@ body .chat-compose.editing .chat-send i{ color:#1f1300 !important; }
 .chat-emoji-tabs{ position:relative; }
 .chat-emoji-gap{ grid-column:1 / -1; display:block; height:30px; position:relative; }
 .chat-emoji-gap::after{ content:''; position:absolute; left:18%; right:18%; top:50%; height:1px; background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent); }
+
+/* emoji panel and @mention list float above the composer: they cover the messages instead of pushing them */
+.chat-wall:not(.under) .chat-compose{ position:relative; }
+.chat-wall .chat-compose{ z-index:7; }
+.chat-compose > .chat-emoji, .chat-compose > .chat-mention-pop{ position:absolute; left:10px; right:10px; bottom:100%; margin:0; }
+.chat-compose > .chat-mention-pop{ max-height:40vh; overflow-y:auto; }

@@ -67,7 +67,20 @@ function renderRecordBadgesFor(team){
 // TEAM PANEL — tap a team on Overall to see its trophies and records.
 // ============================================================
 let teamPanelCurrent = null; // team whose panel is open — the avatar opens its photo slider
+function teamPanelScrollSync(){
+    const sc = document.querySelector('#team-panel-overlay .team-panel-scroll'), fab = document.getElementById('tp-top-fab');
+    if(!sc) return;
+    if(!sc.dataset.fade){ sc.dataset.fade = '1'; sc.addEventListener('scroll', teamPanelScrollSync, { passive:true }); }
+    sc.style.setProperty('--tpfade', Math.min(44, Math.max(0, sc.scrollTop)) + 'px');
+    if(fab) fab.classList.toggle('show', sc.scrollTop > 160);
+}
+function teamPanelScrollTop(){
+    haptic([6]);
+    const sc = document.querySelector('#team-panel-overlay .team-panel-scroll');
+    if(sc) sc.scrollTo({ top:0, behavior:'smooth' });
+}
 function openTeamPanel(team){
+    requestAnimationFrame(()=>{ const sc = document.querySelector('#team-panel-overlay .team-panel-scroll'); if(sc) sc.scrollTop = 0; teamPanelScrollSync(); });
     if(!mainLeagueData[team]) return;
     teamPanelCurrent = team;
     haptic([8]);
