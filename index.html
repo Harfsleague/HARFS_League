@@ -154,7 +154,7 @@
                 <div id="perf-custom-options" style="display:none;">
                     <div id="perf-group-toggles">
                         <div class="perf-option-row">
-                            <div class="perf-option-icon"><i class="fas fa-droplet"></i></div>
+                            <div class="perf-option-icon"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></div>
                             <div class="perf-option-textcol"><span class="perf-option-title">Liquid Glass</span><span class="perf-option-sub">Frosted blur, specular rims &amp; lens depth</span></div>
                             <div class="perf-toggle on" id="perf-toggle-glass" onclick="togglePerfGroup('glass')"></div>
                         </div>
@@ -164,7 +164,7 @@
                             <div class="perf-toggle" id="perf-toggle-background" onclick="togglePerfGroup('background')"></div>
                         </div>
                         <div class="perf-option-row">
-                            <div class="perf-option-icon"><i class="fas fa-wind"></i></div>
+                            <div class="perf-option-icon"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></svg></div>
                             <div class="perf-option-textcol"><span class="perf-option-title">Motion</span><span class="perf-option-sub">Slide/fade transitions between screens</span></div>
                             <div class="perf-toggle" id="perf-toggle-motion" onclick="togglePerfGroup('motion')"></div>
                         </div>
@@ -284,7 +284,7 @@
             </div>
         </div>
         <div class="perf-option-row" id="music-glow-row" onclick="toggleMusicAmbient()" style="cursor:pointer;">
-            <div class="perf-option-icon"><i class="fas fa-sun"></i></div>
+            <div class="perf-option-icon"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg></div>
             <div class="perf-option-textcol">
                 <span class="perf-option-title">Music background glow</span>
                 <span class="perf-option-sub">Moving colour glow behind the Music page</span>
@@ -1245,13 +1245,13 @@
                         <button class="ai-icon-btn chat-back-btn" onclick="navigate('main-league')" title="Back" aria-label="Back"><i class="fas fa-arrow-right"></i></button>
                     </div>
                 </div>
+                <div class="chat-wall">
                 <div class="chat-searchbar" id="chat-searchbar" hidden>
                     <i class="fas fa-magnifying-glass"></i>
                     <input id="chat-search" type="search" dir="auto" placeholder="Search messages, names, files…" oninput="chatSearchInput(this.value)" autocomplete="off">
                     <span id="chat-search-n"></span>
                     <button type="button" onclick="chatToggleSearch()" aria-label="Close search"><i class="fas fa-xmark"></i></button>
                 </div>
-                <div class="chat-wall">
                 <div class="chat-body">
                     <div class="chat-scroll" id="chat-scroll" onscroll="chatOnScroll()">
                         <div id="chat-messages"></div>

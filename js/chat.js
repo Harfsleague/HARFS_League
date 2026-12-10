@@ -133,7 +133,7 @@ async function chatPoll(){
 function chatReset(){
     if(!chatLoaded && !chatUnread && !chatSeenVersion) return;
     chatMsgs = []; chatLoaded = false; chatSeenVersion = ''; chatReadTs = 0; chatReply = null; chatQuoteDraft = null; chatQuoteBarClear(); chatEditing = null; chatMentionSeen.clear();
-    chatNodes.clear(); chatRenderedOnce = false; const box = chatEl('chat-messages'); if(box) box.innerHTML = '';
+    chatClosePop(); chatNodes.clear(); chatRenderedOnce = false; const box = chatEl('chat-messages'); if(box) box.innerHTML = '';
     chatBlobsForget(); chatReacts = {}; chatReads = {}; chatReadAtOpen = null;
     chatSetUnread(0);
 }
@@ -383,7 +383,7 @@ function chatBuildNode(m){
             ${mine ? '' : `<img class="chat-avatar" src="${teamLogoUrl(m.t)}" alt="" onerror="this.style.opacity='.3'">`}
             <div class="chat-col">
                 <div class="chat-bubble" onclick="chatBubbleTap(event,'${m.id}')">
-                    ${mine ? '' : `<div class="chat-name" style="color:${chatColor(m.t)}" onclick="event.stopPropagation();chatMentionUser('${m.t}')">${name}</div>`}
+                    ${mine ? '' : `<div class="chat-name" style="color:${chatColor(m.t)}">${name}</div>`}
                     ${quote}${xquote}${media}
                     <div class="chat-text" dir="auto"${m.x ? '' : ' hidden'}>${chatTextHtml(m)}</div>
                     <div class="chat-meta">${chatMetaHtml(m)}</div>
@@ -424,7 +424,7 @@ function chatRender(){
     }
     const empty = box.querySelector('.chat-empty'); if(empty) empty.remove();
     const ids = new Set(chatMsgs.map(m=>m.id));
-    for(const [id,node] of chatNodes){ if(!ids.has(id)){ node.remove(); chatNodes.delete(id); if(chatPopFor === id) chatPopFor = null; } }
+    for(const [id,node] of chatNodes){ if(!ids.has(id)){ node.remove(); chatNodes.delete(id); if(chatPopFor === id) chatClosePop(); } }
     const q = chatSearch.trim().toLowerCase(); let hits = 0, divider = false;
     let prev = null;
     chatMsgs.forEach((m,i)=>{
@@ -485,6 +485,8 @@ function chatShowJump(n){
     else if(chatIsNearBottom()) { b.hidden = true; chatEl('chat-jump-n').textContent = ''; }
 }
 function chatOnScroll(){
+    const open = chatPopFor && document.querySelector('.chat-wall .chat-pop:not(.closing)');
+    if(open && Math.abs(chatEl('chat-scroll').scrollTop - open._top) > 24) chatClosePop();      // scrolling away closes the floating menu
     const b = chatEl('chat-jump'); if(!b) return;
     if(chatIsNearBottom()){ b.hidden = true; chatEl('chat-jump-n').textContent = ''; chatMarkReadSoon(); }
     else b.hidden = false;
@@ -510,7 +512,7 @@ function chatBubbleTap(ev, id){
     if(chatPopFor) haptic([8]);
 }
 function chatClosePop(){
-    document.querySelectorAll('#chat-messages .chat-pop:not(.closing)').forEach(p=>{ p.classList.add('closing'); setTimeout(()=>p.remove(), 180); });
+    document.querySelectorAll('.chat-wall .chat-pop:not(.closing)').forEach(p=>{ p.classList.add('closing'); setTimeout(()=>p.remove(), 180); });
     chatNodes.forEach(n=>n.classList.remove('pop-open'));
     chatPopFor = null;
 }
@@ -535,12 +537,28 @@ function chatTogglePop(id){
             ${item('', icSeen, 'Seen', `chatShowInfo('${id}')`)}
             ${canDel ? item('danger', icBin, 'Delete', `chatDelete('${id}')`) : ''}
         </div>`;
-    node.querySelector('.chat-col').appendChild(pop);
+    const wall = document.querySelector('.chat-wall'); wall.appendChild(pop);
     node.classList.add('pop-open'); chatPopFor = id;
-    // make sure the whole panel is visible
-    requestAnimationFrame(()=>{ const s = chatEl('chat-scroll'); if(!s) return; const r = pop.getBoundingClientRect(), sr = s.getBoundingClientRect(); if(r.bottom > sr.bottom - 4) s.scrollBy({ top:r.bottom - sr.bottom + 12, behavior:'smooth' }); });
+    chatPlacePop(pop, node);
+    pop._top = chatEl('chat-scroll').scrollTop;
+    if(window.ResizeObserver) new ResizeObserver(()=>{ if(!pop.classList.contains('closing')) chatPlacePop(pop, node); }).observe(pop);   // more emojis / Seen list
 }
 document.addEventListener('click', e=>{ if(chatPopFor && !e.target.closest('.chat-pop, .chat-bubble')) chatClosePop(); });
+
+// under the bubble if it fits, otherwise above it; never past the message box or the edges
+function chatPlacePop(pop, node){
+    const wall = pop.parentElement, bubble = node.querySelector('.chat-bubble'); if(!wall || !bubble) return;
+    const w = wall.getBoundingClientRect(), b = bubble.getBoundingClientRect(), box = wall.querySelector('.chat-compose');
+    const limit = (box ? box.getBoundingClientRect().top - w.top : w.height) - 8;
+    pop.style.maxHeight = Math.max(120, limit - 8) + 'px';
+    const h = pop.offsetHeight, wd = pop.offsetWidth;
+    let top = b.bottom - w.top + 8;
+    if(top + h > limit) top = b.top - w.top - h - 8;
+    if(top < 8 || top + h > limit) top = Math.max(8, limit - h);
+    const left = pop.classList.contains('mine') ? b.right - w.left - wd : b.left - w.left;
+    pop.style.top = top + 'px';
+    pop.style.left = Math.max(6, Math.min(left, w.width - wd - 6)) + 'px';
+}
 
 // ---------------- ticks (✓ sent · ✓✓ seen) and "who saw it / who reacted" ----------------
 let chatReads = {};               // Team -> "read up to" time, from the Worker (docs/WORKER_CHAT_READS.md)
@@ -565,12 +583,12 @@ function chatTicksSync(){
     }
 }
 function chatShowInfo(id){
-    const m = chatMsgs.find(x=>x.id===id), pop = chatNodes.get(id)?.querySelector('.chat-pop:not(.closing)'); if(!m || !pop) return;
+    const m = chatMsgs.find(x=>x.id===id), pop = chatPopFor === id ? document.querySelector('.chat-wall .chat-pop:not(.closing)') : null; if(!m || !pop) return;
     const rx = chatReacts[id] || {}, seen = chatSeenBy(m);
     const row = (t, extra) => `<div class="chat-info-row"><img src="${teamLogoUrl(t)}" alt="" onerror="this.style.opacity='.3'"><span>${escapeHtml(TEAM_DISPLAY_NAMES[t]||t)}</span><b>${extra||''}</b></div>`;
     pop.innerHTML = `<div class="chat-info"><div class="chat-info-h">Seen by</div>${seen.length ? seen.map(t=>row(t)).join('') : '<div class="chat-info-none">No one yet</div>'}
         <div class="chat-info-h">Reactions</div>${Object.keys(rx).length ? Object.entries(rx).map(([t,e])=>row(t, escapeHtml(e))).join('') : '<div class="chat-info-none">No reactions</div>'}</div>`;
-    requestAnimationFrame(()=>{ const s = chatEl('chat-scroll'); if(!s) return; const r = pop.getBoundingClientRect(), sr = s.getBoundingClientRect(); if(r.bottom > sr.bottom - 4) s.scrollBy({ top:r.bottom - sr.bottom + 12, behavior:'smooth' }); });
+    chatPlacePop(pop, chatNodes.get(id));
 }
 
 // reactions
@@ -774,9 +792,11 @@ async function chatDelete(id){
 // ---------------- search ----------------
 function chatToggleSearch(){
     const bar = chatEl('chat-searchbar'); if(!bar) return;
-    bar.hidden = !bar.hidden;
-    if(!bar.hidden){ chatEl('chat-search').focus(); }
-    else { chatEl('chat-search').value = ''; chatSearch = ''; chatRender(); }
+    clearTimeout(bar._t);
+    if(bar.hidden || bar.classList.contains('leaving')){ bar.classList.remove('leaving'); bar.hidden = false; chatEl('chat-search').focus(); return; }
+    bar.classList.add('leaving');
+    bar._t = setTimeout(()=>{ bar.hidden = true; bar.classList.remove('leaving'); }, 220);
+    chatEl('chat-search').value = ''; chatSearch = ''; chatRender();
 }
 function chatSearchInput(v){ chatSearch = v || ''; chatRender(); }
 
