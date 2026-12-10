@@ -1226,6 +1226,30 @@ async function handleMagazineCoverSelect(e) {
 // Cheap peek at the newest issue (cached copy first, then the archive file once) — the full magazine still
 // loads only when it is opened.
 let magTileDone = false;
+// The headline is typed out once the tile is really on screen (not behind the intro / login layers).
+let magTypeTimer = 0;
+function magTileType(el, text){
+    if(el.dataset.typed === text) return;                      // cached copy and fresh copy are the same: type once
+    el.dataset.typed = text; clearTimeout(magTypeTimer);
+    if(document.body.classList.contains('perf-no-anim') || matchMedia('(prefers-reduced-motion: reduce)').matches){ el.textContent = text; return; }
+    const chars = Array.from(text); let n = 0;
+    el.textContent = ''; el.classList.remove('typing');
+    const seen = ()=>{
+        const r = el.parentElement.getBoundingClientRect(); if(!r.width) return false;
+        const poster = el.closest('.ov-wide-mag'), top = document.elementFromPoint(r.left + r.width / 2, r.bottom - 8);
+        return !!(poster && top && poster.contains(top));
+    };
+    const step = ()=>{
+        el.textContent = chars.slice(0, ++n).join('');
+        if(n < chars.length) magTypeTimer = setTimeout(step, 65);
+        else magTypeTimer = setTimeout(()=>el.classList.remove('typing'), 900);
+    };
+    const wait = ()=>{
+        if(!seen()){ magTypeTimer = setTimeout(wait, 300); return; }
+        el.classList.add('typing'); magTypeTimer = setTimeout(step, 450);
+    };
+    wait();
+}
 function magTileShow(issue){
     const img = document.getElementById('ov-mag-img'), ttl = document.getElementById('ov-mag-title');
     if(!img || !ttl || !issue) return;
@@ -1244,7 +1268,7 @@ function magTileShow(issue){
     const issueName = issue.issueTitle || issue.coverSubtitle || '';
     ttl.dataset.break = onBreak ? '1' : '';   // appearance.js leaves the text alone while this is set
     ttl.dataset.issue = (!onBreak && issueName) ? '1' : '';   // …and while the magazine's own title is shown (it used to be overwritten by "This week's issue" on every language refresh)
-    (ttl.querySelector('.ov-intro-txt') || ttl).textContent = onBreak ? 'FIFADay Break' : (issueName || 'This week’s issue');   // the magazine's title (cut with … when it does not fit)   // the magazine's intro line (cut with … when it does not fit)
+    magTileType(ttl.querySelector('.ov-intro-txt') || ttl, onBreak ? 'FIFADay Break' : (issueName || 'This week’s issue'));
 }
 async function magTileInit(){
     if(magTileDone) return; magTileDone = true;

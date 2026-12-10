@@ -286,7 +286,6 @@ function renderWeirdEventsNow(){
                     </div>
                     <div class="weird-top-r">
                         ${ev.pinned?'<div class="weird-pin-badge"><i class="fas fa-thumbtack"></i> Pinned</div>':''}
-                        <button type="button" class="weird-reply-btn" onclick="chatReplyToMoment(${ev.id})" title="Reply in chat" aria-label="Reply in chat"><i class="fas fa-reply"></i></button>
                     </div>
                 </div>
                 <div class="weird-card-row">
@@ -298,6 +297,7 @@ function renderWeirdEventsNow(){
                 ${audioList}
                 <div class="react-row" id="react-row-${ev.id}">${reactionRowHtml(ev.id)}</div>
                 ${adminActions}
+                ${ev.pinned?'':`<div class="weird-reply-foot"><button type="button" class="weird-reply-btn" onclick="chatReplyToMoment(${ev.id})" title="Reply in chat" aria-label="Reply in chat"><i class="fas fa-reply"></i></button></div>`}
             </div>
         </div>`;
     }).join('');

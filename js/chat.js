@@ -504,7 +504,8 @@ function chatBubbleTap(ev, id){
     if(Date.now() - chatSwipeAt < 350) return;                                   // that was the end of a swipe
     if(ev.target.closest('a, video, audio, button, .chat-media, .chat-quote, .react-chip')) return;
     const sel = window.getSelection && window.getSelection(); if(sel && String(sel).length) return;   // the person is selecting text
-    chatClosePop();
+    chatTogglePop(id);                                                             // one tap opens the reactions + options, a second tap closes them
+    if(chatPopFor) haptic([8]);
 }
 function chatClosePop(){
     document.querySelectorAll('#chat-messages .chat-pop:not(.closing)').forEach(p=>{ p.classList.add('closing'); setTimeout(()=>p.remove(), 180); });
@@ -519,14 +520,16 @@ function chatTogglePop(id){
     const canDel = mine || loggedInTeam === 'Bayern';
     const pop = document.createElement('div'); pop.className = 'chat-pop' + (mine ? ' mine' : '');
     const rx = chatReactList();
-    const item = (cls, ic, label, js) => `<button type="button" class="${cls}" onclick="event.stopPropagation();${js}"><i class="${ic}"></i><span>${label}</span></button>`;
+    const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;   // these two icons are not in the trimmed icon font
+    const icAt = svg('<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/>'), icBin = svg('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/>');
+    const item = (cls, ic, label, js) => `<button type="button" class="${cls}" onclick="event.stopPropagation();${js}">${ic[0]==='<' ? ic : `<i class="${ic}"></i>`}<span>${label}</span></button>`;
     pop.innerHTML = `<div class="react-picker chat-picker">${rx.map((e,i)=>`<button type="button" class="${mineReact===e?'mine':''}${i>=6?' xtra':''}" onclick="event.stopPropagation();chatReact('${id}','${e}')">${e}</button>`).join('')}${rx.length > 6 ? `<button type="button" class="more" aria-label="More" onclick="event.stopPropagation();this.closest('.chat-picker').classList.toggle('open')"><i class="fas fa-chevron-down"></i></button>` : ''}</div>
         <div class="chat-acts">
             ${item('', 'fas fa-reply', 'Reply', `chatStartReply('${id}')`)}
-            ${mine ? item('', 'fas fa-pen', 'Edit', `chatStartEdit('${id}')`) : item('', 'fas fa-at', 'Mention', `chatClosePop();chatMentionUser('${m.t}')`)}
+            ${mine ? item('', 'fas fa-pen', 'Edit', `chatStartEdit('${id}')`) : item('', icAt, 'Mention', `chatClosePop();chatMentionUser('${m.t}')`)}
             ${m.k === 'image' && m.mi ? item('', 'fas fa-film', 'Save GIF', `chatSaveGifFrom('${id}')`) : ''}
             ${m.x ? item('', 'far fa-copy', 'Copy', `chatCopy('${id}')`) : ''}
-            ${canDel ? item('danger', 'far fa-trash-can', 'Delete', `chatDelete('${id}')`) : ''}
+            ${canDel ? item('danger', icBin, 'Delete', `chatDelete('${id}')`) : ''}
         </div>`;
     node.querySelector('.chat-col').appendChild(pop);
     node.classList.add('pop-open'); chatPopFor = id;

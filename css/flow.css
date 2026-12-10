@@ -448,4 +448,3 @@ body.perf-no-anim #season-sections{ transition:none !important; animation:none !
 
 /* Schedule view: the back button sits on the right (and points right) */
 body[data-season-view="schedule"] #league-table-screen .season-back-btn{ left:auto; right:14px; }
-body[data-season-view="schedule"] #league-table-screen .season-back-btn i{ display:inline-block; transform:scaleX(-1); }
