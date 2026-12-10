@@ -121,6 +121,7 @@ async function chatPoll(){
     if(!navigator.onLine){ chatSchedule(); return; }
     try{
         const d = await chatApi('/chat/poll');
+        if(d.reads){ chatReads = d.reads; if(chatOpen) chatTicksSync(); }
         if(d.v !== chatSeenVersion){
             if(chatOpen) await chatLoad();                       // chatLoad() records the version it synced
             else { await chatRefreshUnread(!!chatSeenVersion); chatSeenVersion = d.v; }
@@ -133,7 +134,7 @@ function chatReset(){
     if(!chatLoaded && !chatUnread && !chatSeenVersion) return;
     chatMsgs = []; chatLoaded = false; chatSeenVersion = ''; chatReadTs = 0; chatReply = null; chatQuoteDraft = null; chatQuoteBarClear(); chatEditing = null; chatMentionSeen.clear();
     chatNodes.clear(); chatRenderedOnce = false; const box = chatEl('chat-messages'); if(box) box.innerHTML = '';
-    chatBlobsForget(); chatReacts = {}; chatReadAtOpen = null;
+    chatBlobsForget(); chatReacts = {}; chatReads = {}; chatReadAtOpen = null;
     chatSetUnread(0);
 }
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) chatSchedule(true); });
@@ -154,6 +155,7 @@ async function chatLoad(){
     const before = chatMsgs.length ? chatMsgs[chatMsgs.length-1].ts : 0;
     chatMsgs = (d.messages || []).map(chatNorm);
     chatReacts = d.reactions || {};
+    chatReads = d.reads || {};
     chatLoaded = true;
     chatRender();
     if(before) chatAnnounceMentions(chatMsgs.filter(m=>m.ts > before));
@@ -398,7 +400,7 @@ function chatBuildNode(m){
 function chatPaintText(node, m){
     const t = node.querySelector('.chat-text'), meta = node.querySelector('.chat-meta');
     if(t){ t.hidden = !m.x; t.innerHTML = chatTextHtml(m); }
-    if(meta) meta.innerHTML = chatMetaHtml(m);
+    if(meta){ meta.innerHTML = chatMetaHtml(m); queueMicrotask(chatTicksSync); }
     node.classList.toggle('has-mention', m.t !== loggedInTeam && chatMentionsMe(m));
 }
 // reaction chips under a bubble — the same look as the Moments (emoji + the faces of who reacted)
@@ -409,9 +411,8 @@ function chatReactsHtml(id){
     const mine = loggedInTeam ? map[loggedInTeam] : null;
     return Object.keys(counts).sort((a,b)=>counts[b]-counts[a]).map(e=>{
         const teams = who[e];
-        const stack = teams.slice(0,3).map(t=>`<img class="react-av" src="${teamLogoUrl(t)}" alt="" onerror="this.style.opacity='0.3'">`).join('');
-        const more = teams.length>3 ? `<span class="react-more">+${teams.length-3}</span>` : '';
-        return `<button type="button" class="react-chip${mine===e?' mine':''}" data-react-id="c:${id}" data-react-emoji="${e}" onclick="chatReactChip('${id}','${e}')"><span class="react-emoji">${e}</span><span class="react-avs">${stack}${more}</span></button>`;
+        const count = teams.length>1 ? `<span class="react-more">${teams.length}</span>` : '';
+        return `<button type="button" class="react-chip${mine===e?' mine':''}" data-react-id="c:${id}" data-react-emoji="${e}" onclick="chatReactChip('${id}','${e}')"><span class="react-emoji">${e}</span>${count}</button>`;
     }).join('');
 }
 function chatRender(){
@@ -461,6 +462,7 @@ function chatRender(){
     });
     const sn = chatEl('chat-search-n'); if(sn) sn.textContent = q ? `${hits}` : '';
     chatRenderedOnce = true;
+    chatTicksSync();
     chatUpdateSub();
 }
 function chatUpdateSub(){
@@ -522,6 +524,7 @@ function chatTogglePop(id){
     const rx = chatReactList();
     const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;   // these two icons are not in the trimmed icon font
     const icAt = svg('<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/>'), icBin = svg('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/>');
+    const icSeen = svg('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>');
     const item = (cls, ic, label, js) => `<button type="button" class="${cls}" onclick="event.stopPropagation();${js}">${ic[0]==='<' ? ic : `<i class="${ic}"></i>`}<span>${label}</span></button>`;
     pop.innerHTML = `<div class="react-picker chat-picker">${rx.map((e,i)=>`<button type="button" class="${mineReact===e?'mine':''}${i>=6?' xtra':''}" onclick="event.stopPropagation();chatReact('${id}','${e}')">${e}</button>`).join('')}${rx.length > 6 ? `<button type="button" class="more" aria-label="More" onclick="event.stopPropagation();this.closest('.chat-picker').classList.toggle('open')"><i class="fas fa-chevron-down"></i></button>` : ''}</div>
         <div class="chat-acts">
@@ -529,6 +532,7 @@ function chatTogglePop(id){
             ${mine ? item('', 'fas fa-pen', 'Edit', `chatStartEdit('${id}')`) : item('', icAt, 'Mention', `chatClosePop();chatMentionUser('${m.t}')`)}
             ${m.k === 'image' && m.mi ? item('', 'fas fa-film', 'Save GIF', `chatSaveGifFrom('${id}')`) : ''}
             ${m.x ? item('', 'far fa-copy', 'Copy', `chatCopy('${id}')`) : ''}
+            ${item('', icSeen, 'Seen', `chatShowInfo('${id}')`)}
             ${canDel ? item('danger', icBin, 'Delete', `chatDelete('${id}')`) : ''}
         </div>`;
     node.querySelector('.chat-col').appendChild(pop);
@@ -537,6 +541,37 @@ function chatTogglePop(id){
     requestAnimationFrame(()=>{ const s = chatEl('chat-scroll'); if(!s) return; const r = pop.getBoundingClientRect(), sr = s.getBoundingClientRect(); if(r.bottom > sr.bottom - 4) s.scrollBy({ top:r.bottom - sr.bottom + 12, behavior:'smooth' }); });
 }
 document.addEventListener('click', e=>{ if(chatPopFor && !e.target.closest('.chat-pop, .chat-bubble')) chatClosePop(); });
+
+// ---------------- ticks (✓ sent · ✓✓ seen) and "who saw it / who reacted" ----------------
+let chatReads = {};               // Team -> "read up to" time, from the Worker (docs/WORKER_CHAT_READS.md)
+function chatSeenBy(m){
+    const out = new Set();
+    for(const [t, ts] of Object.entries(chatReads)) if(+ts >= m.ts) out.add(t);
+    Object.keys(chatReacts[m.id] || {}).forEach(t=>out.add(t));           // a reaction means it was seen…
+    chatMsgs.forEach(x=>{ if(x.ts > m.ts) out.add(x.t); });                // …and so does writing after it
+    out.delete(m.t);
+    return [...out];
+}
+function chatTicksSync(){
+    for(const [id, node] of chatNodes){
+        const m = chatMsgs.find(x=>x.id===id), meta = node.querySelector('.chat-meta');
+        if(!m || !meta || m.t !== loggedInTeam) continue;
+        let tick = meta.querySelector('.chat-tick');
+        const two = chatSeenBy(m).length > 0;
+        if(tick && tick.dataset.two === String(two)) continue;
+        if(!tick){ tick = document.createElement('span'); tick.className = 'chat-tick'; meta.appendChild(tick); }
+        tick.dataset.two = String(two); tick.title = two ? 'Seen' : 'Sent';
+        tick.innerHTML = `<svg viewBox="0 0 20 12" aria-label="${two ? 'Seen' : 'Sent'}"><path d="${two ? 'M1 6.5l3.5 3.5L12 2M8.5 9.5l.5.5L18 2' : 'M5 6.5L8.5 10 16 2'}"/></svg>`;
+    }
+}
+function chatShowInfo(id){
+    const m = chatMsgs.find(x=>x.id===id), pop = chatNodes.get(id)?.querySelector('.chat-pop:not(.closing)'); if(!m || !pop) return;
+    const rx = chatReacts[id] || {}, seen = chatSeenBy(m);
+    const row = (t, extra) => `<div class="chat-info-row"><img src="${teamLogoUrl(t)}" alt="" onerror="this.style.opacity='.3'"><span>${escapeHtml(TEAM_DISPLAY_NAMES[t]||t)}</span><b>${extra||''}</b></div>`;
+    pop.innerHTML = `<div class="chat-info"><div class="chat-info-h">Seen by</div>${seen.length ? seen.map(t=>row(t)).join('') : '<div class="chat-info-none">No one yet</div>'}
+        <div class="chat-info-h">Reactions</div>${Object.keys(rx).length ? Object.entries(rx).map(([t,e])=>row(t, escapeHtml(e))).join('') : '<div class="chat-info-none">No reactions</div>'}</div>`;
+    requestAnimationFrame(()=>{ const s = chatEl('chat-scroll'); if(!s) return; const r = pop.getBoundingClientRect(), sr = s.getBoundingClientRect(); if(r.bottom > sr.bottom - 4) s.scrollBy({ top:r.bottom - sr.bottom + 12, behavior:'smooth' }); });
+}
 
 // reactions
 function chatReactChip(id, emoji){

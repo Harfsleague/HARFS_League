@@ -23,7 +23,7 @@ const REC_I18N = {
         no_season_games:'No games on record for this season yet',
         no_team_records:'No records yet',
         no_held_now:'No league record held right now',
-        big_win:'Biggest Win',
+        big_win:'Biggest Win', most_beat:'Most Wins Against One Team', most_lost:'Most Defeats Against One Team', times_w:n=>`${n} ${n===1?'win':'wins'}`, times_l:n=>`${n} ${n===1?'defeat':'defeats'}`,
         high_match:'Highest-Scoring Match', worst_defeat:'Worst Defeat', no_games:'No results yet',
         u_trebles:'trebles', u_goals:'goals', u_clean:'clean sheets', u_row:'in a row', u_wins:'wins',
         u_wrate:'of games won', u_gd:'goal diff', u_games:'games', u_points:'points', u_defeats:'defeats',
@@ -73,7 +73,7 @@ const REC_I18N = {
         no_season_games:'هنوز مسابقه‌ای در این فصل ثبت نشده است',
         no_team_records:'هنوز رکوردی ثبت نشده است',
         no_held_now:'در حال حاضر رکورددار انفرادی لیگ نیست',
-        big_win:'بهترین برد (بیشترین اختلاف گل)',
+        big_win:'بهترین برد (بیشترین اختلاف گل)', most_beat:'بیشترین پیروزی برابر یک تیم', most_lost:'بیشترین شکست برابر یک تیم', times_w:n=>`${n} پیروزی`, times_l:n=>`${n} شکست`,
         high_match:'پرگل‌ترین مسابقه', worst_defeat:'بدترین شکست', no_games:'هنوز نتیجه‌ای ثبت نشده است',
         u_trebles:'سه‌گانه', u_goals:'گل', u_clean:'کلین‌شیت', u_row:'پیاپی', u_wins:'برد',
         u_wrate:'درصد برد', u_gd:'تفاضل گل', u_games:'بازی', u_points:'امتیاز', u_defeats:'شکست',
@@ -123,7 +123,7 @@ const REC_I18N = {
         no_season_games:'Aún no hay partidos registrados en esta temporada',
         no_team_records:'Sin récords aún',
         no_held_now:'Actualmente no posee ningún récord de liga',
-        big_win:'Mayor Goleada',
+        big_win:'Mayor Goleada', most_beat:'Más victorias ante un rival', most_lost:'Más derrotas ante un rival', times_w:n=>`${n} ${n===1?'victoria':'victorias'}`, times_l:n=>`${n} ${n===1?'derrota':'derrotas'}`,
         high_match:'Partido con Más Goles', worst_defeat:'Peor Derrota', no_games:'Aún no hay resultados',
         u_trebles:'tripletes', u_goals:'goles', u_clean:'porterías imbatidas', u_row:'seguidos', u_wins:'victorias',
         u_wrate:'de victorias', u_gd:'dif. goles', u_games:'partidos', u_points:'puntos', u_defeats:'derrotas',
@@ -607,16 +607,30 @@ function recordsTeamGames(team){
         if(!topGame || total>topGame.total) topGame = { m, sc, label, total };
         if(mine<theirs && (!worst || (theirs-mine)>worst.margin || ((theirs-mine)===worst.margin && theirs>worst.conceded))) worst = { m, sc, label, margin:theirs-mine, total, conceded:theirs };
     });
-    return { bigWin, topGame, worst };
+    // head-to-head: the opponent(s) this team has beaten / lost to the most (all seasons)
+    const h2h = won=>{
+        const n = {};
+        logs.forEach(({m})=>{
+            const sc = recordsParseScore(m); if(!sc || (m.home!==team && m.away!==team)) return;
+            const diff = m.home===team ? sc.a-sc.b : sc.b-sc.a;
+            if(won ? diff>0 : diff<0){ const o = m.home===team ? m.away : m.home; n[o] = (n[o]||0)+1; }
+        });
+        const max = Math.max(0, ...Object.values(n));
+        return max ? { max, teams:Object.keys(n).filter(o=>n[o]===max) } : null;
+    };
+    return { bigWin, topGame, worst, mostBeat:h2h(true), mostLost:h2h(false) };
 }
 function recordsTeamGamesHtml(team){
     const L = recL();
-    const { bigWin, topGame, worst } = recordsTeamGames(team);
+    const { bigWin, topGame, worst, mostBeat, mostLost } = recordsTeamGames(team);
     if(!bigWin && !topGame && !worst) return `<div class="team-panel-empty">${L.no_games}</div>`;
     const side = t=>`<span class="tp-game-side${t===team?' me':''}">${recordsLogo(t,'tp-game-logo')}<span>${escapeHtml(recordsTeamLabel(t))}</span></span>`;
     const game = (icon,title,g,k)=> g ? `<div class="tp-game" style="--d:${k*60}ms"><div class="tp-game-h"><span>${icon}</span>${title}<em>${escapeHtml(g.label)}</em></div>
         <div class="tp-game-s">${side(g.m.home)}<b>${g.sc.a} – ${g.sc.b}</b>${side(g.m.away)}</div></div>` : '';
-    return game('💥',L.big_win,bigWin,0) + game('🎯',L.high_match,topGame,1) + game('💔',L.worst_defeat,worst,2);
+    const rival = (icon,title,r,txt,k)=> r ? `<div class="tp-game" style="--d:${k*60}ms"><div class="tp-game-h"><span>${icon}</span>${title}<em>${txt(r.max)}</em></div>
+        <div class="tp-game-s tp-rival">${r.teams.map(side).join('')}</div></div>` : '';
+    return game('💥',L.big_win,bigWin,0) + game('🎯',L.high_match,topGame,1) + game('💔',L.worst_defeat,worst,2)
+        + rival('😎',L.most_beat,mostBeat,L.times_w,3) + rival('😓',L.most_lost,mostLost,L.times_l,4);
 }
 // When this team won something: league seasons, CUP editions and Super Cups (from the archive + the finished CUPs)
 function recordsTeamTitles(team){
@@ -641,23 +655,6 @@ function recordsTeamMedals(team){
         if(r.bronze===team) bronze.push({ kind:'cup', n:r.edition });
     });
     return { silver, bronze };
-}
-// The records list of a team stays folded until the ring in the "League Records" header has been filled by scrolling the panel down
-// (or the header is tapped).
-const tpReveal = pullRevealMake({
-    scroller: ()=>document.querySelector('#team-panel-overlay .team-panel-scroll'),
-    head: ()=>document.getElementById('tp-records-title'),
-    collapse: ()=>document.querySelector('#team-panel-records .pr-collapse'),
-    room: ()=>document.querySelector('#team-panel-records .pr-room'),
-    ring: ()=>document.getElementById('tp-ring-fg'),
-    min: 120         // ≈ 3.2 cm of finger travel (1 cm ≈ 37.8 CSS px) — a firmer, more deliberate pull (was 76 ≈ 2 cm)
-});
-function recordsTpTap(){ if(typeof haptic==='function') haptic([6]); tpReveal.toggle(); }
-function recordsTpBind(){
-    const sc = tpReveal && document.querySelector('#team-panel-overlay .team-panel-scroll'); if(!sc) return;
-    if(!sc.dataset.prBound){ sc.dataset.prBound = '1'; let raf = 0; sc.addEventListener('scroll', ()=>{ if(raf) return; raf = requestAnimationFrame(()=>{ raf = 0; tpReveal.sync(); }); }, { passive:true }); }
-    tpReveal.set(tpReveal.S.revealed, true);
-    [0, 350].forEach(ms=>setTimeout(()=>{ tpReveal.measure(); tpReveal.sync(); }, ms));
 }
 function recordsTeamChampHtml(team){
     const L = recL(), T = recordsTeamTitles(team);
@@ -701,10 +698,8 @@ function recordsTeamPanelHtml(team){
             <span class="tp-rec-rank">${r.holds ? '👑' : '#'+r.rank}</span>
         </div>`;
     }).join('');
-    setTimeout(recordsTpBind, 0);
     return `<div class="tp-rec-wrap">${champ}
-        <div class="pr-collapse${tpReveal.S.revealed ? ' open' : ''}"><div class="pr-inner">${heldHtml}<div class="tp-rec-list">${list}</div></div></div>
-        <div class="pr-room"></div>
+        ${heldHtml}<div class="tp-rec-list">${list}</div>
     </div>`;
 }
 

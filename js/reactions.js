@@ -222,6 +222,7 @@ document.addEventListener('pointerdown', e => {
     if(e.pointerType === 'mouse' && e.button !== 0) return;
     reactEndPress();
     const id = chip.dataset.reactId, emoji = chip.dataset.reactEmoji;
+    if(String(id).startsWith('c:')) return;          // chat: who reacted is shown only in the message menu → Seen & reactions
     reactPress = { id, emoji, x:e.clientX, y:e.clientY, pointerId:e.pointerId, timer: null };
     reactPress.timer = setTimeout(() => {
         if(!reactPress) return;

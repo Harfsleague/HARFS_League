@@ -5267,3 +5267,16 @@ body.light-primary .mpx-plbtn svg{ filter:none; }
 .records-modal .rec-flow > .profile-body{ flex:none !important; overflow:visible !important; min-height:auto !important; }
 .records-modal .rec-flow > #records-list, .records-modal #records-list{ flex:none !important; overflow:visible !important; }
 .team-picker-sheet.as-modal .records-modal .rec-flow > .modal-x-close{ position:sticky; top:10px; left:auto; right:auto; display:flex; align-items:center; justify-content:center; margin:10px 12px -42px auto; z-index:40; }
+
+
+/* ===== v195 ===== */
+.tp-game-s.tp-rival{ justify-content:center; flex-wrap:wrap; gap:14px; }
+.chat-tick{ display:inline-block; margin-inline-start:4px; vertical-align:-1px; }
+.chat-tick svg{ width:15px; height:9px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.chat-tick[data-two="true"]{ color:#38bdf8; }
+.chat-info{ min-width:190px; max-width:240px; padding:10px 12px; border-radius:16px; background:#0f172a; border:1px solid rgba(255,255,255,.12); color:#e2e8f0; font-size:.72rem; }
+.chat-info-h{ font-weight:900; color:#94a3b8; margin:4px 0; }
+.chat-info-row{ display:flex; align-items:center; gap:8px; padding:3px 0; }
+.chat-info-row img{ width:20px; height:20px; border-radius:50%; object-fit:cover; }
+.chat-info-row b{ margin-inline-start:auto; font-size:.9rem; }
+.chat-info-none{ color:#64748b; padding:2px 0; }
