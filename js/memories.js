@@ -574,7 +574,7 @@ async function saveWeirdEvent(){
             weirdEvents.unshift(event);
             document.getElementById('weird-event-text').value='';
             weirdMedia=[];renderWeirdPreview();
-            showAdminDashboard();
+            weirdAfterSave();
             return;
         }
     }
@@ -585,7 +585,7 @@ async function saveWeirdEvent(){
     showToast('Golden Moment saved! ⭐','success');
     document.getElementById('weird-event-text').value='';
     weirdMedia=[];renderWeirdPreview();
-    showAdminDashboard();
+    weirdAfterSave();
 }
 
 // ============================================================
@@ -866,4 +866,38 @@ function weirdScrollTop(){ const sc = document.getElementById('weird-screen'); i
     sc.addEventListener('scroll', upd, { passive:true });
     new MutationObserver(upd).observe(sc, { attributes:true, attributeFilter:['class'] });
     upd();
+})();
+
+// Moments page "+": the same upload form as the admin panel, moved into its own sheet and put back on close
+let momentFormHome = null;
+function openMomentAdd(){
+    if(!canAddMoment()) return;
+    haptic([6]);
+    const body = document.querySelector('.weird-admin-section .admin-section-body'), host = document.getElementById('moment-add-host');
+    if(body && host){ momentFormHome = body.parentNode; host.appendChild(body); weirdMedia = []; renderWeirdPreview(); }
+    document.getElementById('moment-add-sheet').classList.add('open');
+    if(!weirdEventsLoaded) loadWeirdEventsFromGitHub();
+}
+function closeMomentAdd(){
+    const sheet = document.getElementById('moment-add-sheet'); if(!sheet.classList.contains('open')) return;
+    if(document.getElementById('weird-save-btn').disabled){ showToast('Still uploading…','info'); return; }
+    sheet.classList.remove('open');
+    setTimeout(()=>{
+        const body = document.querySelector('#moment-add-host .admin-section-body');
+        if(body && momentFormHome && !sheet.classList.contains('open')) momentFormHome.appendChild(body);
+    }, 380);
+}
+function weirdAfterSave(){
+    const sheet = document.getElementById('moment-add-sheet');
+    if(!sheet.classList.contains('open')){ showAdminDashboard(); return; }
+    renderWeirdEvents();
+    setTimeout(()=>{ setWeirdSaveProgress(0,'idle'); document.getElementById('weird-save-btn').disabled = false; closeMomentAdd(); }, 900);
+}
+function syncMomentAddBtn(){
+    const b = document.getElementById('weird-add-btn'); if(b) b.style.display = canAddMoment() ? '' : 'none';
+}
+(function momentAddBtnFx(){
+    const sc = document.getElementById('weird-screen'); if(!sc) return;
+    new MutationObserver(()=>{ syncMomentAddBtn(); if(!sc.classList.contains('active')) closeMomentAdd(); }).observe(sc, { attributes:true, attributeFilter:['class'] });
+    setTimeout(syncMomentAddBtn, 2500);
 })();

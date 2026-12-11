@@ -363,6 +363,7 @@ function cb2Btn(ev, what, uid){
         const d = cb2Drag; if(!d || e.pointerId!==d.id) return;
         if(!d.started){
             if(Math.hypot(e.clientX-d.x0, e.clientY-d.y0) < 7) return;
+            if(e.pointerType==='touch' && !d.fromSlot && Math.abs(e.clientX-d.x0) > Math.abs(e.clientY-d.y0)){ cb2Drag = null; return; }
             d.started = true;
             try{ d.el.setPointerCapture(d.id); }catch(_){}   // captured only once it is really a drag, so a plain tap still clicks the picture
             const r = d.el.getBoundingClientRect(); d.ox = e.clientX - r.left; d.oy = e.clientY - r.top;

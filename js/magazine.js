@@ -764,7 +764,7 @@ function renderMagazine(issue) {
                 <div class="mpr-body">
                     ${qa.map((x, i) => `
                     <p class="mpr-q" style="--i:${i * 2}"><span class="mpr-who">${escapeHtml(ivReporter)}</span>${escapeHtml(magNoEmoji(x.question))}</p>
-                    <p class="mpr-a" style="--i:${i * 2 + 1}"><span class="mpr-who mpr-who-coach">${escapeHtml(ivCoach)}</span>${x.stage ? `<em class="mpr-stage">(${escapeHtml(magNoEmoji(String(x.stage).replace(/^\(|\)$/g, '')))})</em> ` : ''}${escapeHtml(magNoEmoji(x.answer))}</p>`).join('')}
+                    <p class="mpr-a" style="--i:${i * 2 + 1}"><span class="mpr-who mpr-who-coach">${escapeHtml(ivCoach)}</span>${escapeHtml(magNoEmoji(x.answer).replace(/^\s*[(（][^)）]*[)）]\s*/, ''))}</p>`).join('')}
                 </div>
             </article>
         </div>` : '';
@@ -851,8 +851,11 @@ function renderMagazine(issue) {
         <div class="magazine-page magazine-records-link-wrap">
             <button type="button" class="magazine-records-link" onclick="if(typeof openRecordsSheet==='function')openRecordsSheet('season')">
                 <span class="mrl-ico"><i class="fas fa-medal"></i></span>
-                <span class="mrl-txt"><b>رکوردها و آمار کامل لیگ</b><small>بیشترین گل، کلین‌شیت، طولانی‌ترین رشته‌ها و …</small></span>
-                <i class="fas fa-chevron-left mrl-arrow"></i>
+                <span class="mrl-txt"><b>رکوردهای لیگ</b></span>
+            </button>
+            <button type="button" class="magazine-records-link mrl-sched" onclick="navigate('league');seasonShowView('schedule')">
+                <span class="mrl-ico"><i class="fas fa-calendar-days"></i></span>
+                <span class="mrl-txt"><b>برنامهٔ بازی‌ها</b></span>
             </button>
         </div>
 

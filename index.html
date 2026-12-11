@@ -736,6 +736,7 @@
     <div id="weird-screen" class="page-screen">
         <div class="league-header" style="position:relative;">
             <button class="season-icon-btn season-back-btn btn3d-round" onclick="navigate('main-league')" aria-label="Back"><i class="fas fa-chevron-right"></i></button>
+            <button type="button" class="season-icon-btn season-back-btn btn3d-round weird-add-btn" id="weird-add-btn" onclick="openMomentAdd()" aria-label="Add a moment" style="display:none"><i class="fas fa-plus"></i></button>
             <h2 class="text-base font-black uppercase tracking-widest" style="background:linear-gradient(90deg,#fbbf24,#f59e0b,#fde68a);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">⭐ Golden Moments ⭐</h2>
         </div>
         <div class="w-full px-4">
@@ -930,6 +931,14 @@
         <button type="button" class="isl-bubble isl-back" onclick="navigate('main-league')" aria-label="Back"><i class="fas fa-arrow-right"></i></button>
         <div class="isl-bubble isl-title"><span class="isl-t-sub">WEEKLY</span><span class="isl-t-main">MAGAZINE</span><button type="button" class="isl-cd" id="isl-cd" onclick="miniMusicOrbTap()" aria-label="HARFS Music"><i class="cd-disc" id="isl-cd-disc"></i><i class="cd-gloss"></i></button><div class="isl-prog" aria-hidden="true"><i id="isl-prog-fill"></i></div></div>
         <div class="isl-numslot" id="isl-right"></div>
+    </div>
+
+    <!-- Moments: upload page (borrows the admin panel's form while it is open) -->
+    <div id="moment-add-sheet" class="moment-add" onclick="if(event.target===this)closeMomentAdd()">
+        <div class="moment-add-card">
+            <button type="button" class="modal-x-close moment-add-x" onclick="closeMomentAdd()" aria-label="Close"><i class="fas fa-xmark"></i></button>
+            <div id="moment-add-host"></div>
+        </div>
     </div>
 
     <!-- Moments: arrow-only back-to-top (same as the Magazine one, js/memories.js) -->
