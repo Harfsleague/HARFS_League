@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1220">
+<title>بازی‌ها</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;margin:0}
+body{background:linear-gradient(160deg,#1a2050,#0b0e1c 55%,#10241c);background-size:200% 200%;animation:bgMove 16s ease-in-out infinite alternate,pageIn .5s;
+  color:#fff;font-family:Tahoma,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;
+  padding:max(26px,env(safe-area-inset-top)) 16px 34px;gap:20px;min-height:100vh;overflow-x:hidden}
+body.leaving{animation:out .26s forwards}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.sym{position:absolute;bottom:-70px;opacity:0;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px currentColor);animation:floatSym linear infinite}
+@keyframes floatSym{0%{opacity:0;transform:translate(0,0) rotate(0)}10%{opacity:.65}50%{transform:translate(var(--dx),-60vh) rotate(180deg)}90%{opacity:.5}100%{opacity:0;transform:translate(0,-118vh) rotate(360deg)}}
+.fl{position:absolute;bottom:-60px;opacity:0;animation:floatUp linear infinite}
+h1,p.sub,.grid{position:relative;z-index:1}
+h1{margin:6px 0 0;font-size:32px;background:linear-gradient(90deg,#ffe57a,#fff,#ffb347,#ffe57a);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;
+  color:transparent;animation:shimmer 4s linear infinite,drop .8s cubic-bezier(.2,1.6,.4,1)}
+p.sub{margin:0;color:#aab2d5;font-size:14px;animation:fadeUp .6s .2s backwards}
+.grid{display:grid;grid-template-columns:1fr;gap:18px;width:100%;max-width:920px}
+@media (min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+@media (min-width:960px){.grid{grid-template-columns:repeat(2,1fr);max-width:820px}}
+a.card{display:block;text-decoration:none;color:inherit;border-radius:20px;overflow:hidden;border:2px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.06);backdrop-filter:blur(4px);box-shadow:0 10px 30px rgba(0,0,0,.45);
+  animation:cardIn .7s cubic-bezier(.2,1.2,.4,1) backwards;transition:transform .2s,border-color .2s,box-shadow .2s}
+a.card:nth-child(1){animation-delay:.25s}a.card:nth-child(2){animation-delay:.4s}a.card:nth-child(3){animation-delay:.55s}a.card:nth-child(4){animation-delay:.7s}a.card:nth-child(5){animation-delay:.85s}
+@media (hover:hover){a.card:hover{transform:translateY(-8px) scale(1.02);border-color:#ffe57a;box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 24px rgba(255,229,122,.25)}}
+a.card:active{transform:scale(.96);border-color:#ffe57a}
+.thumb{height:200px;background:#000;position:relative;overflow:hidden;transition:transform .4s}
+a.card:hover .thumb{transform:scale(1.06)}
+.thumb canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.t1{background:radial-gradient(circle at 50% 120%,#1b2250,#000)}
+.t2{background:repeating-linear-gradient(90deg,#2f8a3b 0 12.5%,#369a43 12.5% 25%)}
+.t3{background:#faf8ef}
+.info{padding:14px 16px 16px}
+.info h2{margin:0 0 4px;font-size:20px}
+.info p{margin:0;color:#aab2d5;font-size:13px;line-height:1.8}
+.badge{display:inline-block;margin-top:8px;font-size:11px;color:#ffe57a;background:rgba(255,229,122,.12);border-radius:8px;padding:3px 8px}
+.blk{position:absolute;width:26px;height:26px;border:3px solid rgba(255,255,255,.25);border-radius:3px;animation:fall 2.8s ease-in infinite backwards}
+.disc{position:absolute;width:38px;height:38px;border-radius:50%;border:4px solid #e8edf5;box-shadow:0 4px 6px rgba(0,0,0,.4);animation:bob 2.2s ease-in-out infinite alternate}
+.ball{position:absolute;left:calc(50% - 9px);top:76px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 3px 4px rgba(0,0,0,.4);animation:roll 2.4s ease-in-out infinite alternate}
+.t4{background:#04070f}
+.ms{position:absolute;width:30px;height:30px;border-radius:6px;background:#2f80ff;animation:msPulse 2.6s ease-in-out infinite}
+.msn{position:absolute;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font:300 18px Arial;color:#eaf1ff}
+.mt{position:absolute;width:44px;height:44px;border-radius:6px;display:flex;align-items:center;justify-content:center;font:800 20px Arial;color:#776e65;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pageIn{from{opacity:0}to{opacity:1}}
+@keyframes out{to{opacity:0;transform:scale(.96)}}
+@keyframes bgMove{from{background-position:0 0}to{background-position:100% 100%}}
+@keyframes shimmer{to{background-position:-250% 0}}
+@keyframes drop{from{opacity:0;transform:translateY(-40px) scale(.7)}to{opacity:1;transform:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes cardIn{from{opacity:0;transform:translateY(50px) scale(.88)}to{opacity:1;transform:none}}
+@keyframes floatUp{0%{opacity:0;transform:translateY(0) rotate(0)}12%{opacity:.28}85%{opacity:.2}100%{opacity:0;transform:translateY(-115vh) rotate(300deg)}}
+@keyframes fall{0%{opacity:0;transform:translateY(-70px)}25%{opacity:1}60%,100%{opacity:1;transform:none}}
+@keyframes bob{to{transform:translateY(-9px)}}
+@keyframes roll{from{transform:translateX(-44px) rotate(0)}to{transform:translateX(44px) rotate(540deg)}}
+@keyframes msPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.55);opacity:.55}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<div id="fx"></div>
+<h1>🎮 بازی‌ها</h1>
+<p class="sub">یکی را انتخاب کن</p>
+<div class="grid">
+  <a class="card" href="tetris/">
+    <div class="thumb"><canvas data-p="tetris"></canvas></div>
+    <div class="info"><h2>تتریس</h2><p>نسخه کلاسیک با امتیازدهی NES، سطح‌بندی و کنترل لمسی.</p><span class="badge" id="tbest">رکورد: ۰</span></div>
+  </a>
+  <a class="card" href="soccer/">
+    <div class="thumb"><canvas data-p="soccer"></canvas></div>
+    <div class="info"><h2>فوتبال دیسکی</h2><p>دیسک‌ها را بکش و رها کن؛ اولین نفری که به ۳ گل برسد برنده است. تک‌نفره یا دو نفره.</p><span class="badge">انتخاب ترکیب · ۳ سطح کامپیوتر</span></div>
+  </a>
+  <a class="card" href="2048/">
+    <div class="thumb"><canvas data-p="g2048"></canvas></div>
+    <div class="info"><h2>2048</h2><p>کاشی‌های هم‌شماره را بکش و ترکیب کن تا به ۲۰۴۸ برسی. دکمه بازگشت (UNDO) هم دارد.</p><span class="badge" id="b2048">رکورد: ۰</span></div>
+  </a>
+  <a class="card" href="minesweeper/">
+    <div class="thumb"><canvas data-p="mines"></canvas></div>
+    <div class="info"><h2>مین‌روب</h2><p>سه حالت Normal، Hard و Extreme، زوم، تم‌های رنگی و جدول زمان‌ها. حالت دو نفره: هر کس بمب بیشتری پیدا کند برنده است.</p><span class="badge" id="bms">بهترین زمان: —</span></div>
+  </a>
+  <a class="card" href="sudoku/">
+    <div class="thumb"><canvas data-p="sudoku"></canvas></div>
+    <div class="info"><h2>سودوکو</h2><p>سه سختی (معمولی، سخت، اکستریم)، یادداشت، راهنما، جدول زمان‌ها و تم‌های رنگی؛ مثل مین‌روب.</p><span class="badge" id="bsd">بهترین زمان: —</span></div>
+  </a>
+</div>
+<script src="previews.js?v=1793263685"></script>
+<script>
+const BUILD='1793263685';
+try{
+  const t=+localStorage.getItem('tetris-best-v2')||0, g=+localStorage.getItem('g2048-best')||0;
+  if(t)document.getElementById('tbest').textContent='رکورد: '+t.toLocaleString('fa-IR');
+  if(g)document.getElementById('b2048').textContent='رکورد: '+g.toLocaleString('fa-IR');
+  const sdr=JSON.parse(localStorage.getItem('sd-records')||'[]').filter(r=>r.d===0).map(r=>r.t); if(sdr.length){const s2=Math.floor(Math.min(...sdr)/1000);document.getElementById('bsd').textContent='بهترین زمان (معمولی): '+Math.floor(s2/60)+':'+String(s2%60).padStart(2,'0');}
+  const rc=JSON.parse(localStorage.getItem('ms-records')||'[]').filter(r=>r.d===0).map(r=>r.t); if(rc.length){const s=Math.floor(Math.min(...rc)/1000);document.getElementById('bms').textContent='بهترین زمان (Normal): '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+}catch(e){}
+// floating PlayStation symbols (triangle / circle / cross / square), each in its own colour
+const fx=document.getElementById('fx');
+const SYM=[
+  ['#3ddc97','<path d="M12 3.5 21 19.5H3z"/>'],
+  ['#ff4d5e','<circle cx="12" cy="12" r="8.5"/>'],
+  ['#4aa3ff','<path d="M5 5l14 14M19 5L5 19"/>'],
+  ['#ff6ec7','<rect x="4" y="4" width="16" height="16" rx="1.2"/>']
+];
+for(let i=0;i<26;i++){
+  const [col,path]=SYM[i%4], s=24+Math.random()*30, e=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  e.setAttribute('viewBox','0 0 24 24'); e.setAttribute('class','sym'); e.innerHTML=path;
+  e.style.cssText=`left:${Math.random()*96}%;width:${s}px;height:${s}px;color:${col};--dx:${(Math.random()-.5)*90}px;animation-duration:${13+Math.random()*15}s;animation-delay:${-Math.random()*24}s`;
+  fx.appendChild(e);
+}
+// page leave transition
+document.querySelectorAll('a.card').forEach(a=>a.addEventListener('click',e=>{
+  if(e.metaKey||e.ctrlKey)return; e.preventDefault(); document.body.classList.add('leaving'); setTimeout(()=>location.href=a.href+(a.href.includes('?')?'&':'?')+'v='+BUILD,260);
+}));
+window.addEventListener('pageshow',()=>document.body.classList.remove('leaving'));
+</script>
+</body>
+</html>
