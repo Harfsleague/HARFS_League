@@ -12,7 +12,7 @@
 //   • Updates arrive by light polling: one tiny request every 3 s while the chat is open, every 25 s otherwise
 //     (a full message list is only downloaded when something actually changed).
 // GAME
-//   • Loads the Game/ folder of this repo in a full-page frame (created when the page is
+//   • Loads the Game repository of the Harfsleague account (harfsleague.github.io/Game/) in a full-page frame (created when the page is
 //     opened, removed when you leave it — so nothing is downloaded at startup and the game stops in the background).
 // Loaded as a classic (non-module) script — shares the global scope.
 // ============================================================
@@ -1258,7 +1258,7 @@ function chatSetToastEnabled(on){ try{ localStorage.setItem(CHAT_TOAST_KEY, on?'
 // ============================================================
 // GAME — Full Offline Multi-Game Engine + Auto-Update & New-Game Sync
 // ============================================================
-const GAME_URL = new URL('Game/', document.baseURI).href;   // the Game/ folder of this repo (same site, no other website)
+const GAME_URL = 'https://harfsleague.github.io/Game/';   // the "Game" repository of the Harfsleague account (GitHub Pages)
 const GAME_IDB_NAME = 'harfs_offline_games_v1';
 const GAME_CACHE_BUCKET = 'harfs-games-v1';
 let gameFrame = null;

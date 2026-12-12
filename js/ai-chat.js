@@ -103,31 +103,30 @@ function setupSeasonFabScroll(){
     window.addEventListener('resize', ()=>{ seasonMh.measure(); seasonFabSync(); });
 }
 
-// Chat header → Assistant: an RGB bloom grows out of the button, the page swaps underneath it, then the bloom melts away.
+// Chat header → Assistant: the icon "charges", its rainbow ring swells out smoothly (the dark disc inside it covers the page), the page swaps underneath, then the disc melts away.
 function chatOpenAssistant(btn){
     if(typeof aiAssistantEnabled!=='undefined' && !aiAssistantEnabled){ showToast('HARFS Assistant is turned off in Appearance','info',2400); return; }
     const calm = document.body.classList.contains('perf-no-anim') || document.body.classList.contains('lite-mode') || !document.body.animate;
     if(calm || !btn){ openAiPanel(); return; }
+    haptic([6]);
     const r = btn.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
     const far = Math.hypot(Math.max(cx, innerWidth-cx), Math.max(cy, innerHeight-cy));
-    const size = 40, scale = (far*2.2)/size;
-    const o = document.createElement('div'); o.className = 'ai-portal';
-    o.style.cssText = `left:${cx-size/2}px;top:${cy-size/2}px;width:${size}px;height:${size}px;`;
+    const D = far * 2 * 1.08, start = 44;
+    const o = document.createElement('div'); o.className = 'ai-portal2';
+    o.style.left = cx + 'px'; o.style.top = cy + 'px';
+    o.innerHTML = '<i class="ai-portal2-ring"></i>';
     document.body.appendChild(o);
-    const kf = [
-        { transform:'scale(1)', opacity:0, filter:'blur(2px) hue-rotate(0deg)', offset:0 },
-        { transform:`scale(${scale*.35})`, opacity:.5, filter:'blur(14px) hue-rotate(70deg)', offset:.3 },
-        { transform:`scale(${scale})`, opacity:.55, filter:'blur(22px) hue-rotate(160deg)', offset:.62 },
-        { transform:`scale(${scale})`, opacity:0, filter:'blur(30px) hue-rotate(240deg)', offset:1 }
-    ];
-    const an = o.animate(kf, { duration:2300, easing:'cubic-bezier(.4,0,.2,1)', fill:'forwards' });
+    btn.animate([{ transform:'scale(1)' }, { transform:'scale(.88)', offset:.3 }, { transform:'scale(1.14)', offset:.68 }, { transform:'scale(1)' }], { duration:460, easing:'ease-out' });   // the icon charges up
+    o.animate([{ opacity:0 }, { opacity:1 }], { duration:170, delay:210, fill:'both' });                                              // the ring appears right on the icon
+    o.firstChild.animate([{ transform:'rotate(0deg)' }, { transform:'rotate(360deg)' }], { duration:1500, iterations:2 });
+    const grow = o.animate([{ width:start+'px', height:start+'px' }, { width:D+'px', height:D+'px' }], { duration:1150, delay:210, easing:'cubic-bezier(.6,.04,.2,1)', fill:'both' });
     setTimeout(() => {
         openAiPanel();
         const scr = document.getElementById('ai-chat-screen');
         if(scr){ scr.classList.remove('ai-enter'); void scr.offsetWidth; scr.classList.add('ai-enter'); setTimeout(() => scr.classList.remove('ai-enter'), 1700); }
-    }, 950);
-    an.onfinish = () => o.remove();
-    setTimeout(() => o.remove(), 2700);
+        o.animate([{ opacity:1 }, { opacity:0 }], { duration:650, easing:'ease-in', fill:'forwards' }).onfinish = () => o.remove();    // the disc melts away over the new page
+    }, 1300);
+    setTimeout(() => o.remove(), 2600);
 }
 function openAiPanel(){
     if(typeof aiAssistantEnabled!=='undefined' && !aiAssistantEnabled){ showToast('HARFS Assistant is turned off in Settings','info',2400); return; }
