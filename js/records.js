@@ -656,24 +656,46 @@ function recordsTeamMedals(team){
     });
     return { silver, bronze };
 }
+// the honours emoji glow: the more valuable the trophy, the stronger and more detailed the glow (sparkles + a slow light ray for the League / Cup)
+function recGlow(icon, tier){
+    const sparks = { bronze:1, silver:2, rare:3, epic:4 }[tier] || 1;
+    return `<span class="tp-gl tp-gl-${tier}">${icon}${'<i class="tp-sp"></i>'.repeat(sparks)}</span>`;
+}
+// tap on the big trophy: it starts to shine and small stars fly out around it
+function recTrophyBurst(el){
+    if(!el) return;
+    el.classList.remove('shine'); void el.offsetWidth; el.classList.add('shine');
+    clearTimeout(el._shineT); el._shineT = setTimeout(()=>el.classList.remove('shine'), 1800);
+    if(typeof haptic==='function') haptic([10]);
+    if(!el.animate || document.body.classList.contains('perf-no-anim') || document.body.classList.contains('lite-mode')) return;
+    for(let i=0;i<14;i++){
+        const s = document.createElement('i'); s.className = 'tp-star'; el.appendChild(s);
+        const a = (Math.PI*2*i/14) + (Math.random()-.5)*.5, d = 34 + Math.random()*34, sc = .5 + Math.random()*.9;
+        s.animate([
+            { transform:'translate(0,0) scale(.2) rotate(0deg)', opacity:0 },
+            { transform:`translate(${Math.cos(a)*d*.55}px,${Math.sin(a)*d*.55}px) scale(${sc}) rotate(90deg)`, opacity:1, offset:.35 },
+            { transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(0) rotate(220deg)`, opacity:0 }
+        ], { duration:900 + Math.random()*500, delay:Math.random()*120, easing:'cubic-bezier(.2,.7,.3,1)', fill:'forwards' }).onfinish = () => s.remove();
+    }
+}
 function recordsTeamChampHtml(team){
     const L = recL(), T = recordsTeamTitles(team);
-    const grp = (icon, label, chips)=> `<div class="tp-champ-row"><div class="tp-champ-lbl"><span>${icon}</span>${escapeHtml(label)}</div><div class="tp-champ-chips">${
+    const grp = (icon, label, chips, tier)=> `<div class="tp-champ-row"><div class="tp-champ-lbl">${recGlow(icon, tier)}${escapeHtml(label)}</div><div class="tp-champ-chips">${
         chips.length ? chips.map(c=>`<b class="tp-champ-chip">${escapeHtml(c)}</b>`).join('') : `<em class="tp-champ-none">—</em>`}</div></div>`;
     const any = T.league.length || T.cup.length || T.sup.length;
     let body;
     if(any){
-        body = grp('🏆', L.champ_league, T.league.map(L.season_n)) + grp('🥇', L.champ_cup, T.cup.map(L.cup_n)) + grp('⭐', L.champ_super, T.sup.map(L.season_n));
+        body = grp('🏆', L.champ_league, T.league.map(L.season_n), 'epic') + grp('🥇', L.champ_cup, T.cup.map(L.cup_n), 'epic') + grp('⭐', L.champ_super, T.sup.map(L.season_n), 'rare');
     } else {
         // never been champion: show when (and where) the team finished second or third instead
         const M = recordsTeamMedals(team);
         const chip = m=> m.kind==='cup' ? L.cup_n(m.n) : `${L.season_n(m.n)} · ${L.champ_league}`;
         body = (M.silver.length || M.bronze.length)
-            ? (M.silver.length ? grp('🥈', L.champ_silver, M.silver.map(chip)) : '') + (M.bronze.length ? grp('🥉', L.champ_bronze, M.bronze.map(chip)) : '')
+            ? (M.silver.length ? grp('🥈', L.champ_silver, M.silver.map(chip), 'silver') : '') + (M.bronze.length ? grp('🥉', L.champ_bronze, M.bronze.map(chip), 'bronze') : '')
             : `<div class="tp-champ-empty">${escapeHtml(L.champ_none_all)}</div>`;
     }
     return `<div class="tp-champ">
-        <div class="tp-champ-h"><span class="tp-champ-ic">🏆</span><div><div class="tp-champ-t">${escapeHtml(L.champ_title)}</div><div class="tp-champ-s">${escapeHtml(L.champ_sub)}</div></div></div>
+        <div class="tp-champ-h"><span class="tp-champ-ic" onclick="recTrophyBurst(this)">🏆</span><div><div class="tp-champ-t">${escapeHtml(L.champ_title)}</div><div class="tp-champ-s">${escapeHtml(L.champ_sub)}</div></div></div>
         ${body}
     </div>`;
 }

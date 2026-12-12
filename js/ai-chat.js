@@ -103,30 +103,43 @@ function setupSeasonFabScroll(){
     window.addEventListener('resize', ()=>{ seasonMh.measure(); seasonFabSync(); });
 }
 
-// Chat header → Assistant: the icon "charges", its rainbow ring swells out smoothly (the dark disc inside it covers the page), the page swaps underneath, then the disc melts away.
+// Chat header → Assistant: the icon "charges", its rainbow ring swells smoothly and the Assistant page appears INSIDE the growing circle,
+// while the old page behind it blurs away. No coloured screen in between.
 function chatOpenAssistant(btn){
     if(typeof aiAssistantEnabled!=='undefined' && !aiAssistantEnabled){ showToast('HARFS Assistant is turned off in Appearance','info',2400); return; }
     const calm = document.body.classList.contains('perf-no-anim') || document.body.classList.contains('lite-mode') || !document.body.animate;
-    if(calm || !btn){ openAiPanel(); return; }
-    haptic([6]);
+    const oldEl = [...document.querySelectorAll('.page-screen')].find(s => s.classList.contains('active'));
+    if(calm || !btn || !oldEl){ openAiPanel(); return; }
     const r = btn.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
-    const far = Math.hypot(Math.max(cx, innerWidth-cx), Math.max(cy, innerHeight-cy));
-    const D = far * 2 * 1.08, start = 44;
+    const far = Math.hypot(Math.max(cx, innerWidth-cx), Math.max(cy, innerHeight-cy)) * 1.06;
+    const start = 44, delay = 210, dur = 1150, ease = 'cubic-bezier(.6,.04,.2,1)';
+    // the Assistant page opens at once, but stays hidden (circle of size 0) until the ring starts to grow
+    openAiPanel();
+    const scr = document.getElementById('ai-chat-screen');
+    if(!scr){ return; }
+    // keep the old page visible underneath (navigate() had switched it off)
+    oldEl.classList.add('active', 'ai-ghost'); oldEl.style.display = 'flex';
+    scr.classList.add('ai-reveal');
+    const hole = `at ${cx}px ${cy}px`;
+    const reveal = scr.animate([{ clipPath:`circle(0px ${hole})` }, { clipPath:`circle(${start/2}px ${hole})`, offset:.001 }, { clipPath:`circle(${far}px ${hole})` }], { duration:dur, delay, easing:ease, fill:'both' });
+    oldEl.animate([{ filter:'blur(0px)', opacity:1 }, { filter:'blur(14px)', opacity:.55 }], { duration:dur, delay, easing:ease, fill:'both' });
+    // the ring
     const o = document.createElement('div'); o.className = 'ai-portal2';
     o.style.left = cx + 'px'; o.style.top = cy + 'px';
     o.innerHTML = '<i class="ai-portal2-ring"></i>';
     document.body.appendChild(o);
     btn.animate([{ transform:'scale(1)' }, { transform:'scale(.88)', offset:.3 }, { transform:'scale(1.14)', offset:.68 }, { transform:'scale(1)' }], { duration:460, easing:'ease-out' });   // the icon charges up
-    o.animate([{ opacity:0 }, { opacity:1 }], { duration:170, delay:210, fill:'both' });                                              // the ring appears right on the icon
+    o.animate([{ opacity:0 }, { opacity:1 }], { duration:170, delay, fill:'both' });
     o.firstChild.animate([{ transform:'rotate(0deg)' }, { transform:'rotate(360deg)' }], { duration:1500, iterations:2 });
-    const grow = o.animate([{ width:start+'px', height:start+'px' }, { width:D+'px', height:D+'px' }], { duration:1150, delay:210, easing:'cubic-bezier(.6,.04,.2,1)', fill:'both' });
-    setTimeout(() => {
-        openAiPanel();
-        const scr = document.getElementById('ai-chat-screen');
-        if(scr){ scr.classList.remove('ai-enter'); void scr.offsetWidth; scr.classList.add('ai-enter'); setTimeout(() => scr.classList.remove('ai-enter'), 1700); }
-        o.animate([{ opacity:1 }, { opacity:0 }], { duration:650, easing:'ease-in', fill:'forwards' }).onfinish = () => o.remove();    // the disc melts away over the new page
-    }, 1300);
-    setTimeout(() => o.remove(), 2600);
+    o.animate([{ width:start+'px', height:start+'px' }, { width:(far*2)+'px', height:(far*2)+'px' }], { duration:dur, delay, easing:ease, fill:'both' });
+    const done = () => {
+        scr.classList.remove('ai-reveal');
+        try{ reveal.cancel(); }catch(_){}
+        oldEl.classList.remove('active', 'ai-ghost'); oldEl.style.display = 'none'; oldEl.getAnimations().forEach(a => a.cancel());
+        o.animate([{ opacity:1 }, { opacity:0 }], { duration:260, fill:'forwards' }).onfinish = () => o.remove();
+    };
+    setTimeout(done, delay + dur + 60);
+    setTimeout(() => o.remove(), delay + dur + 700);
 }
 function openAiPanel(){
     if(typeof aiAssistantEnabled!=='undefined' && !aiAssistantEnabled){ showToast('HARFS Assistant is turned off in Settings','info',2400); return; }

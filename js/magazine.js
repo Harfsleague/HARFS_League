@@ -767,7 +767,7 @@ function renderMagazine(issue) {
             <h2 class="magazine-section-title"><i class="fas fa-microphone"></i> پشت میکروفون</h2>
             <article class="mpr-paper">
                 <div class="mpr-mast"><span class="mpr-mast-name">DAILY HARFS</span><span class="mpr-mast-tag">گفتگوی ویژه پس از بازی</span></div>
-                ${iv.headline ? `<h3 class="mpr-headline">${escapeHtml(magNoEmoji(iv.headline))}</h3>` : ''}
+                ${iv.headline ? `<h3 class="mpr-headline"><span class="mpr-quote">${escapeHtml(magNoEmoji(iv.headline))}</span>${iv.headlineBy ? `<small class="mpr-quote-by">— ${escapeHtml(magNoEmoji(iv.headlineBy))}</small>` : ''}</h3>` : ''}
                 <div class="mpr-byline">
                     <img src="${teamLogoUrl(iv.team)}" alt="" draggable="false" onerror="this.style.visibility='hidden'">
                     <span><b>${escapeHtml(ivCoach)}</b> · ${escapeHtml(magNoEmoji(iv.intervieweeRole || 'سرمربی'))} ${teamLabel(iv.team)}</span>

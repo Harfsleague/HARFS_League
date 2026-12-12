@@ -830,7 +830,8 @@ function buildPreviousIssuesSummary(archive) {
 
 
 import { DEEP_BLOCK_EPISODE } from "./tactics-deep-block.mjs";
-import { ARTICLE_EPISODES } from "./tactics-articles.mjs";   // text-only episodes: Guardiola, Enrique, Zidane, Flick and the Mourinho series   // Simeone vs Arteta episode: every position of the animated schematic lives there
+import { ARTICLE_EPISODES } from "./tactics-articles.mjs";
+import { FOOTBALL_QUOTES } from "./football-quotes.mjs";   // the interview headline is a famous football quote (Cruyff, Pelé, ...), never repeated   // text-only episodes: Guardiola, Enrique, Zidane, Flick and the Mourinho series   // Simeone vs Arteta episode: every position of the animated schematic lives there
 
 // ------------------------------------------------------------
 // "آموزشگاه تاکتیک" — a standing series: one football system per issue, in this order. The model writes the words; the pitch
@@ -979,7 +980,8 @@ const MAGAZINE_SCHEMA = {
         team: { type: "string", description: "دقیقاً همان مقدار interviewTeam در دیتای ورودی" },
         intervieweeRole: { type: "string", description: "همیشه «سرمربی»" },
         intervieweeName: { type: "string", description: "دقیقاً همان interviewContext.coachName؛ نام را تغییر نده" },
-        headline: { type: "string", description: "یک تیتر کوتاه روزنامه‌ای از یک جملهٔ جنجالی یا خاص خود مربی در همین مصاحبه" },
+        headline: { type: "string", description: "یک تیتر کوتاه روزنامه‌ای از یک جملهٔ جنجالی یا خاص خود مربی در همین مصاحبه (اپ آن را با یک جملهٔ مشهور فوتبالی جایگزین می‌کند؛ فقط اگر interviewContext.headlineMustBeFamousQuote هست، خودت یک جملهٔ مشهور و واقعی بنویس)" },
+        headlineBy: { type: "string", description: "فقط وقتی interviewContext.headlineMustBeFamousQuote هست: نام گوینده‌ی جملهٔ headline؛ در غیر این صورت رشتهٔ خالی" },
         scene: { type: "string", description: "یک یا دو جملهٔ صحنه‌چینی کوتاه و سینمایی: کجا، چه حال‌وهوایی، شخصیت با چه قیافه‌ای پشت میز نشسته (مثلاً «مصاحبه در راهروی باشگاه، بعد از تمرین عصر»)" },
         qAndA: {
           type: "array",
@@ -1253,6 +1255,16 @@ async function main() {
   // The one-time complaint (25 penalty chances not given, 2 posts hit) is offered to the model until an interview has used it.
   if (!archive.some((i) => i.interview && i.interview.grievanceUsed)) data.interviewContext.refGrievance = { penaltyChances: 25, postsHit: 2 };
 
+  // interview headline = a famous football quote, never the same twice (ids already used are read from the archive)
+  const usedQuoteIds = new Set(archive.map((i) => i && i.interview && i.interview.quoteId).filter(Boolean));
+  const quotePick = FOOTBALL_QUOTES.find((q) => !usedQuoteIds.has(q.id)) || null;
+  if (!quotePick) {
+    // the prepared list is used up: the model must find a NEW real, well-documented quote (and say who said it)
+    data.interviewContext.headlineMustBeFamousQuote = {
+      rule: "headline را یک جملهٔ مشهور و معتبر فوتبالی (از یوهان کرایوف، پله، مارادونا، شنکلی، ساکی، مسی و مانند آن) به فارسی بنویس و نام گوینده را در headlineBy بگذار؛ فقط جمله‌ای که واقعاً از آن شخص ثبت شده و هرگز تکراری نباشد.",
+      alreadyUsed: archive.map((i) => i && i.interview && i.interview.headline).filter(Boolean).slice(0, 60),
+    };
+  }
   const { ep: tacticsEp, next: tacticsNext } = pickTacticsEpisode(archive);
   if (tacticsEp) {
     data.tacticsEpisode = tacticsEp.article
@@ -1305,6 +1317,8 @@ async function main() {
     magazine.interview.intervieweeRole = "سرمربی";
     magazine.interview.reporterName = REPORTER_NAME;
     magazine.interview.v2 = true;
+    if (quotePick) { magazine.interview.headline = quotePick.fa; magazine.interview.headlineBy = quotePick.by; magazine.interview.quoteId = quotePick.id; }
+    else if (!String(magazine.interview.headlineBy || "").trim()) delete magazine.interview.headlineBy;
     delete magazine.interview.exitNote; // no "he left" line any more: the walk-out is only felt in the last answer
     dedupeInterviewQuestions(magazine.interview, data.previousInterviewQuestions);
     // used = the interview really contains the line (25 in Latin or Persian digits); only then it stops being offered
