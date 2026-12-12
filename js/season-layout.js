@@ -103,11 +103,14 @@ function seasonAnimateTitle(text, delay){
         setTimeout(()=>t.classList.remove('t-in'), 340);
     }, delay);
 }
+let schedFromMagazine = false;
 function seasonShowView(view, opts){
     opts = opts || {};
     if(!SEASON_VIEW_TITLES[view]) view = 'main';
     if(!opts.silent) haptic([6]);
     const prev = seasonView;
+    if(prev==='schedule' && view==='main' && schedFromMagazine){ schedFromMagazine = false; seasonShowView('main', { silent:true }); if(typeof openMagazinePanel==='function') openMagazinePanel(); return; }   // Schedule was opened from the Magazine: back goes there
+    if(view!=='schedule') schedFromMagazine = false;
     seasonView = view;
     // the League | Cup bar tucks away for the Schedule and returns with the Season page
     seasonSyncSubnav(typeof ROUTES!=='undefined' && typeof currentRouteIndex!=='undefined' ? ROUTES[currentRouteIndex] : 'league');

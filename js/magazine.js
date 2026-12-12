@@ -641,6 +641,17 @@ function magTacCtl(el) {
 
 function renderTacticsSection(issue) {
     const t = issue && issue.tactics;
+    if (t && t.article) {
+        const paras = String(t.article).split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
+        return `
+        <div class="magazine-page magazine-tactics">
+            <h2 class="magazine-section-title"><i class="fas fa-chess-board"></i> تخته تاکتیک <span class="magazine-cup-badge">${escapeHtml(t.title || '')}</span></h2>
+            ${t.intro ? `<p class="magazine-text">${escapeHtml(t.intro)}</p>` : ''}
+            <div class="mtac-article">${paras.map(p => `<p class="magazine-text">${escapeHtml(p)}</p>`).join('')}</div>
+            ${t.closing ? `<div class="mtac-note"><i class="fas fa-quote-right"></i><span>${escapeHtml(t.closing)}</span></div>` : ''}
+            ${t.nextTeaser ? `<div class="mtac-next"><i class="fas fa-forward"></i><span>${escapeHtml(t.nextTeaser)}</span></div>` : ''}
+        </div>`;
+    }
     if (t && Array.isArray(t.systems) && t.systems.length) {
         const base = 'mtac' + (issue.issueNumber || 0);
         return `
@@ -853,7 +864,7 @@ function renderMagazine(issue) {
                 <span class="mrl-ico"><i class="fas fa-medal"></i></span>
                 <span class="mrl-txt"><b>رکوردهای لیگ</b></span>
             </button>
-            <button type="button" class="magazine-records-link mrl-sched" onclick="navigate('league');seasonShowView('schedule')">
+            <button type="button" class="magazine-records-link mrl-sched" onclick="navigate('league');seasonShowView('schedule');schedFromMagazine=true">
                 <span class="mrl-ico"><i class="fas fa-calendar-days"></i></span>
                 <span class="mrl-txt"><b>برنامهٔ بازی‌ها</b></span>
             </button>

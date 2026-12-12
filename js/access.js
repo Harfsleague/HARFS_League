@@ -14,6 +14,11 @@
 function isFullAdmin(){ return loggedInTeam === 'Bayern'; }
 function canManageMusic(){ return isFullAdmin() || !!harfsPerms.music; }
 function canAddMoment(){ return isFullAdmin() || !!harfsPerms.moments; }
+// the Moments "+" button: last known answer of the server is enough to SHOW it (offline too); saving is still checked by the Worker
+function canSeeMomentAdd(){
+    if(canAddMoment()) return true;
+    try{ const c = JSON.parse(localStorage.getItem('harfs_perms_cache') || 'null'); return !!(c && c.team && c.team === loggedInTeam && c.perms && c.perms.moments); }catch(_){ return false; }
+}
 function canEditCards(){ return isFullAdmin() || !!harfsPerms.cards; }
 function hasAnyTool(){ return canManageMusic() || canAddMoment(); }
 
@@ -43,6 +48,7 @@ async function refreshMyPerms(force = false){
             if(res.ok && d.ok){
                 harfsIsAdmin = !!d.isAdmin;
                 harfsPerms = { music: !!d.perms?.music, moments: !!d.perms?.moments, cards: !!d.perms?.cards };
+                try{ localStorage.setItem('harfs_perms_cache', JSON.stringify({ team: loggedInTeam, perms: harfsPerms })); }catch(_){}
                 _permsCheckedTeam = loggedInTeam;
                 _permsCheckedAt = Date.now();
             }

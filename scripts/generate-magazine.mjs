@@ -829,7 +829,8 @@ function buildPreviousIssuesSummary(archive) {
 }
 
 
-import { DEEP_BLOCK_EPISODE } from "./tactics-deep-block.mjs";   // Simeone vs Arteta episode: every position of the animated schematic lives there
+import { DEEP_BLOCK_EPISODE } from "./tactics-deep-block.mjs";
+import { ARTICLE_EPISODES } from "./tactics-articles.mjs";   // text-only episodes: Guardiola, Enrique, Zidane, Flick and the Mourinho series   // Simeone vs Arteta episode: every position of the animated schematic lives there
 
 // ------------------------------------------------------------
 // "آموزشگاه تاکتیک" — a standing series: one football system per issue, in this order. The model writes the words; the pitch
@@ -873,6 +874,7 @@ const TACTICS_EPISODES = [
     },
   },
   DEEP_BLOCK_EPISODE,
+  ...ARTICLE_EPISODES,
 ];
 
 // The episode for this issue = the first one no earlier issue has used. Returns { ep, next } (ep null when the series has run out).
@@ -944,6 +946,7 @@ const MAGAZINE_SCHEMA = {
       type: "object",
       description: "بخش ثابت «آموزشگاه تاکتیک»: آموزش سیستم‌های بازی در فوتبال، دقیقاً دربارهٔ موضوع tacticsEpisode که در دیتا آمده. شماتیک متحرک (زمین، بازیکنان آبی = تیم ما و قرمز = حریف، پاس‌ها و جابه‌جایی‌ها) را اپ خودش از روی tacticsEpisode می‌کشد و توضیح هر فاز را هم خودش دارد؛ تو فقط متن‌های اطراف آن را می‌نویسی و فقط به همان فازها و facts اشاره می‌کنی.",
       properties: {
+        article: { type: "string", description: "فقط وقتی tacticsEpisode.format برابر article است: متن مقاله به فارسی روان، با طولی که tacticsEpisode.length گفته؛ پاراگراف‌ها را با یک خط خالی (دو \\n) جدا کن، بدون تیتر و بدون فهرست. فقط و فقط از tacticsEpisode.facts استفاده کن، هر نکته را به ترتیب زمانی و با توضیح تاکتیکی و فضای آن دوران بنویس و هیچ بازیکن، عدد، نتیجه، نقل‌قول یا رویداد تازه‌ای نساز. جملهٔ پایانی یا نتیجه‌گیری ثابتی در انتها اضافه نکن (اپ خودش یادداشت پایانی را اضافه می‌کند). در غیر این صورت رشتهٔ خالی." },
         intro: { type: "string", description: "۲ تا ۳ جملهٔ مقدمه: این بخش دربارهٔ چیست و چرا مقایسهٔ این سیستم‌ها جالب است، فقط با تکیه بر tacticsEpisode.facts. هیچ واقعیت دیگری نساز." },
         systems: {
           type: "array",
@@ -1062,7 +1065,7 @@ const SYSTEM_PROMPT = `تو دبیر «مجله هفتگی HARFS» هستی — 
 
 قاعدهٔ عدم تکرار (بسیار مهم): هر اطلاعات فقط و فقط در یک بخش گفته شود. تقسیم کار این است: جدول و نمودار خودشان اعداد را نشان می‌دهند؛ رتبه، امتیاز و جابه‌جایی رتبه‌ها فقط در standingsCommentary؛ نتیجهٔ بازی‌ها و صحنه‌هایشان فقط در matchReport (و برای CUP در cupReport)؛ رکوردهای عددی فقط در کارت‌های recordsAndOddities؛ بخش‌های titleRaceCommentary، playerSpotlights، recommendations، lineupSuggestions، fixturePreviews، scheduleOutlook، interview و funnyClosing نباید رتبه، امتیاز، فاصله تا صدر یا نتیجهٔ بازی‌های هفته را دوباره بگویند. جمله‌ای که چیزی به مطلب نمی‌افزاید، مقدمه‌چینی، جمع‌بندی تکراری و حرف‌های کلی («در این هفتهٔ پرهیجان…») ننویس. اگر برای بخشی که فیلدش می‌تواند خالی باشد (standingsCommentary، titleRaceCommentary) حرف تازه‌ای نداری، رشتهٔ خالی "" بگذار تا فقط جدول و نمودار نمایش داده شود، یا دربارهٔ چیز دیگری (فرم، روند، حاشیه‌ها) حرف بزن. پاسخ‌ها را کوتاه و فشرده نگه دار.
 
-دربارهٔ بخش tactics («آموزشگاه تاکتیک»): موضوع این هفته در tacticsEpisode آمده (عنوان، facts و یا systems با phases). فقط از همان facts دربارهٔ مربیان، سیستم‌ها و تیم‌ها استفاده کن و چیز دیگری (آمار، نتیجه، نام بازیکن، نقل‌قول یا ادعای تازه) نساز. اگر tacticsEpisode.systems هست، برای هر سیستم جداگانه و با همان id، خلاصه و وظایف مدافعان، هافبک‌ها و خط حمله را روشن و کوتاه بنویس و با phases همان سیستم هم‌خوان باش (آن فازها را اپ به‌صورت انیمیشن نشان می‌دهد، پس دوباره فاز‌به‌فاز بازگویی‌شان نکن). دو سیستم را با هم قاطی نکن و هر نکته فقط در یک جا بیاید. این بخش با لیگ HARFS ربطی ندارد و دیتای لیگ را وارد آن نکن. اگر tacticsEpisode در دیتا نیست، intro را رشتهٔ خالی و systems را آرایهٔ خالی بگذار. لحن آموزشی و ساده ولی کمی شوخ باشد.
+دربارهٔ بخش tactics («آموزشگاه تاکتیک»): موضوع این هفته در tacticsEpisode آمده (عنوان، facts و یا systems با phases). فقط از همان facts دربارهٔ مربیان، سیستم‌ها و تیم‌ها استفاده کن و چیز دیگری (آمار، نتیجه، نام بازیکن، نقل‌قول یا ادعای تازه) نساز. اگر tacticsEpisode.systems هست، برای هر سیستم جداگانه و با همان id، خلاصه و وظایف مدافعان، هافبک‌ها و خط حمله را روشن و کوتاه بنویس و با phases همان سیستم هم‌خوان باش (آن فازها را اپ به‌صورت انیمیشن نشان می‌دهد، پس دوباره فاز‌به‌فاز بازگویی‌شان نکن). دو سیستم را با هم قاطی نکن و هر نکته فقط در یک جا بیاید. این بخش با لیگ HARFS ربطی ندارد و دیتای لیگ را وارد آن نکن. اگر tacticsEpisode.format برابر article است، شماتیکی در کار نیست: فقط intro را (۲ تا ۳ جمله) و article را (طبق tacticsEpisode.length) بنویس و systems را آرایهٔ خالی بگذار؛ لحن مقاله روایی و تحلیلی و جذاب باشد، نه فهرست‌وار. اگر tacticsEpisode در دیتا نیست، intro را رشتهٔ خالی و systems را آرایهٔ خالی بگذار. لحن آموزشی و ساده ولی کمی شوخ باشد.
 
 زاویهٔ دید هر بخش (هر بخش را از نگاه خودش بنویس و هرگز شبیه بخش دیگر نشو): matchReport = راوی؛ صحنه‌ها، لحظه‌های تعیین‌کننده و قهرمان بازی‌ها. standingsCommentary = حسابدار؛ فقط جابه‌جایی‌ها. titleRaceCommentary = تحلیلگر نمودار؛ فقط روند، بدون نام و عدد. recordsAndOddities = کلکسیونر اتفاق‌های عجیب؛ یک نکتهٔ تازه یا طنز. playerSpotlights = کاشف استعداد؛ الگوها و ویژگی‌های خاص تیم‌ها. lineupSuggestions و recommendations = مربی؛ فقط چیدمان و تغییرها برای بازی بعد. fixturePreviews و scheduleOutlook = فالگیر؛ حس و حال بازی‌های بعد و حساسیت‌هایشان، بدون تکرار فرم و جدول. interview = طنز تخیلی. funnyClosing = استندآپ‌کمدین. tactics = معلم فوتبال. اگر برای بخشی هر طور فکر می‌کنی باز هم چیزی جز مطالب تکراری نداری، آن را کوتاه کن یا خالی بگذار (spotlightsThisWeek یعنی بخش «زیر ذره‌بین» این هفته نوبتش است یا نه). تیترها ساده، کوتاه و خلاقانه باشند و هیچ‌وقت دو شماره‌ی پشت‌سرهم شبیه هم نشوند.
 
@@ -1252,7 +1255,15 @@ async function main() {
 
   const { ep: tacticsEp, next: tacticsNext } = pickTacticsEpisode(archive);
   if (tacticsEp) {
-    data.tacticsEpisode = tacticsEp.systems
+    data.tacticsEpisode = tacticsEp.article
+      ? {
+          id: tacticsEp.id,
+          title: tacticsEp.titleFa,
+          facts: tacticsEp.facts,
+          format: "article",
+          length: tacticsEp.long ? "مقالهٔ مفصل و طولانی: ۸ تا ۱۰ پاراگراف" : "مقاله‌ای ۵ تا ۷ پاراگراف",
+        }
+      : tacticsEp.systems
       ? {
           id: tacticsEp.id,
           title: tacticsEp.titleFa,
@@ -1302,7 +1313,17 @@ async function main() {
   if (!data.spotlightsThisWeek) magazine.playerSpotlights = [];   // off-week: the section is simply not shown
 
   // The tactics lesson: the episode (and its pitch diagram) is decided here, never by the model.
-  if (tacticsEp && tacticsEp.systems && magazine.tactics) {
+  if (tacticsEp && tacticsEp.article && magazine.tactics) {
+    magazine.tactics = {
+      episodeId: tacticsEp.id,
+      title: tacticsEp.titleFa,
+      intro: String(magazine.tactics.intro || "").trim(),
+      article: String(magazine.tactics.article || "").trim(),
+      closing: tacticsEp.closingFa || "",
+      nextTeaser: tacticsEp.nextTeaserFa || (tacticsNext ? `هفتهٔ آینده دربارهٔ ${tacticsNext.titleFa} صحبت می‌کنیم.` : ""),
+    };
+    if (!magazine.tactics.article) delete magazine.tactics;   // the model skipped the article -> no tactics section this week
+  } else if (tacticsEp && tacticsEp.systems && magazine.tactics) {
     // New format: the model's words are matched to each system BY ID; positions, phases and phase texts always come from the episode.
     const written = Array.isArray(magazine.tactics.systems) ? magazine.tactics.systems : [];
     const clean = (x) => String(x || "").trim();

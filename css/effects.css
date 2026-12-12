@@ -5314,4 +5314,31 @@ body.light-primary #settings-screen .settings-page-tile.wide .ap-hero-ic > i, bo
 .magazine-records-link-wrap .magazine-records-link{ flex:1; min-width:0; gap:9px; padding:12px 10px; }
 .magazine-records-link.mrl-sched{ color:#f3e8ff; background:linear-gradient(135deg,rgba(126,34,206,.55),rgba(59,7,100,.75)); border-color:rgba(192,132,252,.45); }
 .magazine-records-link.mrl-sched .mrl-ico{ background:rgba(192,132,252,.22); color:#e9d5ff; }
-#weird-screen .league-header h2{ font-size:.82rem; letter-spacing:1px; white-space:nowrap; }
+
+/* v199 — Moments title bigger */
+#weird-screen .league-header h2{ font-size:1.12rem; letter-spacing:1.5px; white-space:nowrap; }
+/* Magazine: headline face of the Home magazine tile for the page title and every section title; one colour per section */
+#magazine-screen .mph-title{ font-family:'HarfsHeadline',var(--app-font-family,'Segoe UI',Tahoma,sans-serif); font-weight:400; }
+#magazine-screen .magazine-section-title{ font-family:'HarfsHeadline',var(--app-font-family,'Segoe UI',Tahoma,sans-serif); font-weight:400; font-size:1.05rem; --sec:#fbbf24; border-inline-start-color:var(--sec); }
+#magazine-screen .magazine-section-title i{ color:var(--sec); }
+#magazine-screen .magazine-section-title .magazine-cup-badge{ font-family:var(--magazine-font-family,'Segoe UI',Tahoma,sans-serif); }
+#magazine-screen .magazine-section-title:has(.fa-trophy){ --sec:#f59e0b; }
+#magazine-screen .magazine-section-title:has(.fa-calendar-days){ --sec:#38bdf8; }
+#magazine-screen .magazine-section-title:has(.fa-bolt){ --sec:#facc15; }
+#magazine-screen .magazine-section-title:has(.fa-chess-board){ --sec:#34d399; }
+#magazine-screen .magazine-section-title:has(.fa-microphone){ --sec:#f472b6; }
+#magazine-screen .magazine-section-title:has(.fa-newspaper){ --sec:#60a5fa; }
+#magazine-screen .magazine-section-title:has(.fa-table){ --sec:#a78bfa; }
+#magazine-screen .magazine-section-title:has(.fa-crown){ --sec:#fb923c; }
+#magazine-screen .magazine-section-title:has(.fa-fire){ --sec:#ef4444; }
+#magazine-screen .magazine-section-title:has(.fa-star){ --sec:#e879f9; }
+#magazine-screen .magazine-section-title:has(.fa-futbol){ --sec:#2dd4bf; }
+/* Tactics article */
+.mtac-article .magazine-text{ margin:0 0 10px; line-height:2; }
+.mtac-note{ display:flex; gap:10px; align-items:flex-start; margin-top:10px; padding:12px 14px; border-radius:14px; background:rgba(52,211,153,.09); border:1px solid rgba(52,211,153,.3); color:#d1fae5; font-size:.82rem; line-height:1.9; }
+.mtac-note i{ color:#34d399; margin-top:5px; }
+/* Chat ticks: dark on the theme-coloured bubble, "seen" is the strong one */
+.chat-msg.mine .chat-meta{ opacity:1; color:rgba(11,18,32,.62); }
+.chat-msg.mine .chat-tick{ color:rgba(11,18,32,.5); }
+.chat-msg.mine .chat-tick[data-two="true"]{ color:#0b1220; }
+.chat-msg.mine .chat-tick[data-two="true"] svg{ stroke-width:2.3; }
