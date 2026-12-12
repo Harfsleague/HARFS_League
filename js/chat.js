@@ -526,6 +526,7 @@ function chatTogglePop(id){
     const rx = chatReactList();
     const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;   // these two icons are not in the trimmed icon font
     const icAt = svg('<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/>'), icBin = svg('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/>');
+    const icReact = svg('<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.4 2.2 2 3.5 2s2.5-.6 3.5-2M9 9.5h.01M15 9.5h.01"/>');
     const icSeen = svg('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>');
     const item = (cls, ic, label, js) => `<button type="button" class="${cls}" onclick="event.stopPropagation();${js}">${ic[0]==='<' ? ic : `<i class="${ic}"></i>`}<span>${label}</span></button>`;
     pop.innerHTML = `<div class="react-picker chat-picker">${rx.map((e,i)=>`<button type="button" class="${mineReact===e?'mine':''}${i>=6?' xtra':''}" onclick="event.stopPropagation();chatReact('${id}','${e}')">${e}</button>`).join('')}${rx.length > 6 ? `<button type="button" class="more" aria-label="More" onclick="event.stopPropagation();this.closest('.chat-picker').classList.toggle('open')"><i class="fas fa-chevron-down"></i></button>` : ''}</div>
@@ -534,7 +535,7 @@ function chatTogglePop(id){
             ${mine ? item('', 'fas fa-pen', 'Edit', `chatStartEdit('${id}')`) : item('', icAt, 'Mention', `chatClosePop();chatMentionUser('${m.t}')`)}
             ${m.k === 'image' && m.mi ? item('', 'fas fa-film', 'Save GIF', `chatSaveGifFrom('${id}')`) : ''}
             ${m.x ? item('', 'far fa-copy', 'Copy', `chatCopy('${id}')`) : ''}
-            ${item('', icSeen, 'Seen', `chatShowInfo('${id}')`)}
+            ${mine ? item('', icSeen, 'Seen', `chatShowInfo('${id}')`) : item('', icReact, 'Reactions', `chatShowInfo('${id}','reactions')`)}
             ${canDel ? item('danger', icBin, 'Delete', `chatDelete('${id}')`) : ''}
         </div>`;
     const wall = document.querySelector('.chat-wall'); wall.appendChild(pop);
@@ -590,11 +591,11 @@ function chatTicksSync(){
         tick.innerHTML = `<svg viewBox="0 0 20 12" aria-label="${two ? 'Seen' : 'Sent'}"><path d="${two ? 'M1 6.5l3.5 3.5L12 2M8.5 9.5l.5.5L18 2' : 'M5 6.5L8.5 10 16 2'}"/></svg>`;
     }
 }
-function chatShowInfo(id){
+function chatShowInfo(id, only){
     const m = chatMsgs.find(x=>x.id===id), pop = chatPopFor === id ? document.querySelector('.chat-wall .chat-pop:not(.closing)') : null; if(!m || !pop) return;
     const rx = chatReacts[id] || {}, seen = chatSeenBy(m);
     const row = (t, extra) => `<div class="chat-info-row"><img src="${teamLogoUrl(t)}" alt="" onerror="this.style.opacity='.3'"><span>${escapeHtml(TEAM_DISPLAY_NAMES[t]||t)}</span><b>${extra||''}</b></div>`;
-    pop.innerHTML = `<div class="chat-info"><div class="chat-info-h">Seen by</div>${seen.length ? seen.map(t=>row(t)).join('') : '<div class="chat-info-none">No one yet</div>'}
+    pop.innerHTML = `<div class="chat-info">${only === 'reactions' ? '' : `<div class="chat-info-h">Seen by</div>${seen.length ? seen.map(t=>row(t)).join('') : '<div class="chat-info-none">No one yet</div>'}`}
         <div class="chat-info-h">Reactions</div>${Object.keys(rx).length ? Object.entries(rx).map(([t,e])=>row(t, escapeHtml(e))).join('') : '<div class="chat-info-none">No reactions</div>'}</div>`;
     chatPlacePop(pop, chatNodes.get(id));
 }
