@@ -21,9 +21,9 @@
 // browser running a MIX of old-cached JS files alongside a freshly loaded
 // index.html (or vice versa) for a while after a patch — exactly the kind
 // of inconsistency that looks like "random things broke" after an update.
-const CACHE_VERSION = 'harfs-shell-v199';
+const CACHE_VERSION = 'harfs-shell-v200';
 const GAME_CACHE_VERSION = 'harfs-games-v1';
-const GAME_CACHE_HOSTS = ['sj2005zarisfi-source.github.io'];
+const GAME_CACHE_HOSTS = [];   // the game now lives in this site's own Game/ folder (handled below)
 // Runtime cache for static images pulled from other origins: HARFS team
 // logos + Golden Moment media (raw.githubusercontent.com) and live-score
 // league/team badges (media.api-sports.io). None of this was cached before,
@@ -156,7 +156,7 @@ self.addEventListener('fetch', event => {
   // Cache every HTML, JS, CSS, image, audio, and font file so all games work
   // 100% offline, while refreshing in the background when online to pick up
   // game updates or newly added games.
-  if (GAME_CACHE_HOSTS.includes(url.hostname)) {
+  if (GAME_CACHE_HOSTS.includes(url.hostname) || (url.origin === self.location.origin && /\/Game\//.test(url.pathname))) {
     event.respondWith(
       caches.open(GAME_CACHE_VERSION).then(cache =>
         cache.match(req, { ignoreSearch: false }).then(cached => {

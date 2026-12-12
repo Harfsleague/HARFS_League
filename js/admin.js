@@ -99,7 +99,9 @@ function navigate(route){
     });
 
     currentRouteIndex=ROUTES.indexOf(route);
+    const wasMag = document.body.classList.contains('mag-nav-away');
     document.body.classList.toggle('mag-nav-away', route==='magazine');
+    if(route==='magazine' && !wasMag) window._magEnterAt = performance.now();
     if(typeof betaNavSync==='function') betaNavSync(route);   // Floating Header (beta): profile bubble + Season card
     if(typeof miniMusicRefresh === 'function') miniMusicRefresh();   // the top CD swaps places with the tiny CD in the Magazine bubble   // the bottom bar softly fades away inside the Magazine and comes back with the main page
     const navMap={

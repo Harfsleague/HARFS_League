@@ -1715,6 +1715,11 @@ function miniMusicPlace(){
         if(document.body.classList.contains('mag-nav-away')){
             const tt = document.querySelector('#mag-isl .isl-title'), tr = tt ? tt.getBoundingClientRect() : null;
             if(tr && tr.height) dockTop = Math.max(dockTop, tr.bottom - hr.top + 8);
+            // the bubble is still gliding out in the first moments: go straight to where it will rest instead of hopping over it
+            if(window._magEnterAt && performance.now() - window._magEnterAt < 900){
+                dockTop = Math.max(dockTop, hv.bottom - hr.top + 72);
+                m.style.transition = 'none'; clearTimeout(m._snapT); m._snapT = setTimeout(() => { m.style.transition = ''; }, 140);
+            }
         }
         m.style.setProperty('--hm-top', Math.round(dockTop) + 'px');
         const cd = document.getElementById('hmini-cd');

@@ -12,7 +12,7 @@
 //   • Updates arrive by light polling: one tiny request every 3 s while the chat is open, every 25 s otherwise
 //     (a full message list is only downloaded when something actually changed).
 // GAME
-//   • Loads https://sj2005zarisfi-source.github.io/tetris-game/ in a full-page frame (created when the page is
+//   • Loads the Game/ folder of this repo in a full-page frame (created when the page is
 //     opened, removed when you leave it — so nothing is downloaded at startup and the game stops in the background).
 // Loaded as a classic (non-module) script — shares the global scope.
 // ============================================================
@@ -543,7 +543,15 @@ function chatTogglePop(id){
     pop._top = chatEl('chat-scroll').scrollTop;
     if(window.ResizeObserver) new ResizeObserver(()=>{ if(!pop.classList.contains('closing')) chatPlacePop(pop, node); }).observe(pop);   // more emojis / Seen list
 }
-document.addEventListener('click', e=>{ if(chatPopFor && !e.target.closest('.chat-pop, .chat-bubble')) chatClosePop(); });
+document.addEventListener('click', e=>{ if(chatPopFor && !e.target.closest('.chat-pop, .chat-bubble, #chat-messages .chat-item')) chatClosePop(); });
+// tapping the empty space beside a message opens the same reactions + options as tapping the bubble
+document.addEventListener('click', e=>{
+    const row = e.target.closest && e.target.closest('#chat-messages .chat-item'); if(!row || !row.dataset.id) return;
+    if(e.target.closest('.chat-bubble, .chat-pop, a, button, video, audio, input, textarea, .react-chip, [onclick]')) return;
+    if(Date.now() - chatSwipeAt < 350) return;
+    chatTogglePop(row.dataset.id);
+    if(chatPopFor) haptic([8]);
+});
 
 // under the bubble if it fits, otherwise above it; never past the message box or the edges
 function chatPlacePop(pop, node){
@@ -1249,12 +1257,12 @@ function chatSetToastEnabled(on){ try{ localStorage.setItem(CHAT_TOAST_KEY, on?'
 // ============================================================
 // GAME — Full Offline Multi-Game Engine + Auto-Update & New-Game Sync
 // ============================================================
-const GAME_URL = 'https://sj2005zarisfi-source.github.io/tetris-game/';
+const GAME_URL = new URL('Game/', document.baseURI).href;   // the Game/ folder of this repo (same site, no other website)
 const GAME_IDB_NAME = 'harfs_offline_games_v1';
 const GAME_CACHE_BUCKET = 'harfs-games-v1';
 let gameFrame = null;
 let gameSlowTimer = null;
-let gameActiveUrl = localStorage.getItem('harfs_active_game_url') || GAME_URL;
+let gameActiveUrl = (()=>{ const u = localStorage.getItem('harfs_active_game_url'); return (u && u.startsWith(GAME_URL)) ? u : GAME_URL; })();   // an old saved link to another site is ignored
 let gameCatalog = []; // [{ id, title, url, hash, updatedAt, ready }]
 let gameSyncInFlight = false;
 
@@ -1577,8 +1585,9 @@ function gameToggleHubDrawer(force){
 
 async function gameLoadCatalogFromIdb(){
     const saved = await gameIdbGet('meta', 'catalog');
-    if(Array.isArray(saved) && saved.length){
-        gameCatalog = saved;
+    const own = Array.isArray(saved) ? saved.filter(g => g && typeof g.url === 'string' && g.url.startsWith(GAME_URL)) : [];
+    if(own.length){
+        gameCatalog = own;
     } else {
         gameCatalog = [{ id: GAME_URL, title: 'HARFS Game Center', url: GAME_URL, hash: '', ready: false, isRoot: true }];
     }

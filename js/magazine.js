@@ -645,7 +645,8 @@ function renderTacticsSection(issue) {
         const paras = String(t.article).split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
         return `
         <div class="magazine-page magazine-tactics">
-            <h2 class="magazine-section-title"><i class="fas fa-chess-board"></i> تخته تاکتیک <span class="magazine-cup-badge">${escapeHtml(t.title || '')}</span></h2>
+            <h2 class="magazine-section-title"><i class="fas fa-chess-board"></i> تخته تاکتیک</h2>
+            ${t.title ? `<div class="mtac-sub">${escapeHtml(t.title)}</div>` : ''}
             ${t.intro ? `<p class="magazine-text">${escapeHtml(t.intro)}</p>` : ''}
             <div class="mtac-article">${paras.map(p => `<p class="magazine-text">${escapeHtml(p)}</p>`).join('')}</div>
             ${t.closing ? `<div class="mtac-note"><i class="fas fa-quote-right"></i><span>${escapeHtml(t.closing)}</span></div>` : ''}
@@ -656,7 +657,8 @@ function renderTacticsSection(issue) {
         const base = 'mtac' + (issue.issueNumber || 0);
         return `
         <div class="magazine-page magazine-tactics">
-            <h2 class="magazine-section-title"><i class="fas fa-chess-board"></i> تخته تاکتیک <span class="magazine-cup-badge">${escapeHtml(t.title || '')}</span></h2>
+            <h2 class="magazine-section-title"><i class="fas fa-chess-board"></i> تخته تاکتیک</h2>
+            ${t.title ? `<div class="mtac-sub">${escapeHtml(t.title)}</div>` : ''}
             ${t.intro ? `<p class="magazine-text">${escapeHtml(t.intro)}</p>` : ''}
             ${t.systems.map((sys, i) => magTacSystemHtml(sys, base + 's' + i)).join('')}
             ${t.nextTeaser ? `<div class="mtac-next"><i class="fas fa-forward"></i><span>${escapeHtml(t.nextTeaser)}</span></div>` : ''}
@@ -669,7 +671,8 @@ function renderTacticsSection(issue) {
     const role = (cls, title, txt) => txt ? `<div class="mtac-role ${cls}"><b>${title}</b><p>${escapeHtml(txt)}</p></div>` : '';
     return `
         <div class="magazine-page magazine-tactics">
-            <h2 class="magazine-section-title"><i class="fas fa-chess-board"></i> تخته تاکتیک <span class="magazine-cup-badge">${escapeHtml(t.title || '')}</span></h2>
+            <h2 class="magazine-section-title"><i class="fas fa-chess-board"></i> تخته تاکتیک</h2>
+            ${t.title ? `<div class="mtac-sub">${escapeHtml(t.title)}</div>` : ''}
             ${t.intro ? `<p class="magazine-text">${escapeHtml(t.intro)}</p>` : ''}
             <div class="mtac-roles">
                 ${role('mtac-d', 'مدافعان', t.defense)}${role('mtac-m', 'هافبک‌ها', t.midfield)}${role('mtac-a', 'خط حمله', t.attack)}
