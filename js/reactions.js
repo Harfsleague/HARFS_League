@@ -281,8 +281,31 @@ function toggleReactionPicker(id){
     const prev = reactionPickerFor;
     reactionPickerFor = (prev === id) ? null : id;
     reactionPickerAt = Date.now();
-    if(prev !== null && prev !== id) refreshReactionRow(prev);
-    refreshReactionRow(id);
+    const old = prev !== null ? document.querySelector('.react-picker:not(.chat-picker):not(.closing)') : null;
+    const shut = () => { if(prev !== null) refreshReactionRow(prev); };
+    if(old && reactPickerCanMove(old)){
+        old.classList.add('closing');
+        const a = reactPickerGrow(old, true); a.onfinish = shut; a.oncancel = shut;
+    } else shut();
+    if(reactionPickerFor !== null){
+        refreshReactionRow(id);
+        const el = document.querySelector('.react-picker.in:not(.closing)');
+        if(el && reactPickerCanMove(el)) reactPickerGrow(el, false);
+    }
+}
+// the moment card grows / shrinks smoothly: the list's own height is animated, so the card follows it
+function reactPickerCanMove(el){
+    return !!el.animate && !document.body.classList.contains('perf-no-anim') && !document.body.classList.contains('lite-mode')
+        && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+function reactPickerGrow(el, closing){
+    const cs = getComputedStyle(el);
+    const full = { height:el.offsetHeight + 'px', marginTop:cs.marginTop, paddingTop:cs.paddingTop, paddingBottom:cs.paddingBottom, borderTopWidth:cs.borderTopWidth, borderBottomWidth:cs.borderBottomWidth, opacity:1 };
+    const none = { height:'0px', marginTop:'0px', paddingTop:'0px', paddingBottom:'0px', borderTopWidth:'0px', borderBottomWidth:'0px', opacity:0 };
+    el.style.boxSizing = 'border-box'; el.style.overflow = 'hidden';
+    const a = el.animate(closing ? [full, none] : [none, full], { duration: closing ? 260 : 420, easing:'cubic-bezier(.22,1,.36,1)', fill: closing ? 'forwards' : 'none' });
+    if(!closing) a.onfinish = () => { el.style.overflow = ''; };
+    return a;
 }
 
 // the emoji I just added appears with a soft pop (only that chip, only once)

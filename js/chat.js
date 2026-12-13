@@ -220,7 +220,7 @@ function chatMentionsMe(m){
 const CHAT_EMOJI_ONLY = /^(?:\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]|[\u{1F3FB}-\u{1F3FF}]|[\u{E0020}-\u{E007F}]|\u200d|\ufe0f|\u20e3|\s)+$/u;
 function chatEmojiCount(m){
     const t = (m && m.x) || '';
-    if(!t || m.mi || m.r || m.xq || !CHAT_EMOJI_ONLY.test(t) || !/\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]/u.test(t)) return 0;
+    if(!t || m.mi || !CHAT_EMOJI_ONLY.test(t) || !/\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]/u.test(t)) return 0;
     let n = 0;
     if(typeof Intl !== 'undefined' && Intl.Segmenter){ for(const s of new Intl.Segmenter(undefined, { granularity:'grapheme' }).segment(t)) if(s.segment.trim()) n++; }
     else n = (t.match(/\p{Extended_Pictographic}(?:\ufe0f|[\u{1F3FB}-\u{1F3FF}])?(?:\u200d\p{Extended_Pictographic}\ufe0f?)*|[\u{1F1E6}-\u{1F1FF}]{2}/gu) || []).length;
