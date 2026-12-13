@@ -613,3 +613,17 @@ body .chat-compose.editing .chat-send i{ color:#1f1300 !important; }
 .chat-wall .chat-compose{ z-index:7; }
 .chat-compose > .chat-emoji, .chat-compose > .chat-mention-pop{ position:absolute; left:10px; right:10px; bottom:100%; margin:0; }
 .chat-compose > .chat-mention-pop{ max-height:40vh; overflow-y:auto; }
+
+/* emoji-only messages: no bubble, big emoji; the time + ticks sit in their own small bubble */
+.chat-msg .chat-bubble.chat-emoji-only{ background:none !important; border:0 !important; box-shadow:none !important; backdrop-filter:none; -webkit-backdrop-filter:none; padding:0 2px; color:inherit; }
+.chat-bubble.chat-emoji-only .chat-text{ line-height:1.12; font-weight:400; letter-spacing:.04em; }
+.chat-bubble.chat-emoji-only[data-ec="1"] .chat-text{ font-size:4.4rem; }
+.chat-bubble.chat-emoji-only[data-ec="2"] .chat-text{ font-size:3.5rem; }
+.chat-bubble.chat-emoji-only[data-ec="3"] .chat-text{ font-size:2.9rem; }
+.chat-bubble.chat-emoji-only[data-ec="4"] .chat-text{ font-size:2.45rem; }
+.chat-bubble.chat-emoji-only[data-ec="5"] .chat-text{ font-size:2.1rem; }
+.chat-bubble.chat-emoji-only .chat-name{ padding:0 4px; }
+.chat-bubble.chat-emoji-only .chat-meta{ display:inline-block; float:none; margin-top:2px; padding:2px 8px; border-radius:999px; font-size:.58rem; line-height:1.4; }
+.chat-msg.mine .chat-bubble.chat-emoji-only .chat-meta{ background:linear-gradient(135deg,var(--primary),var(--accent)); }
+.chat-msg.theirs .chat-bubble.chat-emoji-only .chat-meta{ background:rgba(255,255,255,.1); color:#cbd5e1; border:1px solid rgba(255,255,255,.08); }
+.chat-msg.mine .chat-col{ align-items:flex-end; }

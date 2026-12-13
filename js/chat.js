@@ -216,6 +216,22 @@ function chatMentionsMe(m){
     while((x = re.exec(s))){ if(chatTeamOfName(x[2].replace(/&amp;/g,'&')) === loggedInTeam) return true; }
     return false;
 }
+// a message made only of emoji: no bubble, big emoji (1 = biggest, getting smaller up to 5, from 5 on the size stays)
+const CHAT_EMOJI_ONLY = /^(?:\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]|[\u{1F3FB}-\u{1F3FF}]|[\u{E0020}-\u{E007F}]|\u200d|\ufe0f|\u20e3|\s)+$/u;
+function chatEmojiCount(m){
+    const t = (m && m.x) || '';
+    if(!t || m.mi || m.r || m.xq || !CHAT_EMOJI_ONLY.test(t) || !/\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]/u.test(t)) return 0;
+    let n = 0;
+    if(typeof Intl !== 'undefined' && Intl.Segmenter){ for(const s of new Intl.Segmenter(undefined, { granularity:'grapheme' }).segment(t)) if(s.segment.trim()) n++; }
+    else n = (t.match(/\p{Extended_Pictographic}(?:\ufe0f|[\u{1F3FB}-\u{1F3FF}])?(?:\u200d\p{Extended_Pictographic}\ufe0f?)*|[\u{1F1E6}-\u{1F1FF}]{2}/gu) || []).length;
+    return Math.max(1, n);
+}
+function chatEmojiMark(bubble, m){
+    const n = chatEmojiCount(m);
+    if(!bubble) return;
+    bubble.classList.toggle('chat-emoji-only', n > 0);
+    if(n > 0) bubble.dataset.ec = String(Math.min(5, n)); else delete bubble.dataset.ec;
+}
 function chatTextHtml(m){ return m.x ? chatLinkify(chatMentionize(escapeHtml(m.x))) : ''; }
 function chatMetaHtml(m){ return (m.ed ? '<span class="chat-edited">edited</span>' : '') + chatTime(m.ts); }
 function chatLinkify(escaped){ return escaped.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>'); }
@@ -392,6 +408,7 @@ function chatBuildNode(m){
             </div>
         </div>`;
     el.dataset.tsig = (m.x||'') + '|' + (m.ed||0);
+    chatEmojiMark(el.querySelector('.chat-bubble'), m);
     el.classList.toggle('has-mention', !mine && chatMentionsMe(m));
     if(m.xq) chatXQuoteFill(el, m.xq);
     return el;
@@ -400,6 +417,7 @@ function chatBuildNode(m){
 function chatPaintText(node, m){
     const t = node.querySelector('.chat-text'), meta = node.querySelector('.chat-meta');
     if(t){ t.hidden = !m.x; t.innerHTML = chatTextHtml(m); }
+    chatEmojiMark(node.querySelector('.chat-bubble'), m);
     if(meta){ meta.innerHTML = chatMetaHtml(m); queueMicrotask(chatTicksSync); }
     node.classList.toggle('has-mention', m.t !== loggedInTeam && chatMentionsMe(m));
 }
