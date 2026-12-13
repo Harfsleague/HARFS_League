@@ -123,7 +123,7 @@ function chatOpenAssistant(btn){
     scr.classList.add('ai-reveal');
     const hole = `at ${cx}px ${cy}px`;
     const reveal = scr.animate([{ clipPath:`circle(0px ${hole})` }, { clipPath:`circle(${start/2}px ${hole})`, offset:.001 }, { clipPath:`circle(${far}px ${hole})` }], { duration:dur, delay, easing:ease, fill:'both' });
-    oldEl.animate([{ filter:'blur(0px)', opacity:1 }, { filter:'blur(14px)', opacity:.55 }], { duration:dur, delay, easing:ease, fill:'both' });
+    oldEl.animate([{ filter:'blur(0px)', opacity:1 }, { filter:'blur(12px)', opacity:0, offset:.3 }, { filter:'blur(14px)', opacity:0 }], { duration:dur, delay, easing:ease, fill:'both' });
     // the ring
     const o = document.createElement('div'); o.className = 'ai-portal2';
     o.style.left = cx + 'px'; o.style.top = cy + 'px';
@@ -136,7 +136,9 @@ function chatOpenAssistant(btn){
     const done = () => {
         scr.classList.remove('ai-reveal');
         try{ reveal.cancel(); }catch(_){}
+        oldEl.style.transition = 'none';                     // no leftover fade of the old page over the Assistant
         oldEl.classList.remove('active', 'ai-ghost'); oldEl.style.display = 'none'; oldEl.getAnimations().forEach(a => a.cancel());
+        requestAnimationFrame(() => requestAnimationFrame(() => { oldEl.style.transition = ''; }));
         o.animate([{ opacity:1 }, { opacity:0 }], { duration:260, fill:'forwards' }).onfinish = () => o.remove();
     };
     setTimeout(done, delay + dur + 60);
@@ -158,7 +160,7 @@ function chatCloseAssistant(){
     scr.classList.add('active', 'ai-reveal'); scr.style.display = 'flex';
     const hole = `at ${cx}px ${cy}px`;
     const shrink = scr.animate([{ clipPath:`circle(${far}px ${hole})` }, { clipPath:`circle(${start/2}px ${hole})`, offset:.999 }, { clipPath:`circle(0px ${hole})` }], { duration:dur, easing:ease, fill:'both' });
-    if(chatEl) chatEl.animate([{ filter:'blur(14px)', opacity:.55 }, { filter:'blur(0px)', opacity:1 }], { duration:dur, easing:ease, fill:'both' });
+    if(chatEl) chatEl.animate([{ filter:'blur(14px)', opacity:0 }, { filter:'blur(12px)', opacity:0, offset:.7 }, { filter:'blur(0px)', opacity:1 }], { duration:dur, easing:ease, fill:'both' });
     const o = document.createElement('div'); o.className = 'ai-portal2'; o.style.left = cx + 'px'; o.style.top = cy + 'px';
     o.innerHTML = '<i class="ai-portal2-ring"></i>'; document.body.appendChild(o);
     o.firstChild.animate([{ transform:'rotate(360deg)' }, { transform:'rotate(0deg)' }], { duration:1500, iterations:2 });

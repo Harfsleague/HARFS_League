@@ -32,6 +32,7 @@ const REACT_HOLD_SLOP = 10;                 // px the finger may drift before it
 let momentReactions = {};   // momentId -> { team: emoji }
 let reactionAllowed = ['👍','👎','❤️','🔥','🥰','👏','😁','🤔','🤯','😱','😢','🎉','🤩','🙏','👌','💯','🤣','⚡','🏆','😍','😎','🤝','💔','😡','🤮','🥳','🫡','🍾']; // replaced by the data file's list when it loads
 let reactionPickerFor = null;
+let reactionPickerAt = 0;   // when it was opened: only a fresh opening animates, not background re-renders
 let reactionsLoadingPromise = null;
 
 // ---------- small persistence helpers ----------
@@ -149,7 +150,7 @@ function reactionRowHtml(id, heartOnly){
     const isPickerOpen = String(reactionPickerFor) === String(id);
     const add = `<button class="react-chip react-add${isPickerOpen?' open':''}" aria-label="React" onclick="toggleReactionPicker(${qIdAdd})"><i class="far fa-face-smile"></i></button>`;
     const picker = isPickerOpen
-        ? `<div class="react-picker">${reactionAllowed.map(e=>`<button class="${mine===e?'mine':''}" onclick="reactToMoment(${qIdAdd},'${e}')">${e}</button>`).join('')}</div>` : '';
+        ? `<div class="react-picker${Date.now() - reactionPickerAt < 600 ? ' in' : ''}">${reactionAllowed.map(e=>`<button class="${mine===e?'mine':''}" onclick="reactToMoment(${qIdAdd},'${e}')">${e}</button>`).join('')}</div>` : '';
     return `<div class="react-chips">${chips}${add}</div>${picker}`;
 }
 
@@ -279,6 +280,7 @@ function refreshAllReactionRows(){
 function toggleReactionPicker(id){
     const prev = reactionPickerFor;
     reactionPickerFor = (prev === id) ? null : id;
+    reactionPickerAt = Date.now();
     if(prev !== null && prev !== id) refreshReactionRow(prev);
     refreshReactionRow(id);
 }
