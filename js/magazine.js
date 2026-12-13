@@ -525,12 +525,12 @@ function magTacSystemHtml(sys, uid) {
     const op = (sc0.opp || []).map(p => `<g class="mtac-op" transform="translate(${p[0]} ${p[1]})"><circle r="2.7" fill="#ef4444" stroke="#fecaca" stroke-width=".55"/></g>`).join('');
     const links = (sys.links || []).map(() => '<polyline class="mtac-link"/>').join('');
     const chips = sys.scenes.map((sc, i) => `<button type="button" class="mtac-chip${i ? '' : ' on'}" data-i="${i}"><span>${magFaNum(i + 1)}</span>${escapeHtml(sc.title || '')}</button>`).join('');
-    const role = (cls, title, txt) => txt ? `<div class="mtac-role ${cls}"><b>${title}</b><p>${escapeHtml(txt)}</p></div>` : '';
+    const role = (cls, title, txt) => txt ? `<div class="mtac-role ${cls}"><b>${title}</b><p>${magClubify(escapeHtml(txt), true)}</p></div>` : '';
     const lg = (cls, label) => `<span><i class="${cls}"></i>${label}</span>`;
     return `
         <div class="mtac-sys" data-tac="${uid}">
-            <div class="mtac-sys-head"><b>${escapeHtml(sys.nameFa || '')}</b><span class="mtac-coach">${escapeHtml(sys.coachFa || '')}</span><bdi class="mtac-formation" dir="ltr">${escapeHtml(sys.formation || '')}</bdi></div>
-            ${sys.summary ? `<p class="magazine-text">${escapeHtml(sys.summary)}</p>` : ''}
+            <div class="mtac-sys-head"><b>${escapeHtml(sys.nameFa || '')}</b><span class="mtac-coach">${magClubify(escapeHtml(sys.coachFa || ''))}</span><bdi class="mtac-formation" dir="ltr">${escapeHtml(sys.formation || '')}</bdi></div>
+            ${sys.summary ? `<p class="magazine-text">${magClubify(escapeHtml(sys.summary), true)}</p>` : ''}
             <div class="mtac-stage">
                 <svg class="mtac-pitch" viewBox="0 0 68 105" xmlns="http://www.w3.org/2000/svg" direction="ltr" role="img" aria-label="${escapeHtml(sys.nameFa || '')}">
                     <defs>
@@ -554,10 +554,10 @@ function magTacSystemHtml(sys, uid) {
                 <button type="button" class="mtac-play" aria-label="pause / play"><i class="fas fa-pause"></i></button>
             </div>
             <div class="mtac-legend">${lg('mtac-lg-me', 'تیم ما')}${lg('mtac-lg-opp', 'حریف')}${lg('mtac-lg-ball', 'توپ')}${kinds.pass ? lg('mtac-lg-pass', 'پاس') : ''}${kinds.run ? lg('mtac-lg-run', 'حرکت بدون توپ') : ''}${kinds.press ? lg('mtac-lg-press', 'پرس') : ''}<span><b>↑</b> جهت حمله</span></div>
-            <div class="mtac-phase"><b class="mtac-phase-title">${escapeHtml(sc0.title || '')}</b><p class="mtac-phase-text">${escapeHtml(sc0.text || '')}</p></div>
+            <div class="mtac-phase"><b class="mtac-phase-title">${escapeHtml(sc0.title || '')}</b><p class="mtac-phase-text">${magClubify(escapeHtml(sc0.text || ''), true)}</p></div>
             <div class="mtac-chips">${chips}</div>
             <div class="mtac-roles">${role('mtac-d', 'مدافعان', sys.defense)}${role('mtac-m', 'هافبک‌ها', sys.midfield)}${role('mtac-a', 'خط حمله', sys.attack)}</div>
-            ${sys.conclusion ? `<p class="magazine-commentary">${escapeHtml(sys.conclusion)}</p>` : ''}
+            ${sys.conclusion ? `<p class="magazine-commentary">${magClubify(escapeHtml(sys.conclusion), true)}</p>` : ''}
         </div>`;
 }
 
@@ -598,7 +598,7 @@ function magTacCtl(el) {
     function showScene(n) {
         idx = n;
         chips.forEach((c, i) => c.classList.toggle('on', i === n));
-        titleEl.textContent = sc[n].title || ''; textEl.textContent = sc[n].text || ''; shapeEl.textContent = sc[n].shape || '';
+        titleEl.textContent = sc[n].title || ''; textEl.innerHTML = magClubify(escapeHtml(sc[n].text || ''), true); shapeEl.textContent = sc[n].shape || '';
         phaseBox.classList.remove('mtac-swap'); void phaseBox.offsetWidth; phaseBox.classList.add('mtac-swap');
         meEls.forEach((g, i) => g.classList.toggle('hl', (sc[n].hl || []).indexOf(i) >= 0));
     }
@@ -646,9 +646,9 @@ function renderTacticsSection(issue) {
         return `
         <div class="magazine-page magazine-tactics">
             <h2 class="magazine-section-title"><i class="fas fa-lightbulb"></i> تخته تاکتیک</h2>
-            ${t.title ? `<div class="mtac-sub">${escapeHtml(t.title)}</div>` : ''}
-            ${t.intro ? `<p class="magazine-text">${escapeHtml(t.intro)}</p>` : ''}
-            <div class="mtac-article">${paras.map(p => `<p class="magazine-text">${escapeHtml(p)}</p>`).join('')}</div>
+            ${t.title ? `<div class="mtac-sub">${magClubify(escapeHtml(t.title))}</div>` : ''}
+            ${t.intro ? `<p class="magazine-text">${magClubify(escapeHtml(t.intro), true)}</p>` : ''}
+            <div class="mtac-article">${paras.map(p => `<p class="magazine-text">${magClubify(escapeHtml(p), true)}</p>`).join('')}</div>
             ${t.closing ? `<div class="mtac-note"><i class="fas fa-circle-info"></i><span>${escapeHtml(t.closing)}</span></div>` : ''}
             ${t.nextTeaser ? `<div class="mtac-next"><i class="fas fa-forward"></i><span>${escapeHtml(t.nextTeaser)}</span></div>` : ''}
         </div>`;
@@ -658,8 +658,8 @@ function renderTacticsSection(issue) {
         return `
         <div class="magazine-page magazine-tactics">
             <h2 class="magazine-section-title"><i class="fas fa-lightbulb"></i> تخته تاکتیک</h2>
-            ${t.title ? `<div class="mtac-sub">${escapeHtml(t.title)}</div>` : ''}
-            ${t.intro ? `<p class="magazine-text">${escapeHtml(t.intro)}</p>` : ''}
+            ${t.title ? `<div class="mtac-sub">${magClubify(escapeHtml(t.title))}</div>` : ''}
+            ${t.intro ? `<p class="magazine-text">${magClubify(escapeHtml(t.intro), true)}</p>` : ''}
             ${t.systems.map((sys, i) => magTacSystemHtml(sys, base + 's' + i)).join('')}
             ${t.nextTeaser ? `<div class="mtac-next"><i class="fas fa-forward"></i><span>${escapeHtml(t.nextTeaser)}</span></div>` : ''}
         </div>`;
@@ -668,12 +668,12 @@ function renderTacticsSection(issue) {
     const uid = 'mtac' + (issue.issueNumber || 0);
     const stepDefs = (t.diagram.steps || []).filter(st => st.hintFa);
     const steps = stepDefs.map((st, i) => `<li><span class="mtac-n">${magFaNum(st.n)}</span><span>${escapeHtml((t.steps && t.steps[i]) || st.hintFa)}</span></li>`).join('');
-    const role = (cls, title, txt) => txt ? `<div class="mtac-role ${cls}"><b>${title}</b><p>${escapeHtml(txt)}</p></div>` : '';
+    const role = (cls, title, txt) => txt ? `<div class="mtac-role ${cls}"><b>${title}</b><p>${magClubify(escapeHtml(txt), true)}</p></div>` : '';
     return `
         <div class="magazine-page magazine-tactics">
             <h2 class="magazine-section-title"><i class="fas fa-lightbulb"></i> تخته تاکتیک</h2>
-            ${t.title ? `<div class="mtac-sub">${escapeHtml(t.title)}</div>` : ''}
-            ${t.intro ? `<p class="magazine-text">${escapeHtml(t.intro)}</p>` : ''}
+            ${t.title ? `<div class="mtac-sub">${magClubify(escapeHtml(t.title))}</div>` : ''}
+            ${t.intro ? `<p class="magazine-text">${magClubify(escapeHtml(t.intro), true)}</p>` : ''}
             <div class="mtac-roles">
                 ${role('mtac-d', 'مدافعان', t.defense)}${role('mtac-m', 'هافبک‌ها', t.midfield)}${role('mtac-a', 'خط حمله', t.attack)}
             </div>

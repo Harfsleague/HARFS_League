@@ -79,6 +79,12 @@ function teamPanelScrollTop(){
     const sc = document.querySelector('#team-panel-overlay .team-panel-scroll');
     if(sc) sc.scrollTo({ top:0, behavior:'smooth' });
 }
+// Trophy Cabinet: every honour glows in its own colour — the more valuable, the stronger and more detailed (League and CUP the most)
+const CABINET_GLOW = { gold:['epic','#fcd34d'], cup:['epic','#e2e8f0'], super:['rare','#cbd5e1'], silver:['silver','#e2e8f0'], bronze:['bronze','#d97745'] };
+function cabinetGlow(m){
+    const g = CABINET_GLOW[m.key] || ['silver', '#e2e8f0'], sparks = { bronze:1, silver:2, rare:3, epic:4 }[g[0]];
+    return `<span class="tp-gl tp-gl-${g[0]} tp-gl-cab" style="--gc:${g[1]}">${m.icon}${'<i class="tp-sp"></i>'.repeat(sparks)}</span>`;
+}
 function openTeamPanel(team){
     requestAnimationFrame(()=>{ const sc = document.querySelector('#team-panel-overlay .team-panel-scroll'); if(sc) sc.scrollTop = 0; teamPanelScrollSync(); });
     if(!mainLeagueData[team]) return;
@@ -112,7 +118,7 @@ function openTeamPanel(team){
 
     document.getElementById('team-panel-trophies').innerHTML = isSymbolicTeam(team)
         ? `<div class="trophy-cabinet-item"><span class="trophy-emoji ps-medal-big">${PURPLE_MEDAL_SVG}</span></div>`
-        : (hofMedals(trophies).map(m=>`<div class="trophy-cabinet-item${m.isTitle?' is-title':''}" title="${m.title}"><span class="trophy-emoji">${m.icon}</span><div class="trophy-count">${m.n}</div></div>`).join('')
+        : (hofMedals(trophies).map(m=>`<div class="trophy-cabinet-item${m.isTitle?' is-title':''}" title="${m.title}"><span class="trophy-emoji">${cabinetGlow(m)}</span><div class="trophy-count">${m.n}</div></div>`).join('')
             || '<div class="team-panel-empty">No trophies yet</div>');
 
     if(typeof tpReveal!=='undefined') tpReveal.S.revealed = false, tpReveal.S.measured = false;

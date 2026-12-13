@@ -112,6 +112,7 @@ function chatOpenAssistant(btn){
     if(calm || !btn || !oldEl){ openAiPanel(); return; }
     const r = btn.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
     const far = Math.hypot(Math.max(cx, innerWidth-cx), Math.max(cy, innerHeight-cy)) * 1.06;
+    window._aiPortalPos = { cx, cy };                      // remembered so "Back" can close the circle into the same icon
     const start = 44, delay = 210, dur = 1150, ease = 'cubic-bezier(.6,.04,.2,1)';
     // the Assistant page opens at once, but stays hidden (circle of size 0) until the ring starts to grow
     openAiPanel();
@@ -141,6 +142,38 @@ function chatOpenAssistant(btn){
     setTimeout(done, delay + dur + 60);
     setTimeout(() => o.remove(), delay + dur + 700);
 }
+// Assistant → Chat ("Back"): the same effect played backwards — the circle (with the Assistant inside) shrinks back into the icon,
+// the ring tightens around it and the chat page behind it comes back into focus.
+function chatCloseAssistant(){
+    const scr = document.getElementById('ai-chat-screen'), pos = window._aiPortalPos;
+    const calm = document.body.classList.contains('perf-no-anim') || document.body.classList.contains('lite-mode') || !document.body.animate;
+    if(calm || !pos || !scr || !scr.classList.contains('active')){ navigate('chat'); return; }
+    const chatEl = document.getElementById('chat-screen');
+    const { cx, cy } = pos;
+    const far = Math.hypot(Math.max(cx, innerWidth-cx), Math.max(cy, innerHeight-cy)) * 1.06;
+    const start = 44, dur = 1000, ease = 'cubic-bezier(.8,0,.4,.96)';           // the opening curve, mirrored
+    haptic([6]);
+    navigate('chat');
+    // keep the Assistant on top while it closes (navigate() had started to hide it)
+    scr.classList.add('active', 'ai-reveal'); scr.style.display = 'flex';
+    const hole = `at ${cx}px ${cy}px`;
+    const shrink = scr.animate([{ clipPath:`circle(${far}px ${hole})` }, { clipPath:`circle(${start/2}px ${hole})`, offset:.999 }, { clipPath:`circle(0px ${hole})` }], { duration:dur, easing:ease, fill:'both' });
+    if(chatEl) chatEl.animate([{ filter:'blur(14px)', opacity:.55 }, { filter:'blur(0px)', opacity:1 }], { duration:dur, easing:ease, fill:'both' });
+    const o = document.createElement('div'); o.className = 'ai-portal2'; o.style.left = cx + 'px'; o.style.top = cy + 'px';
+    o.innerHTML = '<i class="ai-portal2-ring"></i>'; document.body.appendChild(o);
+    o.firstChild.animate([{ transform:'rotate(360deg)' }, { transform:'rotate(0deg)' }], { duration:1500, iterations:2 });
+    o.animate([{ opacity:1 }, { opacity:1, offset:.88 }, { opacity:0 }], { duration:dur + 230, fill:'forwards' });
+    o.animate([{ width:(far*2)+'px', height:(far*2)+'px' }, { width:start+'px', height:start+'px' }], { duration:dur, easing:ease, fill:'both' });
+    setTimeout(() => {
+        scr.classList.remove('active', 'ai-reveal'); scr.style.display = 'none';
+        try{ shrink.cancel(); }catch(_){}
+        if(chatEl) chatEl.getAnimations().forEach(a => a.cancel());
+        const btn = document.getElementById('chat-ai-btn');
+        if(btn) btn.animate([{ transform:'scale(1.16)' }, { transform:'scale(.94)', offset:.5 }, { transform:'scale(1)' }], { duration:380, easing:'ease-out' });   // the icon "catches" the circle
+        o.remove();
+    }, dur + 80);
+}
+
 function openAiPanel(){
     if(typeof aiAssistantEnabled!=='undefined' && !aiAssistantEnabled){ showToast('HARFS Assistant is turned off in Settings','info',2400); return; }
     haptic([8]);
