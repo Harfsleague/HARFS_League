@@ -1708,7 +1708,7 @@ function miniMusicPlace(){
     const host = m.parentElement || document.body, hr = host.getBoundingClientRect(), nr = nav.getBoundingClientRect();
     if(miniPos === 'top'){
         // the dock hangs below the HARFS bubble; the CD sits to its right
-        const hd = document.getElementById('hero-logo-container'), hb = hd ? hd.getBoundingClientRect() : null;
+        const hd = document.getElementById('hero-logo-container'), hb = hd ? heroRect(hd) : null;
         const hv = (hb && hb.height) ? hb : { left: hr.left + hr.width / 2 - 100, right: hr.left + hr.width / 2 + 100, top: hr.top + 12, bottom: hr.top + 56, height: 44 };
         let dockTop = hv.bottom - hr.top + 10;
         // inside the Magazine the WEEKLY MAGAZINE bubble hangs right under HARFS: the dock goes under that bubble (it follows the bubble while it shrinks on scroll)

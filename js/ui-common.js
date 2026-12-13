@@ -48,6 +48,15 @@ function compressImage(base64,maxW,maxH,quality){
 // ============================================================
 let musicMuted = localStorage.getItem('music') === 'off';
 
+// Where the HARFS capsule really sits: ignores the press shrink (:active) and the lift while Federation is open,
+// so the Profile and CD bubbles beside it stay still.
+function heroRect(hd){
+    const r = hd.getBoundingClientRect(); if(!r.height) return r;
+    const w = hd.offsetWidth, h = hd.offsetHeight, ty = parseFloat((getComputedStyle(hd).translate || '').split(' ')[1]) || 0;
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2 - ty;
+    return { left:cx - w / 2, right:cx + w / 2, top:cy - h / 2, bottom:cy + h / 2, width:w, height:h };
+}
+
 function haptic(pattern=[10]){ /* vibrate removed — no-op */ }
 
 function toggleMusic(){

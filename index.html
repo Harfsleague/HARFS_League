@@ -1260,8 +1260,8 @@
                     <i class="fas fa-magnifying-glass"></i>
                     <input id="chat-search" type="search" dir="auto" placeholder="Search messages, names, files…" oninput="chatSearchInput(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();chatSearchStep(-1)}" autocomplete="off">
                     <span id="chat-search-n" dir="ltr"></span>
-                    <button type="button" class="cs-nav" onpointerdown="event.preventDefault()" onclick="chatSearchStep(-1)" aria-label="Previous match" disabled><i class="fas fa-chevron-up"></i></button>
-                    <button type="button" class="cs-nav" onpointerdown="event.preventDefault()" onclick="chatSearchStep(1)" aria-label="Next match" disabled><i class="fas fa-chevron-down"></i></button>
+                    <button type="button" class="cs-nav" onpointerdown="event.preventDefault()" onclick="chatSearchStep(-1)" aria-label="Previous match" disabled><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 8 5.5l5 5"/></svg></button>
+                    <button type="button" class="cs-nav" onpointerdown="event.preventDefault()" onclick="chatSearchStep(1)" aria-label="Next match" disabled><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5l5 5 5-5"/></svg></button>
                     <button type="button" onclick="chatToggleSearch()" aria-label="Close search"><i class="fas fa-xmark"></i></button>
                 </div>
                 <div class="chat-body">

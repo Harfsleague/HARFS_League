@@ -21,7 +21,7 @@ document.body.classList.toggle('beta-nav', betaNavOn);
 function betaNavPlace(){
     const b = document.getElementById('hero-prof'), hd = document.getElementById('hero-logo-container');
     if(!b || !hd || !betaNavOn) return;
-    const host = b.parentElement || document.body, hr = host.getBoundingClientRect(), hb = hd.getBoundingClientRect();
+    const host = b.parentElement || document.body, hr = host.getBoundingClientRect(), hb = heroRect(hd);
     const hv = (hb && hb.height) ? hb : { left: hr.left + hr.width / 2 - 100, top: hr.top + 12, height: 44 };
     const left = Math.max(8, hv.left - hr.left - 10 - 44);
     // while the bubble is tucked away its place changes instantly, so it always comes out of the HARFS capsule (never slides in from elsewhere)

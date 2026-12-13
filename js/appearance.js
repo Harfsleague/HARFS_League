@@ -1730,7 +1730,7 @@ function applyAppLanguage(){
             if(b.parentNode !== document.body){ b.classList.add('upd-float'); document.body.appendChild(b); void b.offsetWidth; }
             const on = scr.classList.contains('active') && !document.body.classList.contains('cards-open');
             if(on){
-                const r = cap.getBoundingClientRect(), size = 36;
+                const r = heroRect(cap), size = 36;
                 b.style.setProperty('--ux', Math.max(8, r.left - size - 10) + 'px');
                 b.style.setProperty('--uy', Math.max(6, r.top + (Math.min(r.height, 56) - size) / 2) + 'px');
                 b.style.zIndex = getComputedStyle(cap).zIndex === 'auto' ? '60' : getComputedStyle(cap).zIndex;

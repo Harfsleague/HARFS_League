@@ -509,15 +509,25 @@ function chatOnScroll(){
     if(chatIsNearBottom()){ b.hidden = true; chatEl('chat-jump-n').textContent = ''; chatMarkReadSoon(); }
     else b.hidden = false;
 }
+function chatScrollTo(el, center){
+    const s = chatEl('chat-scroll'); if(!s) return;
+    const r = el.getBoundingClientRect(), sr = s.getBoundingClientRect();
+    const top = s.scrollTop + (r.top - sr.top) - (center ? (s.clientHeight - r.height) / 2 : 0);
+    s.scrollTo({ top:Math.max(0, top), behavior: center ? 'smooth' : 'auto' });
+}
+// whatever the keyboard may have nudged around the chat goes back to its place
+function chatSettlePage(){
+    for(let p = chatEl('chat-scroll')?.parentElement; p; p = p.parentElement) if(p.scrollTop) p.scrollTop = 0;
+}
 function chatJumpTo(id){
     const n = chatNodes.get(id); if(!n) return;
-    n.hidden = false; n.scrollIntoView({ block:'center', behavior:'smooth' });
+    n.hidden = false; chatScrollTo(n, true);
     n.classList.add('flash'); setTimeout(()=>n.classList.remove('flash'), 1200);
 }
 // the first time the page opens: land on the first unread message (like Telegram), otherwise on the newest
 function chatScrollToNewOrBottom(){
     const div = Array.from(document.querySelectorAll('#chat-messages .chat-new')).find(x=>!x.hidden);
-    if(div){ requestAnimationFrame(()=>div.scrollIntoView({ block:'start' })); chatShowJump(0); const b = chatEl('chat-jump'); if(b) b.hidden = false; }
+    if(div){ requestAnimationFrame(()=>chatScrollTo(div, false)); chatShowJump(0); const b = chatEl('chat-jump'); if(b) b.hidden = false; }
     else chatScrollBottom(false);
 }
 
@@ -821,8 +831,9 @@ async function chatDelete(id){
 function chatToggleSearch(){
     const bar = chatEl('chat-searchbar'); if(!bar) return;
     clearTimeout(bar._t);
-    if(bar.hidden || bar.classList.contains('leaving')){ bar.classList.remove('leaving'); bar.hidden = false; chatEl('chat-search').focus(); return; }
+    if(bar.hidden || bar.classList.contains('leaving')){ bar.classList.remove('leaving'); bar.hidden = false; chatEl('chat-search').focus({ preventScroll:true }); requestAnimationFrame(chatSettlePage); return; }
     bar.classList.add('leaving');
+    chatEl('chat-search').blur(); setTimeout(chatSettlePage, 300);
     bar._t = setTimeout(()=>{ bar.hidden = true; bar.classList.remove('leaving'); }, 220);
     chatEl('chat-search').value = ''; chatSearch = ''; chatRender();
 }
