@@ -208,14 +208,34 @@ function renderAdminHistory(h){
 let seasonOptions=[{value:'current',label:'Current Season'}]; // built from archive
 let currentSeasonIdx=0; // index into seasonOptions
 
+// the pill names the season being played ("Season 5") and shows a small live dot beside it
+function seasonCurrentNo(){
+    const f = (typeof flowCur==='function') ? flowCur() : null;
+    if(f && f.seasonId) return f.seasonId;
+    return (archivedSeasons||[]).reduce((m,s)=>Math.max(m, Number(s.seasonId)||0), 0) + 1;
+}
+function seasonCurrentLabel(){
+    const l = (typeof getAppLanguage==='function') ? getAppLanguage() : 'en';
+    return `${({ fa:'فصل', es:'Temporada' })[l] || 'Season'} ${seasonCurrentNo()}`;
+}
+function seasonPillLive(){
+    const pill = document.getElementById('season-pill-display'), opt = seasonOptions[currentSeasonIdx];
+    if(pill) pill.classList.toggle('is-live', !window.seasonAllTime && !!opt && opt.value==='current');
+}
+function seasonPillRefresh(){
+    const lbl = document.getElementById('season-pill-label'), opt = seasonOptions[currentSeasonIdx];
+    if(lbl && !seasonPillTyping && !window.seasonAllTime && opt && opt.value==='current') lbl.textContent = seasonCurrentLabel();
+    seasonPillLive();
+}
 function syncSeasonPill(){
     const opt=seasonOptions[currentSeasonIdx];
     const lbl=document.getElementById('season-pill-label');
     if(lbl && !seasonPillTyping){
         if(window.seasonAllTime) lbl.textContent=seasonT('season_alltime','All Time');
-        else if(opt && opt.value==='current') lbl.textContent=seasonT('season_current','Current Season');
-        else lbl.textContent=opt?opt.label:seasonT('season_current','Current Season');
+        else if(opt && opt.value==='current') lbl.textContent=seasonCurrentLabel();
+        else lbl.textContent=opt?opt.label:seasonCurrentLabel();
     }
+    seasonPillLive();
     const prevBtn=document.getElementById('season-prev-btn');
     const nextBtn=document.getElementById('season-next-btn');
     if(prevBtn)prevBtn.style.opacity=currentSeasonIdx===0?'0.3':'1';
@@ -268,7 +288,7 @@ function renderArchiveDropdownOptions(){
     if(!sel) return;
     sel.innerHTML='<option value="current">Current Season</option>';
     // Build seasonOptions for pill nav (current first, then archived newest→oldest)
-    seasonOptions=[{value:'current',label:'Current Season'}];
+    seasonOptions=[{value:'current',label:seasonCurrentLabel()}];
     [...(archivedSeasons||[])].reverse().forEach(s=>{
         sel.innerHTML+=`<option value="${s.seasonId}">Season ${s.seasonId}</option>`;
         seasonOptions.push({value:String(s.seasonId),label:`Season ${s.seasonId}`});
@@ -382,6 +402,7 @@ function seasonSelectedData(){
 }
 function seasonLeaveAllTime(){
     window.seasonAllTime = false; seasonMorphTok++;
+    setTimeout(seasonPillLive, 0);
     clearInterval(seasonTypeTimer); seasonPillTyping = false;
     document.body.classList.remove('season-alltime');
 }
@@ -450,6 +471,7 @@ function seasonToggleAllTime(){
     haptic([14,40,14]);
     if(!window.seasonAllTime){
         window.seasonAllTime = true;
+        seasonPillLive();
         document.body.classList.add('season-alltime');
         seasonMorphTable(seasonAllTimeData(), matchHistory);
         seasonTypePill(seasonT('season_alltime','All Time'));
@@ -458,7 +480,7 @@ function seasonToggleAllTime(){
         seasonLeaveAllTime();
         seasonMorphTable(back.data, back.form);
         const opt = seasonOptions[currentSeasonIdx];
-        seasonTypePill(opt && opt.value!=='current' ? opt.label : seasonT('season_current','Current Season'));
+        seasonTypePill(opt && opt.value!=='current' ? opt.label : seasonCurrentLabel());
     }
 }
 

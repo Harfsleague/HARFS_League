@@ -653,6 +653,7 @@ function renderFlowSchedule(){
 }
 
 function renderFlowViews(){
+    if(typeof seasonPillRefresh==='function') seasonPillRefresh();
     renderFlowAdmin();
     if(typeof renderCardsAdmin==='function') renderCardsAdmin();
     renderFlowSchedule();

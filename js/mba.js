@@ -632,8 +632,8 @@ function mbaPendingInfo(){
 function mbaBuildOptions(){
     const opts = [];
     const pend = mbaPendingInfo();
-    if(pend) opts.push({ value:'pending', label:`Edition ${pend.edition} — Draw pending`, scope:'pending', edition:pend.edition, pend });
-    if(mbaData.current) opts.push({ value:'current', label:`Edition ${mbaData.current.edition} — In progress`, scope:'current', edition:mbaData.current.edition });
+    if(pend) opts.push({ value:'pending', label:`Edition ${pend.edition}`, scope:'pending', edition:pend.edition, pend });
+    if(mbaData.current) opts.push({ value:'current', label:`Edition ${mbaData.current.edition}`, scope:'current', edition:mbaData.current.edition });
     [...mbaData.completed].reverse().forEach(r=>opts.push({ value:'ed:'+r.edition, label:`Edition ${r.edition}`, scope:'completed', edition:r.edition }));
     return opts;
 }
@@ -648,6 +648,9 @@ function syncMbaPill(){
     const { opts, idx, opt } = mbaSelected();
     const lbl = document.getElementById('mba-pill-label');
     if(lbl) lbl.textContent = opt ? opt.label : 'No tournaments yet';
+    // live dot: the CUP edition that belongs to the season being played
+    const pill = document.getElementById('mba-pill-display'), f = (typeof flowCur==='function') ? flowCur() : null;
+    if(pill) pill.classList.toggle('is-live', !!opt && (opt.scope==='current' || opt.scope==='pending' || (!!f && f.cupEdition!=null && opt.edition===f.cupEdition)));
     const prev = document.getElementById('mba-prev-btn'), next = document.getElementById('mba-next-btn');
     if(prev) prev.style.opacity = (idx<=0) ? '0.3' : '1';
     if(next) next.style.opacity = (idx>=opts.length-1) ? '0.3' : '1';

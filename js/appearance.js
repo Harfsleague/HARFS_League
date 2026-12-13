@@ -1576,7 +1576,7 @@ function applyAppLanguage(){
         if(pillLbl && window.seasonAllTime){
             pillLbl.textContent = harfsT('season_alltime');
         } else if(pillLbl && (typeof currentSeasonIdx === 'undefined' || currentSeasonIdx === 0)){
-            pillLbl.textContent = harfsT('season_current');
+            pillLbl.textContent = (typeof seasonCurrentLabel==='function') ? seasonCurrentLabel() : harfsT('season_current');
         }
         const histTitle = document.getElementById('season-history-title');
         if(histTitle) histTitle.innerHTML = `<i class="fas fa-history"></i> ${harfsT('match_history')}`;
@@ -1711,4 +1711,40 @@ function applyAppLanguage(){
     const sync = () => { const cs = getComputedStyle(document.body); document.body.classList.toggle('light-primary', (bright(cs.getPropertyValue('--primary')) + bright(cs.getPropertyValue('--accent'))) / 2 > 165); };
     new MutationObserver(sync).observe(document.body, { attributes:true, attributeFilter:['data-palette','style'] });
     sync(); window.addEventListener('load', sync);
+})();
+
+// Previous theme: on Profile the update-check bubble slides out of the HARFS capsule and sits at its left.
+(function harfsUpdFloat(){
+    const init = () => {
+        const b = document.getElementById('settings-update-btn'), scr = document.getElementById('settings-screen'), cap = document.getElementById('hero-logo-container');
+        if(!b || !scr || !cap) return;
+        const home = b.parentNode, after = b.nextSibling;
+        let raf = 0;
+        const place = () => {
+            raf = 0;
+            const old = !document.body.classList.contains('beta-nav');
+            if(!old){
+                if(b.parentNode !== home){ b.classList.remove('upd-float','show'); home.insertBefore(b, after); }
+                return;
+            }
+            if(b.parentNode !== document.body){ b.classList.add('upd-float'); document.body.appendChild(b); void b.offsetWidth; }
+            const on = scr.classList.contains('active') && !document.body.classList.contains('cards-open');
+            if(on){
+                const r = cap.getBoundingClientRect(), size = 36;
+                b.style.setProperty('--ux', Math.max(8, r.left - size - 10) + 'px');
+                b.style.setProperty('--uy', Math.max(6, r.top + (Math.min(r.height, 56) - size) / 2) + 'px');
+                b.style.zIndex = getComputedStyle(cap).zIndex === 'auto' ? '60' : getComputedStyle(cap).zIndex;
+            }
+            b.classList.toggle('show', on);
+        };
+        const queue = () => { if(!raf) raf = requestAnimationFrame(place); };
+        const mo = new MutationObserver(queue);
+        mo.observe(scr, { attributes:true, attributeFilter:['class'] });
+        mo.observe(document.body, { attributes:true, attributeFilter:['class'] });
+        if(window.ResizeObserver) new ResizeObserver(queue).observe(cap);
+        cap.addEventListener('transitionend', queue);
+        window.addEventListener('resize', queue);
+        queue();
+    };
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

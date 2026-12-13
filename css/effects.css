@@ -5504,3 +5504,25 @@ body.perf-no-anim .react-picker.in, body.perf-no-anim .react-picker.in button, b
 #team-panel-overlay .team-modal{ isolation:isolate; }
 #team-panel-overlay .team-modal .profile-body{ padding-left:0; padding-right:0; padding-bottom:0; border-radius:0 0 28px 28px; }
 #team-panel-overlay .team-modal .team-panel-scroll{ padding:2px 18px 20px; border-radius:0 0 28px 28px; }
+
+/* v209 — chat search: matches are outlined, arrows walk through them */
+.chat-searchbar #chat-search-n{ white-space:nowrap; font-variant-numeric:tabular-nums; }
+.chat-searchbar .cs-nav{ width:26px; height:26px; flex:none; border-radius:50%; background:rgba(255,255,255,.08); color:#e2e8f0; }
+.chat-searchbar .cs-nav:active{ transform:scale(.88); }
+.chat-searchbar .cs-nav:disabled{ opacity:.35; }
+#chat-messages .chat-item.is-hit .chat-bubble{ outline:1px solid color-mix(in srgb,var(--primary) 55%,transparent); outline-offset:2px; }
+#chat-messages .chat-item.is-cur .chat-bubble{ outline:2px solid #fbbf24; outline-offset:2px; }
+/* v209 — live dot in the Season and CUP pills */
+.season-nav-pill .live-dot{ display:none; }
+.season-nav-pill.is-live .live-dot{ display:inline-block; flex:none; width:7px; height:7px; border-radius:50%; background:#22c55e; animation:liveDot 1.8s ease-in-out infinite; }
+@keyframes liveDot{ 0%,100%{ opacity:.35; box-shadow:0 0 2px 0 rgba(34,197,94,.4); } 50%{ opacity:1; box-shadow:0 0 8px 2px rgba(34,197,94,.75); } }
+body.perf-no-anim .season-nav-pill .live-dot, body.lite-mode .season-nav-pill .live-dot{ animation:none; }
+@media (prefers-reduced-motion:reduce){ .season-nav-pill .live-dot{ animation:none !important; } }
+/* v209 — previous theme: update bubble at the left of the HARFS capsule (Profile only) */
+body #settings-update-btn.pf-upd-top.upd-float{ position:fixed !important; left:var(--ux,8px) !important; top:var(--uy,10px) !important; right:auto !important; width:36px; height:36px; margin:0;
+    opacity:0; visibility:hidden; pointer-events:none; translate:26px 0; scale:.35;
+    transition:opacity .3s ease, translate .5s cubic-bezier(.22,1,.36,1), scale .5s cubic-bezier(.22,1.3,.36,1), visibility 0s .5s; }
+body #settings-update-btn.pf-upd-top.upd-float.show{ opacity:1; visibility:visible; pointer-events:auto; translate:0 0; scale:1;
+    transition:opacity .35s ease .08s, translate .55s cubic-bezier(.22,1,.36,1) .08s, scale .55s cubic-bezier(.22,1.3,.36,1) .08s, visibility 0s; }
+body #settings-update-btn.pf-upd-top.upd-float[data-state="ready"] .pf-upd-lbl{ left:50%; top:calc(100% + 6px); translate:-50% 0; width:max-content; max-width:80px; white-space:normal; text-align:center; }
+body.perf-no-anim #settings-update-btn.upd-float{ transition:none !important; }

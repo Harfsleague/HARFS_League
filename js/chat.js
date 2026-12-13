@@ -443,7 +443,7 @@ function chatRender(){
     const empty = box.querySelector('.chat-empty'); if(empty) empty.remove();
     const ids = new Set(chatMsgs.map(m=>m.id));
     for(const [id,node] of chatNodes){ if(!ids.has(id)){ node.remove(); chatNodes.delete(id); if(chatPopFor === id) chatClosePop(); } }
-    const q = chatSearch.trim().toLowerCase(); let hits = 0, divider = false;
+    const q = chatSearch.trim().toLowerCase(); const found = []; let divider = false;
     let prev = null;
     chatMsgs.forEach((m,i)=>{
         let node = chatNodes.get(m.id);
@@ -474,11 +474,11 @@ function chatRender(){
         if(node.dataset.rx !== sig){ node.dataset.rx = sig; rx.innerHTML = chatReactsHtml(m.id); }
         rx.hidden = !rx.innerHTML;
         // search
-        const hit = !q || (m.x || '').toLowerCase().includes(q) || (TEAM_DISPLAY_NAMES[m.t] || m.t).toLowerCase().includes(q) || (m.mn || '').toLowerCase().includes(q);
-        node.hidden = !hit; if(q && hit) hits++;
+        const hit = !!q && ((m.x || '').toLowerCase().includes(q) || (TEAM_DISPLAY_NAMES[m.t] || m.t).toLowerCase().includes(q) || (m.mn || '').toLowerCase().includes(q));
+        node.hidden = false; node.classList.toggle('is-hit', hit); if(hit) found.push(m.id);
         prev = node;
     });
-    const sn = chatEl('chat-search-n'); if(sn) sn.textContent = q ? `${hits}` : '';
+    chatSearchSync(q, found);
     chatRenderedOnce = true;
     chatTicksSync();
     chatUpdateSub();
@@ -827,6 +827,29 @@ function chatToggleSearch(){
     chatEl('chat-search').value = ''; chatSearch = ''; chatRender();
 }
 function chatSearchInput(v){ chatSearch = v || ''; chatRender(); }
+// matches: "3 / 12" with arrows. Up = older, down = newer; it starts on the newest one.
+let chatHits = [], chatHitId = null, chatHitQ = '', chatHitTimer = 0;
+function chatSearchSync(q, found){
+    const fresh = q !== chatHitQ;
+    chatHitQ = q; chatHits = found;
+    if(fresh || !found.includes(chatHitId)) chatHitId = found.length ? found[found.length - 1] : null;
+    chatSearchPaint();
+    if(fresh){ clearTimeout(chatHitTimer); if(chatHitId) chatHitTimer = setTimeout(()=>chatJumpTo(chatHitId), 260); }
+}
+function chatSearchPaint(){
+    const i = chatHits.indexOf(chatHitId), n = chatEl('chat-search-n');
+    if(n) n.textContent = chatHitQ ? (chatHits.length ? `${i + 1} / ${chatHits.length}` : '0') : '';
+    document.querySelectorAll('#chat-messages .chat-item.is-cur').forEach(el=>el.classList.remove('is-cur'));
+    const cur = chatHitId && chatNodes.get(chatHitId); if(cur) cur.classList.add('is-cur');
+    document.querySelectorAll('#chat-searchbar .cs-nav').forEach(b=>{ b.disabled = chatHits.length < 2; });
+}
+function chatSearchStep(dir){
+    if(!chatHits.length) return;
+    haptic([6]);
+    const i = chatHits.indexOf(chatHitId);
+    chatHitId = chatHits[(i + dir + chatHits.length) % chatHits.length];
+    chatSearchPaint(); chatJumpTo(chatHitId);
+}
 
 // ---------------- emoji panel (composer) ----------------
 // every emoji (Unicode list), one string per category
