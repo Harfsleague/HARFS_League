@@ -283,6 +283,19 @@ function toggleReactionPicker(id){
     refreshReactionRow(id);
 }
 
+// the emoji I just added appears with a soft pop (only that chip, only once)
+let reactPop = null;
+function reactPopMark(id, emoji){ reactPop = { id:String(id), emoji, t:Date.now() }; }
+(function reactPopInit(){
+    const run = () => {
+        if(!reactPop) return;
+        if(Date.now() - reactPop.t > 4000){ reactPop = null; return; }
+        const el = document.querySelector(`.react-chip[data-react-id="${CSS.escape(reactPop.id)}"][data-react-emoji="${reactPop.emoji}"]`);
+        if(el && !el.classList.contains('react-in')){ el.classList.add('react-in'); reactPop = null; }
+    };
+    if(document.body) new MutationObserver(run).observe(document.body, { childList:true, subtree:true });
+    else document.addEventListener('DOMContentLoaded', () => new MutationObserver(run).observe(document.body, { childList:true, subtree:true }));
+})();
 async function reactToMoment(id, emoji){
     if(!loggedInTeam || !harfsSessionToken){ showToast('Log in to react','info',2000); return; }
     const before = { ...(momentReactions[id] || {}) };
@@ -291,6 +304,7 @@ async function reactToMoment(id, emoji){
     if(next === null) delete optimistic[loggedInTeam]; else optimistic[loggedInTeam] = next;
     if(Object.keys(optimistic).length) momentReactions[id] = optimistic; else delete momentReactions[id];
     reactOwnSet(id, next);                 // remember my choice until GitHub has caught up
+    if(next !== null) reactPopMark(id, next);
     reactionPickerFor = null;
     haptic([8]);
     refreshReactionRow(id);

@@ -5373,7 +5373,7 @@ html.hm-dock-t body.mag-nav-away #magazine-body > :first-child{ margin-top:60px;
     -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor;
     mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0); }
 
-.mpr-quote{ display:block; font-family:'HarfsNastaliq',var(--magazine-font-family,'Segoe UI',Tahoma,sans-serif); font-weight:400; font-size:1.18rem; line-height:2.5; color:#f8fafc; }
+.mpr-quote{ display:block; font-family:'HarfsNastaliq',var(--magazine-font-family,'Segoe UI',Tahoma,sans-serif); font-weight:400; font-size:1.05rem; line-height:2.5; color:#f8fafc; }
 .mpr-quote-by{ display:block; margin-top:2px; text-align:left; direction:rtl; font-family:var(--magazine-font-family,'Segoe UI',Tahoma,sans-serif); font-size:.7rem; font-weight:700; line-height:1.6; color:#94a3b8; }
 /* CD without a cover shows this picture */
 :root{ --cd-default:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCACwALADASIAAhEBAxEB/8QAHAABAQADAQEBAQAAAAAAAAAAAAECBgcFBAMI/8QASBAAAQMDAQUDBggLBwUAAAAAAQACAwQFEQYHEiExYUFRcRMUIjKRoRVCgZKxwdHSFyMkJTNSU2JjgpMWJjRDVHWEVXKUwuH/xAAaAQEBAQEBAQEAAAAAAAAAAAAAAQMCBAUG/8QAMREAAgECAgcFCAMAAAAAAAAAAAECAxEEIQUGEiIxQVGBkaGx4RUjMjNCccHwYdHx/9oADAMBAAIRAxEAPwD+ckRYoQuUyoiFLlMqIgLlMqIgLlVYogLlEwmEIMplMKIUuUyoiCxcplREBcplREBkoor2oQqxVUQIIiIUIiIAiIgCqBVCBF9NptVVfbpS2uhaHVNVIImZ5NzzcegGSegW87YNnFJoert1VZ3SS2uqgZC97zktqWNw/PR/rgdnpDsVsRtcDnqhRFCkREQoREQBERAFQoqOaAqxWSxQiCIiFCIiAIioQFUccIV7GkdOO1VfYaAlzKZoM1VIPiRN9b5TwA6lCcMzcdn1BDpewy6qrm4qKtpjpAebYu1w/wC4jHgOq2a132l2kWWu07WuDDO3Mb3cTFIPUePA8+hK0XaNqVlfWi30eGUlOAxjGcmgcAB0AWvabvUtju0FWxxw1w3h3haJpZHncZS30fBWUlTbqyeirIjFU08jopYzza9pwQvyC6ntcsEd3t9Hrm2s3o5GMp7hudjsYjlPiPQJ7w3vXLMriSs7G0JbSuCoqih2RERAEREAVHNRUICrFUqIRBEVwhSIrhMIAFUUKEI4gAkngF1JlG3ZzoNhnAZeLu0TTA+tEz4kfyA5PV3ReDss0rFfr4+53FgNptAE84dylk5sj9o3j0HVfJtF1S/U1/mmDiYmOIbx59V3HJbRnN3ewjWXvMr3PcclxySsSFAVea4NDq+yHUtJVwVWlr1mahrYnQOYT6zXDiB15EdQFz7Vmm6nSGoq2yVZ330z/QlxwmjIyyQeLSD45HYvittdLbq6KqhcWvY4Oyux6ssUO1HSVFfKWaOK62yMtlw3e8rBzIOOOWn0h0Ll22nC75GUItVVCP1eZxPKq9yTRFzbnyUlLMB3PLT7wvjm03eKcZdQTOHfHh/0FeeNanLhJH0qujsVS+OnJdjPPUwspIpYDuzRSxkdj2Fv0rAPaeRB8FqeIuEwmUQDCDmmVUAUwqogCqxDgXiNvpPPANHFx8BzW22fZNrq+wec02m6yno8bxq7hu0kAHfvylvDwygNTymVvTtnmmbMT/abaRZYpG8XUljhfcZs/q7w3YwflKfD2zKx5Fq0ddtQzDlUX+v8lFnv8hABw6FyCxosYdPM2CFrpZXHAjjaXOJ6AcVutn2L69vMcc3wBJbaaUhrJ7rK2ja4nlgSEOd4AFZ1G2fVkUTqexG16WpXDHkrHQx0xx1kwXnx3l7ezSkqpW1uv9SVlVWugDoaGWsldK50mPTkBcT6o9EdSe5VJt2JKSirs6fFsmFl0LBp+G6RQHc36uogZvulld67hy4dgz2ALmNdswsNr3jJUV1U4Zy58gaD8jR9a0W+6puVyvE9dDXVdPvu4CKZzOHyFfiNVX3dDX3WpmaOyV2/9K02o8DHZm95cz17vbaChjIpqSMdgJ4n3rVpPXdwwvrnvFXUgiUsPgML4s5OVxJp8DunGSW8CuibItZGx3QUkz/xUpA49i52sopHwTNlYSHNOQQpF2dyzjtRsf14dN2e6tjd57b2STN32w1LWh2M44HtC+Ku2UNI3m29jgeTqaYj3FaTpG8xay0syme4OrqUb0YPMkDiPlHvAX7W++1dAR5rW1EOOQjlLfdyX5nF6uY5zlUwM7x6dPH8HthrpisI1CtFtLmvz/p6Fds4MILS+ugHdLHvNWu1mzWOfPoW6oP70e6foW60O0i+U4DX1UdQ3unjB94wV68O0CirRi5WOml73wkZ9hH1r5FT2vgsqtN/v3sfYw+u+CxCtVSf3Sf73nFq3ZWG5/Ncg608xPuz9S8Gr2ethJAlrID3Sx5H1L+kY7nouv4b9TQPPY8OAH0hfSzTVsuLfzdfIJs/FcWu+g59ykdZK1L50Wvun6n0aeL0Pivoj2ZeR/KcuiK0foaunk6OBb9q+KbS14hJ/JPKD+G8H/6v6prtnExyXUFDVZ7QA0+8BeBXbOYos79sq4OsZLh9YXvoa0U58TR6I0XV+CTj2p+eZx87LrVZT/e7aFpy1PHr0lvL7jUtPdux4aD4uUFz2T2H/Bae1FqucD9JdattFTk9/k4suI6ErQA0N5AAdwVX64/EG+u20agoWGLTFt0/pOIt3c2i3sbNjrM/eeT1yFqF5vt31HUGovV1r7nL+vV1D5ceG8cD5F8OEwhSAAcAMKohOBlCHoadsNTqi+0dnpDuyVL8GQjhEwcXPPQAEroe1O+0ttoaXTFoHk6KjjbCwA/FHf1JyT1K+zQtug0DombVFe3duV1ixTtPOKn7PAvPHwDVyu6XGW6V01VK4udI4nitFuxvzMZb8rckfIOKIizNgiiIUqqxVCA97RWoptO32mnD3CIvAeAexbztGuNbpyvpbrSQwVNoujS9h4tMcoGXsyO/IcOHae5cndnhhdY0NV02vdLVmjbnK1k7mh9HM7/Klb6jvDsPQlb0qkllF5nnqbklNcOZ4tFtDonYE8dTTE9o9Nvu4+5bBQamoq4Dzesgmd+rvYd7Oa5LU009FVTUlVE6Koge6KWN3Nr2nBHtC/ItGcr0Q0hVjk8zmrg6Fb44J+fedybcgMZLm+9fRHcWOPEsJ68CuJ0l6udDjzeunY0fFLt5vsOV7FLry4RYFTBBUDvbljvrHuXM1ga699SXdbyseCehafGlJx8fM7XR6nuVDjzavq4gOwSEt9h4L3KTaffKUjyrqWqb/Ej3T7W4+hcTodfW2TAl84pD+83eb7R9i9+jv9PWj8mrIJ+gcCfZzXza+quisVnFWfY/6fiZqhpOh8mrddq8M0ciUyii1PuFyqoqgItk2eaUGr9SRUtRkW6mHnFa8fsgfU8XHDfb3LWXEjkCSewLrMW5s40L5q4Bt3uH46pPa0keiz+UH2krqKuzmctlHl7W9ZfDV1fb6bdFLBhoDBhowMAAdwHBc8CzlldNK6R5Jc4kklYJJ3YhHZVgorhFydkREQBFcJhAF6Fhu0tkutPWxHBjcCR3heeEPJVO2Zy1dWZ0fata6e70tFra2tHk6sNgr2t+LLjDHnxA3T1A71zgLomzK9U1ZT1ml7qd+jrmGPdPZntHUHBHUBaTfbNU6eu9VaqrjLTP3d7skbza4dCMFdTz3kZ0nbcfI+FMJlFwakwgaM57R2q5TtQpVislihEVCcKqEZQG+7IdHSX+8vvM8Bfb7WQ7iMiSfmxvXHrH+XvWe0SgvV1vD3MpJ5Y2cG7rSV49g2m6u0vamWqz3ZtJRsc54jFNE7LnHJJJaST49F9B2u62Li515jJPaaOE/wDqu4tWszKcZOV0eCdM3pgybXWf0ivydZLo3gbdVjxid9i2b8MeuP8ArEJ/4MH3F+b9r2tpDl11pz/wYPupuF95/BrXwXcO2hqv6R+xYOoatnrUs48YytkG1bWHbcaU+NDD91R21LVb/XrKJ3jQQ/dTdHvOiNb8zqTypp/6ZWLqaoBx5vN8wrZxtR1SOVVQf+BD91YfhM1MXbxmtxP+3xfYlo9Rep0Xf6GuebVH+nm+YU82nx+gm+YVtLdq+qWjAmtuP9vi+xUbV9UAevaneNvj+xLR6i9Tou/0NUFPP+wl+YU8hN+xk+aVtg2samHDds2O74NjVO1jUjsb0NkdjvtrEtHqL1Oi7/Q120w10VwglpoZRI1wIIaV1HaVpaS96Vp9SQQu89t0QFUAOL4Cef8AITnwJ7lprdqeoWv32w2cO7xQtH1r0INt+radhjDLM+NzSxzH0WWuaRggje4ghW8UrHLjNyTNBBQpwJJDWtBJO60cB0HRCszYioUVCFKsVksUIipzURClwnBREBeCKIgLhMKIgKiiIC4TCiIC4TCiICooiAuERRAFRzUVCAqxWSxQiCIiFCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAqFFQgCiqqEMUWSIUxRZIgMUWSIDFFkiAxRVVAYoskQGKLJEBiiyRAYoskQGKo5oiA/9k=); }
@@ -5384,7 +5384,7 @@ body.cd-flipped .cd-disc::before, body.cd-flipped .isl-cd .cd-disc::before{ back
 .tp-sp{ position:absolute; width:var(--ss,6px); height:var(--ss,6px); background:#fff; opacity:0; pointer-events:none; clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%); filter:drop-shadow(0 0 2px var(--gc)); animation:tpSp 2.6s ease-in-out infinite; }
 @keyframes tpSp{ 0%,100%{ opacity:0; transform:scale(.2) rotate(0deg); } 50%{ opacity:1; transform:scale(1) rotate(45deg); } }
 .tp-sp:nth-child(1){ left:-5px; top:-3px; } .tp-sp:nth-child(2){ right:-5px; top:2px; animation-delay:.9s; } .tp-sp:nth-child(3){ left:50%; bottom:-5px; animation-delay:1.7s; } .tp-sp:nth-child(4){ right:-2px; top:-7px; animation-delay:.4s; --ss:4px; }
-.tp-gl-bronze{ --gc:#d97745; --gr:4px; animation-duration:3.4s; }
+.tp-gl-bronze{ --gc:#cd7f32; --gr:9px; animation-duration:3s; }
 .tp-gl-silver{ --gc:#e2e8f0; --gr:6px; }
 .tp-gl-rare{ --gc:#facc15; --gr:8px; }
 .tp-gl-epic{ --gc:#fcd34d; --gr:13px; animation-duration:2.2s; }
@@ -5412,3 +5412,38 @@ body.perf-no-anim .tp-sp, body.lite-mode .tp-sp{ display:none; }
 /* Trophy Cabinet glow: a bit bigger sparkles, picture icons keep their size */
 .tp-gl-cab{ --ss:7px; }
 .tp-gl-cab .hof-ico{ display:block; }
+
+/* v205 — soft pop for the emoji reaction you just added (chat + Moments); chips no longer re-pop on every redraw */
+.chat-reacts .react-chip{ animation:none; }
+@keyframes reactIn{ 0%{ opacity:0; transform:translateY(12px) scale(.35); } 55%{ opacity:1; transform:translateY(-3px) scale(1.14); } 100%{ opacity:1; transform:none; } }
+@keyframes reactEmoji{ 0%{ transform:rotate(-16deg) scale(.6); filter:drop-shadow(0 0 0 rgba(255,214,102,0)); } 50%{ transform:rotate(9deg) scale(1.28); filter:drop-shadow(0 0 9px rgba(255,214,102,.8)); } 100%{ transform:none; filter:drop-shadow(0 0 0 rgba(255,214,102,0)); } }
+.react-chip.react-in, .chat-reacts .react-chip.react-in{ animation:reactIn .65s cubic-bezier(.22,1.2,.36,1) both; }
+.react-chip.react-in .react-emoji{ display:inline-block; animation:reactEmoji .8s ease-out both; }
+/* connection notices (Wi-Fi sign) */
+.toast.netoff .toast-icon-bubble, .toast.neton .toast-icon-bubble{ background:none; box-shadow:none; width:34px; }
+.toast .net-ic{ width:30px; height:23px; display:block; }
+.toast.netoff .net-ic{ color:#fca5a5; }
+.toast.neton .net-ic{ color:#4ade80; }
+.toast.netoff .toast-label{ color:#fca5a5; }
+.toast.neton .toast-label{ color:#4ade80; }
+body.perf-no-anim .react-chip.react-in, body.perf-no-anim .react-chip.react-in .react-emoji, body.lite-mode .react-chip.react-in, body.lite-mode .react-chip.react-in .react-emoji{ animation:none; }
+
+/* v205 — Liquid Glass friendly honours glow: only opacity/transform animate (no animated filters or masks inside the glass panels) */
+.tp-gl{ animation:none !important; filter:drop-shadow(0 0 3px var(--gc)); }
+.tp-gl::after{ content:''; position:absolute; inset:-40%; border-radius:50%; z-index:-1; pointer-events:none;
+    background:radial-gradient(circle,color-mix(in srgb,var(--gc) 72%,transparent) 0,transparent 62%); opacity:.3; transform:scale(.8); animation:tpHalo 2.8s ease-in-out infinite; }
+@keyframes tpHalo{ 0%,100%{ opacity:.25; transform:scale(.8); } 50%{ opacity:.9; transform:scale(1.15); } }
+.tp-gl-bronze::after{ inset:-48%; animation-duration:3.2s; }
+.tp-gl-epic::after{ inset:-62%; animation-duration:2.3s; }
+.tp-gl-epic::before{ content:''; position:absolute; inset:auto; left:50%; top:50%; width:190%; height:2px; margin:-1px 0 0 -95%; border-radius:2px; z-index:-1; pointer-events:none; opacity:.85;
+    background:linear-gradient(90deg,transparent,var(--gc) 50%,transparent); -webkit-mask:none; mask:none; animation:tpRay2 6s linear infinite; }
+@keyframes tpRay2{ to{ transform:rotate(180deg); } }
+body.perf-no-anim .tp-gl::after, body.lite-mode .tp-gl::after{ animation:none; }
+@media (prefers-reduced-motion:reduce){ .tp-gl::after{ animation:none; } }
+/* Team panel under Liquid Glass: a mask on the scroller makes the glass layers flicker, so the soft top fade is an overlay there */
+body.hg-on #team-panel-overlay .team-panel-scroll{ -webkit-mask-image:none; mask-image:none; }
+body.hg-on #team-panel-overlay .team-panel-scroll::before{ content:''; position:sticky; top:0; display:block; flex:0 0 auto; height:0; margin-bottom:-2px; z-index:6; pointer-events:none; }
+body.hg-on #team-panel-overlay .team-panel-scroll::before{ height:calc(var(--tpfade,0px) * .8); margin-bottom:calc(var(--tpfade,0px) * -.8); background:linear-gradient(180deg,rgba(8,13,28,.92),rgba(8,13,28,0)); }
+/* Settings, previous theme: the update button stays clear of the profile card and its "Tap to update" label no longer runs over the title */
+body:not(.beta-nav) #settings-update-btn.pf-upd-top{ top:8px; width:34px; height:34px; }
+#settings-update-btn.pf-upd-top[data-state="ready"] .pf-upd-lbl{ white-space:normal; width:56px; line-height:1.15; font-size:.56rem; }

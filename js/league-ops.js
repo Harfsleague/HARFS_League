@@ -82,7 +82,7 @@ function teamPanelScrollTop(){
 // Trophy Cabinet: every honour glows in its own colour — the more valuable, the stronger and more detailed (League and CUP the most)
 const CABINET_GLOW = { gold:['epic','#fcd34d'], cup:['epic','#e2e8f0'], super:['rare','#cbd5e1'], silver:['silver','#e2e8f0'], bronze:['bronze','#d97745'] };
 function cabinetGlow(m){
-    const g = CABINET_GLOW[m.key] || ['silver', '#e2e8f0'], sparks = { bronze:1, silver:2, rare:3, epic:4 }[g[0]];
+    const g = CABINET_GLOW[m.key] || ['silver', '#e2e8f0'], sparks = { bronze:2, silver:2, rare:3, epic:4 }[g[0]];
     return `<span class="tp-gl tp-gl-${g[0]} tp-gl-cab" style="--gc:${g[1]}">${m.icon}${'<i class="tp-sp"></i>'.repeat(sparks)}</span>`;
 }
 function openTeamPanel(team){

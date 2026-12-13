@@ -155,14 +155,14 @@ function applyNetworkState(){
     if(!online){
         capsule.classList.add('sync-offline');  // permanent glow while offline
         capsule.title = 'Offline — showing cached data';
-        _notifyWhenCapsuleReady('You are offline', 'info', 3200, false);
+        _notifyWhenCapsuleReady('You are offline', 'netoff', 3200, false);
         return;
     }
 
     capsule.title = '';
     if(isFirstCheck) return;                    // app opened while online → stay silent
     capsule.classList.add('sync-synced');       // brief green glow
-    _notifyWhenCapsuleReady('Back online', 'success', 2600, true);
+    _notifyWhenCapsuleReady('Back online', 'neton', 2600, true);
     _netFadeTimer = setTimeout(()=>capsule.classList.remove('sync-synced'), 2200);
 }
 

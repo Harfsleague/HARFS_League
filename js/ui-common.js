@@ -89,12 +89,15 @@ const TOAST_META = {
     play:    { icon:'fa-play',           label:'Info' },   // "Music on"
     pause:   { icon:'fa-pause',          label:'Info' },   // "Music off"
     music:   { icon:'fa-music',          label:'Now Playing' },
+    // connection notices: a Wi-Fi sign instead of the round "!" / tick (off + "!" = disconnected, on + small up/down arrows attached like a subscript = connected)
+    netoff:  { label:'Offline', html:'<svg class="net-ic" viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.6a14 14 0 0 1 18 0" opacity=".8"/><path d="M5.4 12.3a9 9 0 0 1 11.2 0" opacity=".8"/><path d="M8.8 16a4.2 4.2 0 0 1 4.4 0" opacity=".8"/><circle cx="11" cy="19.6" r=".9" fill="currentColor" stroke="none" opacity=".8"/><path d="M3.5 3.5l15 17"/><path d="M26 7v6"/><circle cx="26" cy="17.6" r="1.1" fill="currentColor" stroke="none"/></svg>' },
+    neton:   { label:'Online',  html:'<svg class="net-ic" viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.6a14 14 0 0 1 18 0"/><path d="M5.4 12.3a9 9 0 0 1 11.2 0"/><path d="M8.8 16a4.2 4.2 0 0 1 4.4 0"/><circle cx="11" cy="19.6" r=".9" fill="currentColor" stroke="none"/><g stroke-width="1.7"><path d="M23.2 21v-7M21 16.2l2.2-2.2 2.2 2.2"/><path d="M27.8 14v7M25.6 18.8l2.2 2.2 2.2-2.2"/></g></svg>' },
 };
 const NOTIF_SWAP_MS = 380; // must match .hero-capsule-face's transition duration in css, plus a little slack
 let _notifQueue = [];
 let _notifShowing = false;
 function showToast(msg, type='info', dur=2800){
-    haptic(type==='success'?[8,40,8]:[12]);
+    haptic(type==='success'||type==='neton'?[8,40,8]:[12]);
     _notifQueue.push({msg, type, dur});
     _processNotifQueue();
 }
@@ -154,7 +157,7 @@ function _processNotifQueue(){
     _notifShowing = true;
     const {msg, type, dur} = _notifQueue.shift();
     const meta = TOAST_META[type] || TOAST_META.info;
-    document.getElementById('hero-notif-icon').innerHTML = `<i class="fas ${meta.icon}"></i>`;
+    document.getElementById('hero-notif-icon').innerHTML = meta.html || `<i class="fas ${meta.icon}"></i>`;
     document.getElementById('hero-notif-label').textContent = meta.label;
     document.getElementById('hero-notif-msg').textContent = msg;
     face.className = `hero-capsule-face hero-capsule-notif toast ${type}`;

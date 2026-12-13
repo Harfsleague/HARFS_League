@@ -658,7 +658,7 @@ function recordsTeamMedals(team){
 }
 // the honours emoji glow: the more valuable the trophy, the stronger and more detailed the glow (sparkles + a slow light ray for the League / Cup)
 function recGlow(icon, tier){
-    const sparks = { bronze:1, silver:2, rare:3, epic:4 }[tier] || 1;
+    const sparks = { bronze:2, silver:2, rare:3, epic:4 }[tier] || 1;
     return `<span class="tp-gl tp-gl-${tier}">${icon}${'<i class="tp-sp"></i>'.repeat(sparks)}</span>`;
 }
 // tap on the big trophy: it starts to shine and small stars fly out around it

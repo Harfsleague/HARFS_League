@@ -611,6 +611,7 @@ async function chatReact(id, emoji){
     const next = before[loggedInTeam] === emoji ? null : emoji;                  // the same emoji again takes it back
     const opt = { ...before }; if(next === null) delete opt[loggedInTeam]; else opt[loggedInTeam] = next;
     if(Object.keys(opt).length) chatReacts[id] = opt; else delete chatReacts[id];
+    if(next !== null && typeof reactPopMark === 'function') reactPopMark('c:' + id, next);
     haptic([8]); chatClosePop(); chatRender();
     try{
         const d = await chatApi('/chat/react','POST',{ id, emoji:next });
