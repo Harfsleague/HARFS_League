@@ -498,7 +498,7 @@ function magTacticsPitch(d, uid) {
     const ball = d.ball ? `<circle cx="${d.ball.x}" cy="${d.ball.y}" r="1.35" fill="#fff" stroke="#111" stroke-width=".4"/>` : '';
     return `<svg class="mtac-pitch" viewBox="0 0 68 105" xmlns="http://www.w3.org/2000/svg" direction="ltr" role="img" aria-label="${escapeHtml(d.caption || '')}">
         <defs>
-            <linearGradient id="${uid}-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14503a"/><stop offset="1" stop-color="#0b2f27"/></linearGradient>
+            <linearGradient id="${uid}-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a9d5d"/><stop offset="1" stop-color="#2a8049"/></linearGradient>
             <marker id="${uid}-ahp" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M0 0L6 3L0 6z" fill="#fde047"/></marker>
             <marker id="${uid}-ahr" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M0 0L6 3L0 6z" fill="#fff"/></marker>
         </defs>
@@ -516,13 +516,13 @@ try{ import('../scripts/tactics-deep-block.mjs?v=' + (typeof APP_VERSION !== 'un
 // one pitch for every board: stripes, boxes with their arcs, spots and corners
 function magPitchBg(uid){
     return `<rect width="68" height="105" rx="3.5" fill="url(#${uid}-g)"/>
-        ${[0,1,2,3,4].map(i => `<rect x="2.5" y="${2.5 + i * 20}" width="63" height="10" fill="#fff" opacity=".028"/>`).join('')}
-        <g fill="none" stroke="#d1fae5" stroke-opacity=".38" stroke-width=".4">
+        ${[0,1,2,3,4].map(i => `<rect x="2.5" y="${2.5 + i * 20}" width="63" height="10" fill="#fff" opacity=".085"/>`).join('')}
+        <g fill="none" stroke="#fff" stroke-opacity=".78" stroke-width=".48">
             <rect x="2.5" y="2.5" width="63" height="100"/><path d="M2.5 52.5H65.5"/><circle cx="34" cy="52.5" r="8.7"/>
             <path d="M15 2.5v15.7h38V2.5M25.5 2.5v5.3h17V2.5M15 102.5V86.8h38v15.7M25.5 102.5v-5.3h17v5.3"/>
             <path d="M27.1 18.2a8.7 8.7 0 0 0 13.8 0M27.1 86.8a8.7 8.7 0 0 1 13.8 0M4.5 2.5a2 2 0 0 1-2 2M63.5 2.5a2 2 0 0 0 2 2M2.5 100.5a2 2 0 0 1 2 2M65.5 100.5a2 2 0 0 0-2 2"/>
         </g>
-        <g fill="#d1fae5" fill-opacity=".55"><circle cx="34" cy="52.5" r=".65"/><circle cx="34" cy="13" r=".55"/><circle cx="34" cy="92" r=".55"/></g>`;
+        <g fill="#fff" fill-opacity=".85"><circle cx="34" cy="52.5" r=".65"/><circle cx="34" cy="13" r=".55"/><circle cx="34" cy="92" r=".55"/></g>`;
 }
 function magTacSystemHtml(sys, uid) {
     const fresh = MAG_TAC_FRESH[sys.id] || MAG_TAC_FRESH[sys.nameFa];
@@ -544,7 +544,7 @@ function magTacSystemHtml(sys, uid) {
             <div class="mtac-stage">
                 <svg class="mtac-pitch" viewBox="0 0 68 105" xmlns="http://www.w3.org/2000/svg" direction="ltr" role="img" aria-label="${escapeHtml(sys.nameFa || '')}">
                     <defs>
-                        <linearGradient id="${uid}-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14503a"/><stop offset="1" stop-color="#0b2f27"/></linearGradient>
+                        <linearGradient id="${uid}-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a9d5d"/><stop offset="1" stop-color="#2a8049"/></linearGradient>
                         ${mk('pass', '#fde047')}${mk('run', '#ffffff')}${mk('press', '#fb923c')}${mk('opass', '#fecaca')}
                     </defs>
                     ${magPitchBg(uid)}

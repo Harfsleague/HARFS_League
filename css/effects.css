@@ -5547,3 +5547,10 @@ body.perf-no-blur #chat-replybar{ background:rgba(15,23,42,.94) !important; -web
 .mtac-link{ stroke:#93c5fd; stroke-opacity:.45; stroke-width:.45; stroke-dasharray:none; }
 .mtac-lg-me{ background:#3b82f6; box-shadow:0 0 0 1.5px #fff; } .mtac-lg-opp{ background:#1f1020; box-shadow:0 0 0 1.5px #fb7185; }
 .mtac-shape, .mtac-play{ -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+
+/* v217 — tactics board: fresh bright grass, the opponent as solid red discs that read at a glance */
+.mtac-sys .mtac-pitch{ border-color:rgba(255,255,255,.22); }
+.mtac-op circle{ fill:#e11d48; stroke:#fff; stroke-width:.55; r:2.75px; filter:drop-shadow(0 .7px .8px rgba(0,0,0,.45)); }
+.mtac-me circle:not(.mtac-ring){ fill:#1d4ed8; }
+.mtac-lg-me{ background:#1d4ed8; } .mtac-lg-opp{ background:#e11d48; box-shadow:0 0 0 1.5px #fff; }
+.mtac-ar-opass{ stroke:#ffe4e6; stroke-width:.8; } .mtac-link{ stroke:#dbeafe; stroke-opacity:.65; }
