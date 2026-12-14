@@ -5521,9 +5521,9 @@ body.perf-no-anim .season-nav-pill .live-dot, body.lite-mode .season-nav-pill .l
 /* v209 — previous theme: update bubble at the left of the HARFS capsule (Profile only) */
 body #settings-update-btn.pf-upd-top.upd-float{ position:fixed !important; left:var(--ux,8px) !important; top:var(--uy,10px) !important; right:auto !important; width:36px; height:36px; margin:0;
     opacity:0; visibility:hidden; pointer-events:none; translate:26px 0; scale:.35;
-    transition:opacity .3s ease, translate .5s cubic-bezier(.22,1,.36,1), scale .5s cubic-bezier(.22,1.3,.36,1), visibility 0s .5s; }
+    transition:background-color .45s ease, border-color .45s ease, box-shadow .45s ease, opacity .3s ease, translate .5s cubic-bezier(.22,1,.36,1), scale .5s cubic-bezier(.22,1.3,.36,1), visibility 0s .5s; }
 body #settings-update-btn.pf-upd-top.upd-float.show{ opacity:1; visibility:visible; pointer-events:auto; translate:0 0; scale:1;
-    transition:opacity .35s ease .08s, translate .55s cubic-bezier(.22,1,.36,1) .08s, scale .55s cubic-bezier(.22,1.3,.36,1) .08s, visibility 0s; }
+    transition:background-color .45s ease, border-color .45s ease, box-shadow .45s ease, opacity .35s ease .08s, translate .55s cubic-bezier(.22,1,.36,1) .08s, scale .55s cubic-bezier(.22,1.3,.36,1) .08s, visibility 0s; }
 body #settings-update-btn.pf-upd-top.upd-float[data-state="ready"] .pf-upd-lbl{ left:50%; top:calc(100% + 6px); translate:-50% 0; width:max-content; max-width:80px; white-space:normal; text-align:center; }
 body.perf-no-anim #settings-update-btn.upd-float{ transition:none !important; }
 
@@ -5559,3 +5559,7 @@ body.perf-no-blur #chat-replybar{ background:rgba(15,23,42,.94) !important; -web
 .mtac-role > b{ display:flex; align-items:center; gap:7px; margin-bottom:5px; }
 .mtac-role-ic{ display:inline-flex; align-items:center; justify-content:center; flex:none; width:28px; height:28px; border-radius:10px; color:var(--mtac-c,#e2e8f0);
     background:color-mix(in srgb,var(--mtac-c,#e2e8f0) 15%,transparent); border:1px solid color-mix(in srgb,var(--mtac-c,#e2e8f0) 32%,transparent); }
+
+/* v219 — update bubble: colours and glow fade between states; the icon is a box so it can turn and scale */
+#settings-update-btn{ transition-property:transform,background-color,border-color,box-shadow,color,opacity,translate,scale,visibility; transition-duration:.45s; }
+#settings-update-btn i{ display:inline-block; transition:color .4s ease; }

@@ -575,6 +575,24 @@ const HARFS_UPD_T = {
     fa:{ checking:'', latest:'', ready:'برای به‌روزرسانی بزن', busy:'' },
     es:{ checking:'', latest:'', ready:'Toca para actualizar', busy:'' }
 };
+// spinner <-> tick <-> cloud: the old icon turns and shrinks away, the new one turns in. The bubble changes state at the same
+// moment, so the spinner keeps spinning until it is gone.
+function harfsUpdSwap(b, ic, cls, st){
+    const key = cls + st; if(b._want === key) return; b._want = key;
+    clearTimeout(b._t); if(b._out){ b._out.cancel(); b._out = null; }
+    const apply = () => {
+        ic.className = cls;
+        if(b.dataset.state !== st){ b.dataset.state = st; const w = b.querySelector('.pf-upd-ic'); if(w){ w.classList.remove('pop'); void w.offsetWidth; w.classList.add('pop'); } }
+    };
+    const calm = document.hidden || !ic.animate || document.body.classList.contains('perf-no-anim') || document.body.classList.contains('lite-mode')
+        || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if(calm || ic.className === cls){ apply(); return; }
+    b._out = ic.animate([{ opacity:1, scale:'1', rotate:'0deg' }, { opacity:0, scale:'.25', rotate:'120deg' }], { duration:260, easing:'cubic-bezier(.5,0,.75,0)', fill:'forwards' });
+    b._t = setTimeout(() => {
+        apply(); b._out.cancel(); b._out = null;
+        ic.animate([{ opacity:0, scale:'.25', rotate:'-120deg' }, { opacity:1, scale:'1', rotate:'0deg' }], { duration:460, easing:'cubic-bezier(.22,1.25,.36,1)' });
+    }, 260);
+}
 function harfsUpdateUI(){
     document.body.classList.toggle('upd-ready', !!harfsUpdate.ready);
     const b = document.getElementById('settings-update-btn'); if(!b) return;
@@ -583,8 +601,8 @@ function harfsUpdateUI(){
     const lbl = document.getElementById('settings-update-lbl'), ic = document.getElementById('settings-update-ic');
     if(lbl && lbl.textContent !== T[st]){ lbl.textContent = T[st]; lbl.classList.remove('swap'); void lbl.offsetWidth; lbl.classList.add('swap'); }
     harfsUpdate.compact = false; b.classList.remove('compact');
-    if(ic){ const want = 'fas ' + ((st === 'latest' && !harfsUpdate.compact) ? 'fa-circle-check' : st === 'ready' ? 'fa-cloud-arrow-down' : 'fa-rotate-right'); if(ic.className !== want){ ic.className = want; const w = b.querySelector('.pf-upd-ic'); if(w){ w.classList.remove('pop'); void w.offsetWidth; w.classList.add('pop'); } } }
-    if(b.dataset.state !== st){ b.dataset.state = st; const w = b.querySelector('.pf-upd-ic'); if(w){ w.classList.remove('pop'); void w.offsetWidth; w.classList.add('pop'); } }
+    const icon = 'fas ' + (st === 'latest' ? 'fa-circle-check' : st === 'ready' ? 'fa-cloud-arrow-down' : 'fa-rotate-right');
+    if(ic) harfsUpdSwap(b, ic, icon, st); else b.dataset.state = st;
     harfsUpdate.state = st;
 }
 function harfsMarkUpdateReady(viaSw){
