@@ -1743,7 +1743,7 @@ async function gameSyncOffline({ manual = false, silent = false } = {}){
 function openGamePage(){
     navigate('game');
     gamePreviewsInit();
-    const v = chatEl('game-hub-view'), d = chatEl('gh-dino'); if(d) d.hidden = true;
+    const v = chatEl('game-hub-view');
     if(v){ v.classList.remove('in'); void v.offsetWidth; v.classList.add('in'); }
     // keep the offline copies of the games fresh in the background
     gameLoadCatalogFromIdb().then(()=>{ if(navigator.onLine) gameSyncOffline({ manual:false, silent:true }); });
@@ -1752,20 +1752,6 @@ function openGamePage(){
 let gamePreviewsOn = false;
 function gamePreviewsInit(){
     const n = (v) => v.toLocaleString('fa-IR'), put = (id, t) => { const el = chatEl('gh-' + id); if(el) el.textContent = t; };
-    try{
-        const t = +localStorage.getItem('tetris-best-v2') || 0, g = +localStorage.getItem('g2048-best') || 0;
-        if(t) put('tbest', 'رکورد: ' + n(t));
-        if(g) put('b2048', 'رکورد: ' + n(g));
-        const o = +localStorage.getItem('owl-best') || 0; if(o) put('owl', 'رکورد: ' + n(o));
-        const time = (key, id, label) => {
-            const a = JSON.parse(localStorage.getItem(key) || '[]').filter(r=>r.d === 0).map(r=>r.t);
-            if(!a.length) return;
-            const s = Math.floor(Math.min(...a) / 1000);
-            put(id, label + n(Math.floor(s / 60)) + ':' + String(s % 60).padStart(2, '0').replace(/\d/g, d => n(+d)));
-        };
-        time('sd-records', 'bsd', 'بهترین زمان (معمولی): ');
-        time('ms-records', 'bms', 'بهترین زمان (Normal): ');
-    }catch(e){}
     if(gamePreviewsOn) return;
     gamePreviewsOn = true;
     const sc = document.createElement('script'); sc.src = GAME_DIR + 'previews.js'; sc.onerror = () => { gamePreviewsOn = false; sc.remove(); };
@@ -1778,7 +1764,7 @@ function gamePreviewsInit(){
     }
     document.body.appendChild(bg);
     const screen = chatEl('game-screen');
-    const sync = () => bg.classList.toggle('show', screen.classList.contains('active') && !screen.classList.contains('playing'));
+    const sync = () => { const on = screen.classList.contains('active') && !screen.classList.contains('playing'); bg.classList.toggle('show', on); gameOrbs(on); };
     new MutationObserver(sync).observe(screen, { attributes:true, attributeFilter:['class'] });
     sync();
 }
@@ -1798,12 +1784,58 @@ function gameExit(){
     haptic([6]);
     gameMenu(false); gameStop(); gameLeaveFullscreen(); gameSetPlaying(false);
 }
-// web pages are not allowed to open chrome:// addresses, so the address is offered for copying
-function gameDino(){ haptic([8]); const d = chatEl('gh-dino'); if(d) d.hidden = false; }
-async function gameDinoCopy(btn){
-    try{ await navigator.clipboard.writeText('chrome://dino'); btn.textContent = 'کپی شد ✓'; }
-    catch(e){ btn.textContent = 'خودت تایپ کن: chrome://dino'; }
-    setTimeout(()=>{ btn.textContent = 'کپی آدرس'; }, 2200);
+// ---------- Records bubble: the best result of every game, across all teams ----------
+// The shared table lives on the Worker (docs/WORKER_GAME_RECORDS.md). Until it is added, this phone's records are shown.
+const GAME_RECS = [
+    { id:'tetris',  name:'تتریس', icon:'🧱' },
+    { id:'g2048',   name:'2048', icon:'🔢' },
+    { id:'mines',   name:'مین‌روب', icon:'💣', time:true },
+    { id:'sudoku',  name:'سودوکو', icon:'✏️', time:true }
+];
+function gameMyRecords(){
+    const num = k => { try{ return +localStorage.getItem(k) || 0; }catch(e){ return 0; } };
+    const time = k => { try{ const a = JSON.parse(localStorage.getItem(k) || '[]').filter(r => r.d === 0).map(r => r.t); return a.length ? Math.min(...a) : 0; }catch(e){ return 0; } };
+    return { tetris:num('tetris-best-v2'), g2048:num('g2048-best'), mines:time('ms-records'), sudoku:time('sd-records') };
+}
+async function gameSharedRecords(mine){
+    const url = `${HARFS_AUTH_API}/game-records`;
+    if(typeof loggedInTeam !== 'undefined' && loggedInTeam){
+        const scores = Object.fromEntries(Object.entries(mine).filter(([, v]) => v > 0));
+        if(Object.keys(scores).length) await fetch(url, { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:ghAuthHeader() }, body:JSON.stringify({ scores }) }).catch(()=>{});
+    }
+    const res = await fetch(url, { cache:'no-store' });
+    const d = await res.json();
+    if(!res.ok || !d.ok || !d.records) throw new Error('no records');
+    return d.records;
+}
+function gameRecordsPaint(recs, shared){
+    const fa = v => v.toLocaleString('fa-IR', { useGrouping:false });
+    const show = (g, v) => { if(!g.time) return fa(v); const s = Math.floor(v / 1000); return fa(Math.floor(s / 60)) + ':' + (s % 60 < 10 ? fa(0) : '') + fa(s % 60); };
+    chatEl('gh-rec-list').innerHTML = GAME_RECS.map((g, i) => {
+        const r = recs[g.id] || {};
+        const who = r.v && r.team ? `<img src="${escapeHtml(teamLogoUrl(r.team))}" alt="" onerror="this.remove()"><span>${escapeHtml(String(r.team))}</span>` : '';
+        return `<div class="gh-rec-row" style="--i:${i}"><i>${g.icon}</i><b>${g.name}</b><em class="gh-rec-who">${who}</em><strong>${r.v ? show(g, r.v) : '—'}</strong></div>`;
+    }).join('');
+    chatEl('gh-rec-note').textContent = shared ? 'بهترین رکورد بین همهٔ تیم‌ها' : 'فعلاً فقط رکوردهای همین گوشی';
+}
+function gameRecords(open = true){
+    const box = chatEl('gh-rec'); if(!box) return;
+    haptic([6]);
+    box.classList.toggle('show', open);
+    if(!open) return;
+    const mine = gameMyRecords();
+    gameRecordsPaint(Object.fromEntries(Object.entries(mine).map(([k, v]) => [k, { v }])), false);
+    gameSharedRecords(mine).then(r => gameRecordsPaint(r, true)).catch(()=>{});
+}
+// Games page: Profile and the CD glide away, Back-home (right) and Records (left) take their places
+function gameOrbs(on){
+    const cap = chatEl('hero-logo-container');
+    if(on && cap){
+        const r = cap.getBoundingClientRect(), st = document.body.style;
+        st.setProperty('--gh-cap', cap.offsetWidth + 'px');
+        st.setProperty('--gh-orb-top', Math.round(r.top + (r.height - 44) / 2) + 'px');
+    }else chatEl('gh-rec')?.classList.remove('show');
+    document.body.classList.toggle('gh-on', on);
 }
 function gameEnterFullscreen(){
     const el = chatEl('game-screen'); if(!el) return;

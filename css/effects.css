@@ -5587,12 +5587,6 @@ body.game-fs #hero-logo-container.in-header{ transition:opacity .4s ease, scale 
 .gh-info em{ display:inline-block; margin-top:8px; font-style:normal; font-size:.68rem; color:#ffe57a; background:rgba(255,229,122,.12); border-radius:8px; padding:3px 8px; }
 .gh.in .gh-title{ animation:ghIn .55s cubic-bezier(.22,1.2,.36,1) both; }
 .gh.in .gh-card{ animation:ghIn .6s cubic-bezier(.22,1,.36,1) backwards; animation-delay:calc(.08s + var(--i) * .055s); }
-.gh-dino{ position:fixed; inset:0; z-index:7000; display:flex; align-items:center; justify-content:center; padding:24px; background:rgba(2,6,23,.62); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); animation:ghFade .25s ease both; }
-.gh-dino[hidden]{ display:none; }
-.gh-dino-box{ width:100%; max-width:300px; padding:22px 18px; border-radius:28px; text-align:center; background:var(--bg-mid); border:1px solid rgba(255,255,255,.14); animation:ghIn .4s cubic-bezier(.22,1.2,.36,1) both; }
-.gh-dino-box p{ margin:14px 0 10px; font-size:.76rem; line-height:2; color:#e2e8f0; }
-.gh-dino-box code{ display:block; padding:8px; border-radius:12px; background:rgba(2,6,23,.5); color:#a3e635; user-select:all; }
-.gh-dino-box button{ width:100%; margin-top:12px; padding:11px; border-radius:99px; border:0; color:#fff; font-weight:800; font-family:inherit; background:linear-gradient(135deg,var(--primary),var(--accent)); }
 @keyframes ghIn{ from{ opacity:0; translate:0 18px; scale:.92; } to{ opacity:1; translate:0 0; scale:1; } }
 @keyframes ghFade{ from{ opacity:0; } to{ opacity:1; } }
 @keyframes ghPlay{ from{ opacity:0; } to{ opacity:1; } }
@@ -5616,22 +5610,39 @@ body.perf-no-anim #gh-bg, body.perf-no-anim #gh-bg svg{ animation:none; }
     transition:clip-path .7s cubic-bezier(.4,0,.2,1), opacity .5s ease, visibility 0s .7s; }
 #gh-bg.show{ clip-path:circle(150% at 50% 9%); transition:clip-path 1.25s cubic-bezier(.33,0,.15,1), opacity .9s ease; }
 body.perf-no-anim #gh-bg{ transition:none !important; }
-/* v228 — animated previews for Dino and Night Owl */
-.pv-dino, .pv-owl{ direction:ltr; }
-.pv-dino i, .pv-owl i{ position:absolute; display:block; font-style:normal; line-height:1; }
-.pv-dino{ background:linear-gradient(#0f1b3d,#3b2f5e 70%,#7c4a3a); }
-.pv-moon{ right:14%; top:28px; width:34px; height:34px; border-radius:50%; background:#fef3c7; box-shadow:0 0 24px #fde68a; }
-.pv-ground{ left:0; right:0; bottom:0; height:44px; border-top:3px solid #d6a86b; background:repeating-linear-gradient(90deg,#5b3a24 0 22px,#6b462c 22px 44px); animation:pvRun .45s linear infinite; }
-.pv-dino .pv-ch{ left:22%; bottom:42px; font-size:54px; scale:-1 1; animation:pvJump 2.2s linear infinite; }
-.pv-rock{ bottom:42px; left:100%; font-size:30px; animation:pvRock 2.2s linear infinite; }
-.pv-owl{ background:linear-gradient(#0b0e2a,#2b1d5c); }
-.pv-beam{ width:36px; height:100%; left:100%; animation:pvBeam 3.6s linear infinite;
-    background:linear-gradient(#a78bfa,#6d5bd0) top/100% 58px no-repeat, linear-gradient(#6d5bd0,#a78bfa) bottom/100% 58px no-repeat; filter:drop-shadow(0 0 9px #8b5cf6); }
-.pv-beam.b2{ animation-delay:-1.8s; }
-.pv-owl .pv-ch{ left:28%; top:76px; font-size:46px; animation:pvFly 1.8s ease-in-out infinite; }
-@keyframes pvRun{ to{ background-position:-44px 0; } }
-@keyframes pvJump{ 0%,32%,72%,100%{ translate:0 0; } 52%{ translate:0 -66px; animation-timing-function:cubic-bezier(.4,0,1,1); } 32%{ animation-timing-function:cubic-bezier(0,0,.6,1); } }
-@keyframes pvRock{ 0%{ left:100%; } 100%{ left:-20%; } }
-@keyframes pvBeam{ 0%{ left:100%; } 100%{ left:-14%; } }
-@keyframes pvFly{ 0%,100%{ translate:0 -14px; rotate:-7deg; } 50%{ translate:0 16px; rotate:10deg; } }
-@media (prefers-reduced-motion:reduce){ .pv-dino i, .pv-owl i{ animation:none !important; } .pv-rock{ left:70%; } .pv-beam{ left:62%; } }
+
+/* v230 — Games: title drops out from under the HARFS capsule, 3 games per row, Home + Records bubbles */
+.gh{ padding:30px 12px 90px; }
+.gh.in .gh-title{ animation:ghDrop .85s cubic-bezier(.34,1.4,.5,1) .2s both; }
+@keyframes ghDrop{ from{ opacity:0; transform:translateY(-78px) scale(.5); } 35%{ opacity:1; } to{ opacity:1; transform:none; } }
+.gh-grid{ grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; }
+.gh-card{ border-radius:18px; text-align:center; }
+.gh-thumb{ height:auto; aspect-ratio:3/4; }
+.gh-info{ padding:9px 4px 10px; }
+.gh-info b{ margin:0; font-size:.78rem; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.gh-orb{ position:fixed; z-index:99; top:var(--gh-orb-top,14px); width:44px; height:44px; padding:0; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:1rem; color:#fff;
+    background:rgba(10,18,30,.8); border:1.5px solid rgba(255,255,255,.17); box-shadow:0 8px 18px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.2);
+    visibility:hidden; opacity:0; pointer-events:none; scale:.3; transition:translate .45s ease, scale .45s ease, opacity .25s ease, visibility 0s .45s; }
+.gh-orb-rec{ left:max(8px, calc(50% - var(--gh-cap,220px) / 2 - 54px)); translate:46px 0; color:#ffe57a; }
+.gh-orb-home{ right:max(8px, calc(50% - var(--gh-cap,220px) / 2 - 54px)); translate:-46px 0; }
+body.gh-on .gh-orb{ visibility:visible; opacity:1; pointer-events:auto; scale:1; translate:0 0; transition:translate .8s cubic-bezier(.34,1.5,.5,1) .25s, scale .8s cubic-bezier(.34,1.5,.5,1) .25s, opacity .3s ease .25s; }
+body.gh-on .gh-orb:active{ scale:.9; }
+.hero-prof{ translate:0 0; }
+body.gh-on .hero-prof, body.gh-on #hmini-cd{ visibility:hidden !important; opacity:0 !important; pointer-events:none !important; scale:.3;
+    transition:scale .45s ease, translate .45s ease, opacity .35s ease, visibility 0s .45s !important; }
+body.gh-on .hero-prof{ translate:46px 0; }
+body.gh-on #hmini-cd{ translate:-46px 0; }
+.gh-rec{ position:fixed; inset:0; z-index:7000; display:flex; justify-content:center; align-items:flex-start; padding:96px 14px 20px; visibility:hidden; opacity:0; transition:opacity .3s ease, visibility 0s .3s; }
+.gh-rec.show{ visibility:visible; opacity:1; transition:opacity .3s ease; }
+.gh-rec-box{ width:100%; max-width:340px; padding:16px 14px; border-radius:28px; text-align:center; color:#fff; background:var(--bg-mid); border:1px solid rgba(255,255,255,.14); box-shadow:0 22px 50px rgba(0,0,0,.55);
+    transform-origin:15% 0; transform:translateY(-24px) scale(.5); transition:transform .35s ease; }
+.gh-rec.show .gh-rec-box{ transform:none; transition:transform .6s cubic-bezier(.34,1.45,.5,1); }
+.gh-rec-title{ display:block; margin-bottom:10px; }
+.gh-rec-row{ display:flex; align-items:center; gap:8px; padding:10px; margin-top:7px; border-radius:16px; background:rgba(255,255,255,.07); }
+.gh-rec-row i{ font-style:normal; }
+.gh-rec-row b{ font-size:.82rem; }
+.gh-rec-who{ flex:1; display:flex; align-items:center; justify-content:flex-end; gap:5px; min-width:0; font-style:normal; font-size:.68rem; color:#aab2d5; }
+.gh-rec-who img{ width:20px; height:20px; border-radius:50%; object-fit:cover; }
+.gh-rec-row strong{ min-width:52px; text-align:left; color:#ffe57a; font-size:.86rem; }
+.gh-rec-box small{ display:block; margin-top:10px; font-size:.66rem; color:#aab2d5; }
+body.perf-no-anim .gh-orb, body.perf-no-anim .gh-rec, body.perf-no-anim .gh-rec-box, body.perf-no-anim.gh-on .hero-prof, body.perf-no-anim.gh-on #hmini-cd{ transition:none !important; }
