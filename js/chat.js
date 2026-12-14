@@ -1311,7 +1311,10 @@ function chatSetToastEnabled(on){ try{ localStorage.setItem(CHAT_TOAST_KEY, on?'
 // ============================================================
 // GAME — Full Offline Multi-Game Engine + Auto-Update & New-Game Sync
 // ============================================================
-const GAME_URL = 'https://harfsleague.github.io/Game/';   // the "Game" repository of the Harfsleague account (GitHub Pages)
+// The games now live INSIDE this repository (folder below, next to index.html) instead of the separate "Game" repo.
+// If you rename the folder (e.g. to 'games'), change GAME_DIR here AND GAME_DIR in sw.js — nothing else.
+const GAME_DIR = 'Game-main/';
+const GAME_URL = new URL(GAME_DIR, document.baseURI).href;   // same-origin → works on GitHub Pages sub-paths, custom domains and localhost
 const GAME_IDB_NAME = 'harfs_offline_games_v1';
 const GAME_CACHE_BUCKET = 'harfs-games-v1';
 let gameFrame = null;
@@ -1405,7 +1408,7 @@ async function gameBundlePage(pageUrl, isRootHub = false){
         if(!rawHref || rawHref.startsWith('#') || rawHref.startsWith('javascript:') || rawHref.startsWith('mailto:') || rawHref.startsWith('data:')) return;
         try{
             const full = new URL(rawHref, normUrl);
-            if(full.origin !== rootOrigin) return;
+            if(full.origin !== rootOrigin || !full.href.startsWith(GAME_URL)) return;   // only pages inside the games folder
             const p = full.pathname.toLowerCase();
             if(p.endsWith('.css') || p.endsWith('.js') || p.endsWith('.png') || p.endsWith('.jpg') || p.endsWith('.jpeg') || p.endsWith('.webp') || p.endsWith('.svg') || p.endsWith('.gif') || p.endsWith('.mp3') || p.endsWith('.wav') || p.endsWith('.ogg') || p.endsWith('.woff') || p.endsWith('.woff2') || p.endsWith('.ttf') || p.endsWith('.ico') || p.endsWith('.json')) return;
             full.hash = '';
@@ -1536,7 +1539,7 @@ async function gameBundlePage(pageUrl, isRootHub = false){
     try{
       var full = new URL(href, document.baseURI).href;
       if(window.parent && window.parent !== window){
-        e.preventDefault();
+        e.preventDefault(); e.stopPropagation();
         window.parent.postMessage({ type:'harfs-game-navigate', url:full }, '*');
       }
     }catch(err){}

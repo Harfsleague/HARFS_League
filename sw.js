@@ -21,9 +21,11 @@
 // browser running a MIX of old-cached JS files alongside a freshly loaded
 // index.html (or vice versa) for a while after a patch — exactly the kind
 // of inconsistency that looks like "random things broke" after an update.
-const CACHE_VERSION = 'harfs-shell-v219';
+const CACHE_VERSION = 'harfs-shell-v220';
 const GAME_CACHE_VERSION = 'harfs-games-v1';
-const GAME_CACHE_HOSTS = [];   // the game lives in the Harfsleague account's "Game" repository (harfsleague.github.io/Game/, handled below)
+// The games live inside this repo now (same origin). Keep GAME_DIR identical to GAME_DIR in js/chat.js.
+const GAME_DIR = 'Game-main/';
+const GAME_SCOPE_PATH = new URL('./' + GAME_DIR, self.registration.scope).pathname;   // e.g. /HARFS_League/Game-main/
 // Runtime cache for static images pulled from other origins: HARFS team
 // logos + Golden Moment media (raw.githubusercontent.com) and live-score
 // league/team badges (media.api-sports.io). None of this was cached before,
@@ -153,11 +155,11 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Offline Game Hub & sub-game assets (sj2005zarisfi-source.github.io):
+  // Offline Game Hub & sub-game assets (the games folder of this repo):
   // Cache every HTML, JS, CSS, image, audio, and font file so all games work
   // 100% offline, while refreshing in the background when online to pick up
   // game updates or newly added games.
-  if (GAME_CACHE_HOSTS.includes(url.hostname) || (url.hostname === 'harfsleague.github.io' && url.pathname.startsWith('/Game/'))) {
+  if (url.origin === self.location.origin && url.pathname.startsWith(GAME_SCOPE_PATH)) {
     event.respondWith(
       caches.open(GAME_CACHE_VERSION).then(cache =>
         cache.match(req, { ignoreSearch: false }).then(cached => {
