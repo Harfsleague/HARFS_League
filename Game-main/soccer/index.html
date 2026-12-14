@@ -819,7 +819,9 @@ banner.k = 0;
 const hideBanner = () => { banner.k++; $('banner').classList.add('hidden'); };
 
 /* ---------- match flow ---------- */
+let fresh = true, kickShot = false;   // a goal straight from the kick-off does not count
 function build() {
+  fresh = true;
   B = [mk(CX, CY, -1)];
   for (let t = 0; t < 2; t++) for (const p of FORMS[forms[t]].pos) B.push(mk(t ? FR - p[0] : FL + p[0], CY + p[1], t));
   const t0 = performance.now(); B.forEach((b, i) => { b.born = t0 + i * 70; });
@@ -841,11 +843,19 @@ function shoot(d, ux, uy, p) {
   const sp = p * MAXSPEED;
   d.vx = ux * sp; d.vy = uy * sp;
   sfxKick();
+  kickShot = fresh; fresh = false;
   state = 'moving'; drag = null; ai = null; updateHUD();
 }
 function onGoal(ev) {
   crowdE = 1; goalFlash = 2.4;
   const scorer = ev === 1 ? 0 : 1;
+  if (kickShot) {
+    state = 'goal'; updateHUD();
+    banner('<h2>گل قبول نیست</h2><p>با ضربهٔ شروع نمی‌شود گل زد</p>', '', 1700);
+    const next = 1 - turn;
+    setTimeout(() => { if (state !== 'goal') return; build(); turn = next; beginTurn(); }, 1800);
+    return;
+  }
   scores[scorer]++; state = 'goal'; sfxGoal(); updateHUD();
   shake = 1; fxConfetti(scorer === 0 ? FR + GD / 2 : FL - GD / 2, CY, 70); fxConfetti(CX, CY, 40);
   banner(`<h2>⚽ گل!</h2><p>${scorer === 0 ? tName(0) : tName(1)} گل زد</p>`, '', 1700);
@@ -909,7 +919,7 @@ function aiTick() {
     const [i, ang, p] = ai.cands[ai.idx++], S2 = cloneB(B), d = S2[i];
     d.vx = Math.cos(ang) * p * MAXSPEED; d.vy = Math.sin(ang) * p * MAXSPEED;
     const ev = simulate(S2, 480);
-    ai.res.push({ i, ang, p, v: evalState(S2, ev, ai.t) });
+    ai.res.push({ i, ang, p, v: evalState(S2, fresh ? 0 : ev, ai.t) });
   }
   if (ai.idx >= ai.cands.length && performance.now() - ai.t0 > 800) {
     const r = ai.res.sort((a, b) => b.v - a.v), c = r[Math.floor(Math.random() * Math.min(ai.cfg.topK, r.length))];

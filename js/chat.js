@@ -1776,9 +1776,21 @@ function gameSetPlaying(on){
 function gamePlay(path){
     haptic([8]);
     gameStop();
+    chatEl('game-fab')?.classList.remove('gone');
     gameSetPlaying(true);
     gameStart(new URL(path, GAME_URL).href);
     gameEnterFullscreen();
+}
+// the games' own "back" link returns to the Games page (not the old hub inside the frame)
+function gameHookBack(f){
+    let ok = false;
+    try{
+        f.contentDocument.addEventListener('click', e => {
+            if(e.target.closest?.('a[href="../"]')){ e.preventDefault(); gameExit(); }
+        }, true);
+        ok = !!f.contentDocument.body;
+    }catch(e){}
+    chatEl('game-fab')?.classList.toggle('gone', ok);   // the floating button stays only if the game can't be reached
 }
 function gameExit(){
     haptic([6]);
@@ -1828,7 +1840,20 @@ function gameRecords(open = true){
     gameSharedRecords(mine).then(r => gameRecordsPaint(r, true)).catch(()=>{});
 }
 // Games page: Profile and the CD glide away, Back-home (right) and Records (left) take their places
+let gameTitleRect = null;
 function gameOrbs(on){
+    const title = document.querySelector('#game-screen .gh-title');
+    if(on && title) setTimeout(() => { const r = title.getBoundingClientRect(); if(r.width) gameTitleRect = r; }, 1600);
+    // leaving the Games page: the GAMES bubble slides back up into the HARFS capsule
+    const gone = !on && document.body.classList.contains('gh-on') && !chatEl('game-screen')?.classList.contains('playing');
+    const into = chatEl('hero-logo-container')?.getBoundingClientRect();
+    if(gone && title && gameTitleRect && into?.height){
+        const g = document.createElement('div'); g.className = 'gh gh-ghost'; g.appendChild(title.cloneNode(true));
+        g.style.top = gameTitleRect.top + 'px';
+        document.body.appendChild(g);
+        g.animate([{ transform:'none', opacity:1 }, { transform:`translateY(${into.top + into.height / 2 - gameTitleRect.top - gameTitleRect.height / 2}px) scale(.35)`, opacity:0 }],
+            { duration:650, easing:'cubic-bezier(.45,0,.2,1)', fill:'forwards' }).onfinish = () => g.remove();
+    }
     const cap = chatEl('hero-logo-container');
     if(on && cap){
         const r = cap.getBoundingClientRect(), st = document.body.style;
@@ -1873,7 +1898,7 @@ async function gameStart(targetUrl){
         f.title = cachedPage.title || 'HARFS Game';
         f.setAttribute('allow','fullscreen; autoplay; gamepad');
         f.setAttribute('sandbox','allow-scripts allow-same-origin allow-pointer-lock allow-popups allow-forms allow-modals');
-        f.onload = ()=>{ loading.style.display = 'none'; clearTimeout(gameSlowTimer); };
+        f.onload = ()=>{ loading.style.display = 'none'; clearTimeout(gameSlowTimer); gameHookBack(f); };
         f.srcdoc = cachedPage.html;
         stage.appendChild(f);
         gameFrame = f;
@@ -1899,7 +1924,7 @@ async function gameStart(targetUrl){
     f.setAttribute('allow','fullscreen; autoplay; gamepad');
     f.setAttribute('referrerpolicy','no-referrer');
     f.setAttribute('sandbox','allow-scripts allow-same-origin allow-pointer-lock allow-popups allow-forms allow-modals');
-    f.onload = ()=>{ loading.style.display = 'none'; clearTimeout(gameSlowTimer); };
+    f.onload = ()=>{ loading.style.display = 'none'; clearTimeout(gameSlowTimer); gameHookBack(f); };
     stage.appendChild(f);
     gameFrame = f;
     clearTimeout(gameSlowTimer);

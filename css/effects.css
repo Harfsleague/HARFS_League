@@ -5670,3 +5670,16 @@ body.perf-no-anim .gh-card, body.perf-no-anim .gh-orb{ transition:none !importan
 
 /* v232 — six games: two full rows of three */
 .gh-grid > .gh-card:nth-child(6):last-child{ grid-column:span 2; }
+
+/* v233 — square game bubbles, half-3D GAMES pill, gradient above any dark layer, no floating buttons */
+.gh-card{ aspect-ratio:1; }
+.gh-thumb{ position:absolute; inset:0; height:auto; min-height:0; }
+.gh-thumb canvas{ height:calc(100% - 24px); }
+.gh-info{ padding:0; height:24px; line-height:24px; background:rgba(4,7,15,.9); }
+.gh .gh-title{ border:1px solid rgba(255,255,255,.22); background:linear-gradient(180deg,#33459c,#121a4a 55%,#0a0f30);
+    box-shadow:0 5px 0 #05081f, 0 12px 20px rgba(0,0,0,.55), inset 0 2px 1px rgba(255,255,255,.35), inset 0 -4px 6px rgba(0,0,0,.45); margin-bottom:14px; }
+.gh-ghost{ position:fixed; left:0; right:0; z-index:90; padding:0; pointer-events:none; }
+#gh-bg{ z-index:0; }
+#game-screen.active:not(.playing){ position:relative; z-index:1; background:transparent; }
+body.gh-on .mp-ambient, body.gh-on .ambient-orb{ display:none !important; }
+.game-fab.gone, .game-fab-more, #game-status-pill, .game-fab-menu{ display:none !important; }

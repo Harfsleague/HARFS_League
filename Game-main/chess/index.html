@@ -30,6 +30,15 @@ button:active{scale:.95} button.on{background:var(--a);color:#000;border-color:t
 .row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap} .row button{flex:1;font-size:.8rem;padding:9px 4px}
 .row .th{flex:none;width:40px;height:40px;border-radius:50%;padding:0} .row .th.on{outline:3px solid #fff}
 #promo img{width:60px}
+.box{transform:translateY(30px) scale(.9);transition:transform .5s cubic-bezier(.22,1,.36,1),background .4s}
+.ov.show .box{transform:none}
+a,button{transition:scale .3s cubic-bezier(.22,1,.36,1),background .35s,color .35s,opacity .3s,outline-color .3s}
+a:active,button:active{scale:.91}
+.row.cpu{max-height:60px;transition:max-height .4s,opacity .35s,margin .4s}
+.row.cpu.off{max-height:0;opacity:0;overflow:hidden;margin-top:-12px;visibility:hidden}
+.sq{transition:background .4s,box-shadow .3s}
+.pc.born{animation:born .5s cubic-bezier(.22,1,.36,1) backwards}
+@keyframes born{from{opacity:0;scale:.4}}
 </style></head><body>
 <!-- Pieces: Cburnett (Wikimedia Commons), CC BY-SA 3.0, via cm-chessboard -->
 <header><a href="../">بازی‌ها →</a><b>♞ شطرنج</b><button id="menuBtn">☰ منو</button></header>
@@ -161,14 +170,14 @@ function move(m){
  think();
 }
 function think(){if(!cpuTurn())return;busy=true;const g=G,n=g.hist.length;setTimeout(()=>{if(G!==g||G.hist.length!==n||G.over){busy=false;return}const m=best(st(),+G.level);busy=false;move(m)},450)}
-function open_(){sel=-1;flip=G.mode==='cpu'&&G.me==='b';$('menu').classList.remove('show');$('end').classList.remove('show');build();draw();think();
+function open_(){sel=-1;flip=G.mode==='cpu'&&G.me==='b';$('menu').classList.remove('show');$('end').classList.remove('show');build();els.forEach((e,i)=>{e.classList.add('born');e.style.animationDelay=(i%8)*35+'ms';e.onanimationend=()=>e.classList.remove('born')});draw();think();
  clearInterval(timer);let was=Date.now();timer=setInterval(()=>{const now=Date.now(),d=(now-was)/1000;was=now;
   if(!+G.min||G.over||!G.moves.length||document.hidden||$('menu').classList.contains('show'))return;
   const c=st().t;G.time[c]=Math.max(0,G.time[c]-d);clock();if(!G.time[c])end('زمان تمام شد! برنده: '+name(other(c)))},250)}
 const newGame=()=>{G={mode:cfg.mode,level:cfg.level,me:cfg.me,min:cfg.min,time:{w:cfg.min*60,b:cfg.min*60},hist:[fresh()],moves:[],san:[],over:''};busy=false;save();open_()};
 function menu(){
  document.querySelectorAll('[data-o]').forEach(r=>r.querySelectorAll('button').forEach(b=>b.classList.toggle('on',String(cfg[r.dataset.o])===b.dataset.v)));
- document.querySelectorAll('.cpu').forEach(r=>r.style.display=cfg.mode==='cpu'?'':'none');
+ document.querySelectorAll('.cpu').forEach(r=>r.classList.toggle('off',cfg.mode!=='cpu'));
  $('themes').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===cfg.theme));
  $('resume').hidden=!G||!!G.over;theme();$('menu').classList.add('show');
 }
@@ -177,7 +186,10 @@ document.querySelectorAll('[data-o] button').forEach(b=>b.onclick=()=>{cfg[b.par
 $('start').onclick=newGame;$('again').onclick=newGame;$('resume').onclick=open_;$('menuBtn').onclick=menu;
 $('look').onclick=()=>$('end').classList.remove('show');
 $('flip').onclick=()=>{flip=!flip;draw()};$('face').onclick=()=>{cfg.face=!cfg.face;save();draw()};
-$('undo').onclick=()=>{if(busy||!G.moves.length)return;const back=()=>{G.hist.pop();G.moves.pop();G.san.pop()};back();if(cpuTurn()&&G.moves.length)back();G.over='';sel=-1;save();build();draw();think()};
+$('undo').onclick=()=>{if(busy||!G.moves.length)return;const back=()=>{G.hist.pop();const m=G.moves.pop();G.san.pop();const s=st(),add=i=>{const e=new Image();e.className='pc born';e.onanimationend=()=>e.classList.remove('born');e.src=src(s.b[i]);e.dataset.p=s.b[i];const[l,t]=pos(i);e.style.left=l;e.style.top=t;els[i]=e;$('board').append(e)};
+ const e=els[m.f]=els[m.t];delete els[m.t];e.src=src(s.b[m.f]);e.dataset.p=s.b[m.f];
+ if(m.cs){const r=m.t>m.f?m.t+1:m.t-2,to=(m.f+m.t)/2;els[r]=els[to];delete els[to]}
+ const c=m.ep?m.t+(s.t==='w'?8:-8):m.t;if(s.b[c])add(c)};back();if(cpuTurn()&&G.moves.length)back();G.over='';sel=-1;save();draw();think()};
 $('resign').onclick=()=>{if(G.over||busy)return;const b=$('resign');if(!b.classList.contains('on')){b.classList.add('on');b.textContent='مطمئنی؟';setTimeout(()=>{b.classList.remove('on');b.textContent='🏳 تسلیم'},2500);return}end('تسلیم! برنده: '+name(other(st().t)))};
 theme();menu();
 </script></body></html>

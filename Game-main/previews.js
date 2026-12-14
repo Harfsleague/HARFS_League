@@ -371,7 +371,7 @@ function sudoku() {
     else if (phase === 1 && pt > 2.6) { theme0 = ti; ti = (ti + 1) % TH.length; themeT = 0; gen(); }
     const a = TH[theme0], b = TH[ti], bg = mix(a.bg, b.bg, themeT), tile = mix(a.tile, b.tile, themeT), fg = themeT < .5 ? a.fg : b.fg;
     g.fillStyle = bg; g.fillRect(0, 0, w, h);
-    const wide = w > h * 1.2, m = wide ? 10 : 7, bs = Math.floor(Math.min(h - 2 * m, wide ? w * .52 : w - 2 * m)), s = bs / 9, x0 = wide ? m : (w - bs) / 2, y0 = (h - bs) / 2;
+    const wide = w > h * 1.2 && w > 220, m = wide ? 10 : 7, bs = Math.floor(Math.min(h - 2 * m, wide ? w * .52 : w - 2 * m)), s = bs / 9, x0 = wide ? m : (w - bs) / 2, y0 = (h - bs) / 2;
     const sr = sel >= 0 ? Math.floor(sel / 9) : -1, sc = sel >= 0 ? sel % 9 : -1;
     g.strokeStyle = 'rgba(200,210,230,.7)'; g.lineWidth = 2; g.beginPath(); g.rect(x0, y0, bs, bs); g.stroke();
     for (let i = 0; i < 81; i++) {
@@ -432,7 +432,7 @@ document.querySelectorAll('canvas[data-p]').forEach(cv => {
 let last = 0;
 function loop(t) {
   const dt = Math.min(.05, (t - last) / 1000 || .016); last = t;
-  if (!document.hidden) for (const o of reg) if (o.vis && o.w && o.fails < 5) { try { o.g.setTransform(o.dpr, 0, 0, o.dpr, 0, 0); if (o.cv.dataset.p === 'soccer' && o.h > o.w) { o.g.translate(o.w, 0); o.g.rotate(Math.PI / 2); o.inst.frame(o.g, o.h, o.w, dt, t / 1000); } else o.inst.frame(o.g, o.w, o.h, dt, t / 1000); } catch (e) { o.fails++; if (o.fails === 1) console.warn('preview error', e); } }
+  if (!document.hidden) for (const o of reg) if (o.vis && o.w && o.fails < 5) { try { o.g.setTransform(o.dpr, 0, 0, o.dpr, 0, 0); const V = { tetris: 220, g2048: 300, sudoku: 170, mines: 190 }[o.cv.dataset.p]; if (V && o.w < V) { const k = o.w / V; o.g.scale(k, k); o.inst.frame(o.g, V, o.h / k, dt, t / 1000); } else if (o.cv.dataset.p === 'soccer' && o.h > o.w) { o.g.translate(o.w, 0); o.g.rotate(Math.PI / 2); o.inst.frame(o.g, o.h, o.w, dt, t / 1000); } else o.inst.frame(o.g, o.w, o.h, dt, t / 1000); } catch (e) { o.fails++; if (o.fails === 1) console.warn('preview error', e); } }
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
