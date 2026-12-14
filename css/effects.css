@@ -5667,3 +5667,6 @@ body.gh-on .hero-prof, body.gh-on #hmini-cd{ transition:scale .7s cubic-bezier(.
 .gh-rec, .gh-rec.show{ transition-duration:.45s; }
 .gh-rec.show .gh-rec-box{ transition:transform .8s cubic-bezier(.22,1,.36,1); }
 body.perf-no-anim .gh-card, body.perf-no-anim .gh-orb{ transition:none !important; }
+
+/* v232 — six games: two full rows of three */
+.gh-grid > .gh-card:nth-child(6):last-child{ grid-column:span 2; }
