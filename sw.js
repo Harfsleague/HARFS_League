@@ -21,7 +21,7 @@
 // browser running a MIX of old-cached JS files alongside a freshly loaded
 // index.html (or vice versa) for a while after a patch — exactly the kind
 // of inconsistency that looks like "random things broke" after an update.
-const CACHE_VERSION = 'harfs-shell-v235';
+const CACHE_VERSION = 'harfs-shell-v236';
 const GAME_CACHE_VERSION = 'harfs-games-v1';
 // The games live inside this repo now (same origin). Keep GAME_DIR identical to GAME_DIR in js/chat.js.
 const GAME_DIR = 'Game-main/';
@@ -162,7 +162,8 @@ self.addEventListener('fetch', event => {
   // Cache every HTML, JS, CSS, image, audio, and font file so all games work
   // 100% offline, while refreshing in the background when online to pick up
   // game updates or newly added games.
-  if (url.origin === self.location.origin && url.pathname.startsWith(GAME_SCOPE_PATH)) {
+  if (url.origin === self.location.origin && url.pathname.startsWith(GAME_SCOPE_PATH)
+      && !url.pathname.endsWith('/previews.js')) {   // previews.js belongs to the versioned shell, or an old copy draws into the new cards
     event.respondWith(
       caches.open(GAME_CACHE_VERSION).then(cache =>
         cache.match(req, { ignoreSearch: false }).then(cached => {

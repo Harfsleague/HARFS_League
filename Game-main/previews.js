@@ -304,11 +304,11 @@ function g2048() {
 /* ================= MINESWEEPER (auto reveal, theme cycling) ================= */
 function mines() {
   const TH = [{ bg: '#04070f', tile: '#2f80ff', fg: '#eaf1ff' }, { bg: '#050206', tile: '#d04fb0', fg: '#ffffff' }, { bg: '#353230', tile: '#f08023', fg: '#ffffff' }, { bg: '#040a06', tile: '#2fb24a', fg: '#ecfff0' }, { bg: '#07040d', tile: '#8b5cf6', fg: '#f3edff' }];
-  const C = 9, R = 13, N = C * R; let ti = 0, mine, adj, rev, revT, flag, flagT, clock = 0, phase = 0, pt = 0, theme0 = 0, themeT = 1;
+  const C = 9, R = 9, N = C * R; let ti = 0, mine, adj, rev, revT, flag, flagT, clock = 0, phase = 0, pt = 0, theme0 = 0, themeT = 1;
   const nb = i => { const r = (i / C) | 0, c = i % C, o = []; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { if (!a && !b) continue; const rr2 = r + a, cc = c + b; if (rr2 >= 0 && rr2 < R && cc >= 0 && cc < C) o.push(rr2 * C + cc); } return o; };
   function gen() {
     mine = new Uint8Array(N); adj = new Uint8Array(N); rev = new Uint8Array(N); flag = new Uint8Array(N); revT = new Float64Array(N); flagT = new Float64Array(N);
-    const st = Math.floor(R * .55) * C + Math.floor(C / 2), ban = new Set([st, ...nb(st)]); let k = 0; while (k < 17) { const i = Math.floor(Math.random() * N); if (!mine[i] && !ban.has(i)) { mine[i] = 1; k++; } }
+    const st = Math.floor(R * .55) * C + Math.floor(C / 2), ban = new Set([st, ...nb(st)]); let k = 0; while (k < 10) { const i = Math.floor(Math.random() * N); if (!mine[i] && !ban.has(i)) { mine[i] = 1; k++; } }
     for (let i = 0; i < N; i++) if (!mine[i]) adj[i] = nb(i).reduce((s, n) => s + mine[n], 0);
     phase = 0; pt = 0; start = st;
   }
@@ -323,20 +323,24 @@ function mines() {
     else if (phase === 2 && pt > 3) { theme0 = ti; ti = (ti + 1) % TH.length; themeT = 0; gen(); }
     const a = TH[theme0], b = TH[ti], bg = mix(a.bg, b.bg, themeT), tile = mix(a.tile, b.tile, themeT), fg = themeT < .5 ? a.fg : b.fg;
     g.fillStyle = bg; g.fillRect(0, 0, w, h);
-    // theme dots bar (like the app)
-    const dr = 6, dg = 7, dw = TH.length * (dr * 2 + dg) - dg, dx = (w - dw) / 2 + dr; TH.forEach((th, i) => { g.fillStyle = th.bg; g.beginPath(); g.arc(dx + i * (dr * 2 + dg), 12, dr, 0, 7); g.fill(); g.strokeStyle = i === ti ? fg : 'rgba(255,255,255,.25)'; g.lineWidth = 1; g.stroke(); g.fillStyle = th.tile; g.beginPath(); g.arc(dx + i * (dr * 2 + dg), 12, dr * .5, 0, 7); g.fill(); });
-    const s = Math.floor(Math.min((w - 20) / C, (h - 34) / R)), ox = Math.round((w - s * C) / 2), oy = Math.round(26 + (h - 26 - s * R) / 2), rad = s * .24;
-    g.save(); g.translate(ox, oy);
-    const solid = i => !flag[i] && (!rev[i] || t < revT[i]);
-    g.fillStyle = tile; g.beginPath(); for (let i = 0; i < N; i++) { if (!solid(i)) continue; const c = i % C, r = (i / C) | 0, x = c * s, y = r * s; rr(g, x, y, s, s, rad); if (c + 1 < C && solid(i + 1)) g.rect(x + s / 2, y, s, s); if (r + 1 < R && solid(i + C)) g.rect(x, y + s / 2, s, s); } g.fill();
+    // classic 9×9 board on the left, the game's info column on the right
+    const s = Math.floor((h - 16) / R), ox = 10, oy = Math.round((h - s * R) / 2), NUM = ['', '#6db3ff', '#6ee787', '#ff7b72', '#c297ff', '#ffb454'];
+    const cell = (x, y, col, a) => { g.globalAlpha = a; g.fillStyle = col; g.beginPath(); rr(g, x + 1, y + 1, s - 2, s - 2, 4); g.fill(); g.globalAlpha = 1; };
+    const flagAt = (x, y, k) => { g.fillStyle = '#fff'; g.fillRect(x - 3 * k, y - 6 * k, 1.5 * k, 12 * k); g.beginPath(); g.moveTo(x - 2 * k, y - 6 * k); g.lineTo(x + 5 * k, y - 3 * k); g.lineTo(x - 2 * k, y); g.fill(); };
+    g.textAlign = 'center'; g.textBaseline = 'middle';
     for (let i = 0; i < N; i++) {
-      const x = (i % C) * s, y = ((i / C) | 0) * s;
-      if (rev[i]) { const p = (t - revT[i]) / .3; if (p < 0) continue; if (p < 1) { const k = 1 - ease(p), ww = s * k; g.globalAlpha = .4 + .6 * k; g.fillStyle = tile; g.beginPath(); rr(g, x + (s - ww) / 2, y + (s - ww) / 2, ww, ww, rad * k); g.fill(); g.globalAlpha = 1; }
-        const al = cl((p - .3) / .7); if (al > 0 && adj[i] && !mine[i]) { g.globalAlpha = al; g.fillStyle = fg; g.font = `400 ${Math.round(s * .56)}px Arial`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(adj[i], x + s / 2, y + s / 2 + s * .03); g.globalAlpha = 1; } }
-      else if (flag[i] && t >= flagT[i]) { const k = Math.min(1, (t - flagT[i]) / .25), sc = .5 + .5 * k; g.save(); g.translate(x + s / 2, y + s / 2); g.scale(sc, sc); g.fillStyle = 'rgba(255,255,255,.26)'; g.beginPath(); rr(g, -s * .43, -s * .43, s * .86, s * .86, s * .22); g.fill(); g.fillStyle = fg; g.fillRect(-s * .12, -s * .24, s * .06, s * .5); g.beginPath(); g.moveTo(-s * .08, -s * .24); g.lineTo(s * .2, -s * .12); g.lineTo(-s * .08, 0); g.closePath(); g.fill(); g.restore(); }
+      const x = ox + (i % C) * s, y = oy + ((i / C) | 0) * s, p = rev[i] ? Math.min(1, (t - revT[i]) / .3) : -1;
+      if (p < 0) { cell(x, y, tile, 1); if (flag[i] && t >= flagT[i]) flagAt(x + s / 2, y + s / 2, Math.min(1, (t - flagT[i]) / .25)); continue; }
+      cell(x, y, '#ffffff', .07); if (p < 1) cell(x, y, tile, 1 - ease(p));
+      if (adj[i]) { g.globalAlpha = cl(p); g.fillStyle = NUM[adj[i]] || fg; g.font = `700 ${Math.round(s * .6)}px Arial`; g.fillText(adj[i], x + s / 2, y + s / 2 + 1); g.globalAlpha = 1; }
     }
-    g.restore();
-    g.fillStyle = 'rgba(10,10,14,.85)'; g.beginPath(); g.arc(w - 26, h - 24, 15, 0, 7); g.fill(); g.strokeStyle = 'rgba(255,255,255,.3)'; g.stroke(); g.fillStyle = '#fff'; g.fillRect(w - 29, h - 32, 2, 16); g.beginPath(); g.moveTo(w - 27, h - 32); g.lineTo(w - 19, h - 29); g.lineTo(w - 27, h - 25); g.fill();
+    const rx = ox + s * C + 14, rw = w - rx - 10, cx = rx + rw / 2; if (rw < 90) return;
+    const box = (x, y, bw, bh, on) => { g.fillStyle = on ? tile : 'rgba(255,255,255,.08)'; g.beginPath(); rr(g, x, y, bw, bh, 9); g.fill(); };
+    const left = 10 - flag.reduce((a, v) => a + v, 0), sec = Math.floor(t) % 600, half = (rw - 6) / 2;
+    [['زمان', Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0')], ['مین', left]].forEach(([l, v], n) => { const x = rx + n * (half + 6); box(x, oy, half, 44); g.fillStyle = fg; g.globalAlpha = .65; g.font = '10px Tahoma,Arial'; g.fillText(l, x + half / 2, oy + 12); g.globalAlpha = 1; g.font = 'bold 16px Arial'; g.fillText(v, x + half / 2, oy + 30); });
+    g.globalAlpha = .7; g.font = '11px Tahoma,Arial'; g.fillText('معمولی  ·  ۹×۹', cx, oy + 62); g.globalAlpha = 1;
+    ['حفر', 'پرچم'].forEach((l, n) => { const x = rx + n * (half + 6), on = (phase === 2) === (n === 1); box(x, oy + 78, half, 30, on); g.fillStyle = on ? bg : fg; g.font = 'bold 12px Tahoma,Arial'; g.fillText(l, x + half / 2, oy + 94); });
+    TH.forEach((th, n) => { const x = rx + (n + .5) * rw / TH.length, y = oy + s * R - 16; g.fillStyle = th.tile; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); if (n === ti) { g.strokeStyle = fg; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 10, 0, 7); g.stroke(); } });
   } };
 }
 
