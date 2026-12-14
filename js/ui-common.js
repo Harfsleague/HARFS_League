@@ -8,9 +8,12 @@
 // SHARED HELPERS (used by many screens — keep them in this early-loaded file)
 // ===========================================================
 function escapeHtml(s){
-    const d=document.createElement('div');
-    d.textContent = s==null ? '' : String(s);
-    return d.innerHTML;
+    return (s==null ? '' : String(s))
+        .replace(/&/g,'&amp;')
+        .replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;')
+        .replace(/'/g,'&#39;');
 }
 function timeAgo(ts, { fa=false, empty='—' }={}){
     if(!ts) return empty;

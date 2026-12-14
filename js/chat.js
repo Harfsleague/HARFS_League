@@ -71,9 +71,10 @@ async function chatMediaTap(id){
     slot.dataset.state = 'loading'; slot.classList.add('loading');
     try{
         const url = await chatBlob(m);
-        if(m.k === 'image'){ slot.innerHTML = `<img class="chat-img" alt="" src="${url}">`; slot.dataset.state = 'ready'; }
-        else if(m.k === 'video'){ slot.innerHTML = `<video class="chat-vid" controls playsinline preload="metadata" src="${url}"></video>`; slot.dataset.state = 'ready'; }
-        else if(m.k === 'audio'){ slot.innerHTML = `<audio class="chat-aud" controls src="${url}"></audio>`; slot.dataset.state = 'ready'; }
+        const safeUrl = escapeHtml(url);
+        if(m.k === 'image'){ slot.innerHTML = `<img class="chat-img" alt="" src="${safeUrl}">`; slot.dataset.state = 'ready'; }
+        else if(m.k === 'video'){ slot.innerHTML = `<video class="chat-vid" controls playsinline preload="metadata" src="${safeUrl}"></video>`; slot.dataset.state = 'ready'; }
+        else if(m.k === 'audio'){ slot.innerHTML = `<audio class="chat-aud" controls src="${safeUrl}"></audio>`; slot.dataset.state = 'ready'; }
         else { chatDownloadUrl(url, m.mn); slot.dataset.state = ''; }
     }catch(e){ slot.dataset.state = ''; showToast('Could not load the file','error',2400); }
     slot.classList.remove('loading');
@@ -380,6 +381,8 @@ function chatReactMap(id){ return chatReacts[id] || {}; }
 function chatBuildNode(m){
     const mine = m.t === loggedInTeam;
     const name = escapeHtml(TEAM_DISPLAY_NAMES[m.t] || m.t);
+    const safeMsgId = escapeHtml(String(m.id || '').replace(/[^a-zA-Z0-9_-]/g, ''));
+    const safeReplyId = escapeHtml(String(m.r || '').replace(/[^a-zA-Z0-9_-]/g, ''));
     const parent = m.r ? chatMsgs.find(x=>x.id===m.r) : null;
     let media = '';
     if(m.mi){
@@ -387,9 +390,9 @@ function chatBuildNode(m){
         const inner = m.k==='file'
             ? `<div class="chat-file"><i class="fas ${ico}"></i><span><b dir="auto">${escapeHtml(m.mn||'file')}</b><em>${chatSize(m.ms||0)}</em></span><i class="fas fa-download chat-file-dl"></i></div>`
             : `<div class="chat-ph chat-ph-${m.k}"><i class="fas ${ico}"></i><span>${m.k==='audio' ? 'Voice message' : ''} ${chatSize(m.ms||0)}</span></div>`;
-        media = `<div class="chat-media" onclick="event.stopPropagation();chatMediaTap('${m.id}')">${inner}</div>`;
+        media = `<div class="chat-media" onclick="event.stopPropagation();chatMediaTap('${safeMsgId}')">${inner}</div>`;
     }
-    const quote = m.r ? `<div class="chat-quote" onclick="event.stopPropagation();chatJumpTo('${m.r}')"><b style="color:${parent?chatColor(parent.t):'inherit'}">${parent ? escapeHtml(TEAM_DISPLAY_NAMES[parent.t]||parent.t) : ''}</b><span dir="auto">${parent ? escapeHtml(chatPreviewText(parent)) : 'پیام حذف شده'}</span></div>` : '';
+    const quote = m.r ? `<div class="chat-quote" onclick="event.stopPropagation();chatJumpTo('${safeReplyId}')"><b style="color:${parent?chatColor(parent.t):'inherit'}">${parent ? escapeHtml(TEAM_DISPLAY_NAMES[parent.t]||parent.t) : ''}</b><span dir="auto">${parent ? escapeHtml(chatPreviewText(parent)) : 'پیام حذف شده'}</span></div>` : '';
     const xquote = m.xq ? chatXQuoteHtml(m.xq) : '';
     const el = document.createElement('div');
     el.className = 'chat-item'; el.dataset.id = m.id; el.dataset.ts = m.ts;
@@ -398,7 +401,7 @@ function chatBuildNode(m){
             <span class="chat-swipe-ic"><i class="fas fa-reply"></i></span>
             ${mine ? '' : `<img class="chat-avatar" src="${teamLogoUrl(m.t)}" alt="" onerror="this.style.opacity='.3'">`}
             <div class="chat-col">
-                <div class="chat-bubble" onclick="chatBubbleTap(event,'${m.id}')">
+                <div class="chat-bubble" onclick="chatBubbleTap(event,'${safeMsgId}')">
                     ${mine ? '' : `<div class="chat-name" style="color:${chatColor(m.t)}">${name}</div>`}
                     ${quote}${xquote}${media}
                     <div class="chat-text" dir="auto"${m.x ? '' : ' hidden'}>${chatTextHtml(m)}</div>

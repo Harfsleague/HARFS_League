@@ -17,3 +17,5 @@ jobs:
           node-version: '20'
       - name: Run HARFS integrity check
         run: node scripts/check-integrity.mjs
+      - name: Run HARFS unit tests
+        run: node --test scripts/run-tests.mjs
