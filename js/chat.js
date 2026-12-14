@@ -1742,10 +1742,44 @@ async function gameSyncOffline({ manual = false, silent = false } = {}){
 
 function openGamePage(){
     navigate('game');
+    gamePreviewsInit();
     const v = chatEl('game-hub-view'), d = chatEl('gh-dino'); if(d) d.hidden = true;
     if(v){ v.classList.remove('in'); void v.offsetWidth; v.classList.add('in'); }
     // keep the offline copies of the games fresh in the background
     gameLoadCatalogFromIdb().then(()=>{ if(navigator.onLine) gameSyncOffline({ manual:false, silent:true }); });
+}
+// the animated previews and the drifting background of the Games page (same ones the old game hub had)
+let gamePreviewsOn = false;
+function gamePreviewsInit(){
+    const n = (v) => v.toLocaleString('fa-IR'), put = (id, t) => { const el = chatEl('gh-' + id); if(el) el.textContent = t; };
+    try{
+        const t = +localStorage.getItem('tetris-best-v2') || 0, g = +localStorage.getItem('g2048-best') || 0;
+        if(t) put('tbest', 'رکورد: ' + n(t));
+        if(g) put('b2048', 'رکورد: ' + n(g));
+        const time = (key, id, label) => {
+            const a = JSON.parse(localStorage.getItem(key) || '[]').filter(r=>r.d === 0).map(r=>r.t);
+            if(!a.length) return;
+            const s = Math.floor(Math.min(...a) / 1000);
+            put(id, label + n(Math.floor(s / 60)) + ':' + String(s % 60).padStart(2, '0').replace(/\d/g, d => n(+d)));
+        };
+        time('sd-records', 'bsd', 'بهترین زمان (معمولی): ');
+        time('ms-records', 'bms', 'بهترین زمان (Normal): ');
+    }catch(e){}
+    if(gamePreviewsOn) return;
+    gamePreviewsOn = true;
+    const sc = document.createElement('script'); sc.src = GAME_DIR + 'previews.js'; sc.onerror = () => { gamePreviewsOn = false; sc.remove(); };
+    document.body.appendChild(sc);
+    const bg = document.createElement('div'); bg.id = 'gh-bg'; bg.setAttribute('aria-hidden', 'true');
+    const sym = [['#3ddc97','<path d="M12 3.5 21 19.5H3z"/>'], ['#ff4d5e','<circle cx="12" cy="12" r="8.5"/>'], ['#4aa3ff','<path d="M5 5l14 14M19 5L5 19"/>'], ['#ff6ec7','<rect x="4" y="4" width="16" height="16" rx="1.2"/>']];
+    for(let i = 0; i < 9; i++){
+        const [col, path] = sym[i % 4], s = 24 + Math.random() * 30;
+        bg.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 24 24" style="left:${Math.random() * 92}%;width:${s}px;height:${s}px;color:${col};--dx:${(Math.random() - .5) * 90}px;animation-duration:${13 + Math.random() * 15}s;animation-delay:${-Math.random() * 24}s">${path}</svg>`);
+    }
+    document.body.appendChild(bg);
+    const screen = chatEl('game-screen');
+    const sync = () => bg.classList.toggle('show', screen.classList.contains('active') && !screen.classList.contains('playing'));
+    new MutationObserver(sync).observe(screen, { attributes:true, attributeFilter:['class'] });
+    sync();
 }
 function gameSetPlaying(on){
     document.body.classList.toggle('game-fs', on);       // header capsule folds away, CD and Profile bubbles hide

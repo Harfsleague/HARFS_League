@@ -1499,23 +1499,29 @@
         <div class="gh" id="game-hub-view">
             <div class="isl-bubble gh-title"><span>GAMES</span></div>
             <div class="gh-grid">
-                <button type="button" class="gh-card gh-wide" style="--c:#a3e635;--i:0" onclick="gameDino()">
-                    <span class="gh-ic">🦖</span><span class="gh-txt"><b dir="auto">Dino</b><small dir="rtl">دایناسور معروف کروم؛ بپر و رکورد بزن.</small></span>
+                <button type="button" class="gh-card" style="--i:0" onclick="gameDino()">
+                    <span class="gh-thumb t6"><i>🦖</i></span>
+                    <span class="gh-info" dir="rtl"><b dir="auto">Dino</b><small>دایناسور معروف کروم؛ بپر و رکورد بزن.</small><em>chrome://dino</em></span>
                 </button>
-                <button type="button" class="gh-card" style="--c:#38bdf8;--i:1" onclick="gamePlay('tetris/')">
-                    <span class="gh-ic">🧱</span><span class="gh-txt"><b dir="auto">تتریس</b><small dir="rtl">بچین، ردیف پاک کن، نفس بکش!</small></span>
+                <button type="button" class="gh-card" style="--i:1" onclick="gamePlay('tetris/')">
+                    <span class="gh-thumb t1"><canvas data-p="tetris"></canvas></span>
+                    <span class="gh-info" dir="rtl"><b dir="auto">تتریس</b><small>بچین، ردیف پاک کن، نفس بکش. تا وقتی سقف نرسیده!</small><em id="gh-tbest">رکورد: ۰</em></span>
                 </button>
-                <button type="button" class="gh-card" style="--c:#22c55e;--i:2" onclick="gamePlay('soccer/')">
-                    <span class="gh-ic">⚽</span><span class="gh-txt"><b dir="auto">فوتبال دیسکی</b><small dir="rtl">بکش، ول کن، گل! تا ۳ گل.</small></span>
+                <button type="button" class="gh-card" style="--i:2" onclick="gamePlay('soccer/')">
+                    <span class="gh-thumb t2"><canvas data-p="soccer"></canvas></span>
+                    <span class="gh-info" dir="rtl"><b dir="auto">فوتبال دیسکی</b><small>بکش، ول کن، گل! اولین نفر با ۳ گل قهرمان است.</small><em>انتخاب ترکیب · ۳ سطح کامپیوتر</em></span>
                 </button>
-                <button type="button" class="gh-card" style="--c:#fbbf24;--i:3" onclick="gamePlay('2048/')">
-                    <span class="gh-ic">🔢</span><span class="gh-txt"><b dir="auto">2048</b><small dir="rtl">دوتا دوتا جمع کن تا ۲۰۴۸.</small></span>
+                <button type="button" class="gh-card" style="--i:3" onclick="gamePlay('2048/')">
+                    <span class="gh-thumb t3"><canvas data-p="g2048"></canvas></span>
+                    <span class="gh-info" dir="rtl"><b dir="auto">2048</b><small>دوتا دوتا جمع کن تا غول ۲۰۴۸ بیدار شود.</small><em id="gh-b2048">رکورد: ۰</em></span>
                 </button>
-                <button type="button" class="gh-card" style="--c:#fb7185;--i:4" onclick="gamePlay('minesweeper/')">
-                    <span class="gh-ic">💣</span><span class="gh-txt"><b dir="auto">مین‌روب</b><small dir="rtl">یک کلیک اشتباه و بوم!</small></span>
+                <button type="button" class="gh-card" style="--i:4" onclick="gamePlay('minesweeper/')">
+                    <span class="gh-thumb t4"><canvas data-p="mines"></canvas></span>
+                    <span class="gh-info" dir="rtl"><b dir="auto">مین‌روب</b><small>یک کلیک اشتباه و بوم! تنهایی یا رودررو.</small><em id="gh-bms">بهترین زمان: —</em></span>
                 </button>
-                <button type="button" class="gh-card" style="--c:#a78bfa;--i:5" onclick="gamePlay('sudoku/')">
-                    <span class="gh-ic">🧩</span><span class="gh-txt"><b dir="auto">سودوکو</b><small dir="rtl">۹ عدد، صفر حدس.</small></span>
+                <button type="button" class="gh-card" style="--i:5" onclick="gamePlay('sudoku/')">
+                    <span class="gh-thumb t5"><canvas data-p="sudoku"></canvas></span>
+                    <span class="gh-info" dir="rtl"><b dir="auto">سودوکو</b><small>۹ عدد، صفر حدس. مغزت را گرم کن.</small><em id="gh-bsd">بهترین زمان: —</em></span>
                 </button>
             </div>
             <div class="gh-dino" id="gh-dino" hidden onclick="if(event.target===this)this.hidden=true">

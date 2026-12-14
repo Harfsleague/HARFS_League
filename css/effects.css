@@ -5570,19 +5570,21 @@ body.game-fs #hero-logo-container.in-header{ transition:opacity .4s ease, scale 
 .gh .gh-title{ position:relative; width:max-content; margin:0 auto 16px; height:40px; padding:0 24px; border-radius:99px; cursor:default; }
 .gh-title span{ font-size:.95rem; font-weight:900; letter-spacing:6px; padding-left:6px; background:linear-gradient(100deg,#fff7d6,#fbbf24 28%,#f472b6 62%,#67e8f9); background-size:200% 100%;
     -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; animation:mphShimmer 7s ease-in-out infinite alternate; }
-.gh-grid{ display:grid; grid-template-columns:1fr 1fr; gap:11px; }
-.gh-card{ display:flex; flex-direction:column; align-items:center; gap:9px; min-width:0; padding:15px 10px 13px; border-radius:24px; color:#fff; font-family:inherit; text-align:center; cursor:pointer;
-    border:1px solid rgba(255,255,255,.13); border-top-color:rgba(255,255,255,.3);
-    background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--c) 22%,transparent),transparent 65%), color-mix(in srgb,var(--bg-to) 28%,rgba(4,8,18,.34));
-    -webkit-backdrop-filter:blur(8px) saturate(170%); backdrop-filter:blur(8px) saturate(170%); box-shadow:0 14px 28px -16px #000, inset 0 1px 1px rgba(255,255,255,.22);
-    transition:scale .2s cubic-bezier(.22,1,.36,1); }
-.gh-card:active{ scale:.95; }
-.gh-ic{ display:flex; align-items:center; justify-content:center; width:56px; height:56px; margin:0 auto; border-radius:19px; font-size:1.7rem; line-height:1;
-    background:color-mix(in srgb,var(--c,#a3e635) 18%,rgba(2,6,23,.4)); border:1px solid color-mix(in srgb,var(--c,#a3e635) 42%,transparent); box-shadow:0 0 16px -4px var(--c,#a3e635); }
-.gh-txt{ display:flex; flex-direction:column; gap:3px; min-width:0; }
-.gh-txt b{ font-size:.86rem; font-weight:900; } .gh-txt small{ font-size:.64rem; line-height:1.6; color:#cbd5e1; }
-.gh-wide{ grid-column:1 / -1; flex-direction:row; direction:rtl; gap:14px; padding:14px 16px; text-align:right; }
-.gh-wide .gh-ic{ margin:0; }
+.gh-grid{ display:grid; grid-template-columns:1fr; gap:18px; }
+.gh-card{ display:block; width:100%; min-width:0; padding:0; overflow:hidden; border-radius:22px; color:#fff; font-family:inherit; text-align:right; cursor:pointer; isolation:isolate;
+    border:2px solid rgba(255,255,255,.18); background:rgba(255,255,255,.06); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); box-shadow:0 10px 30px rgba(0,0,0,.45); transition:scale .2s cubic-bezier(.22,1,.36,1); }
+.gh-card:active{ scale:.96; border-color:#ffe57a; }
+.gh-thumb{ display:block; position:relative; height:200px; overflow:hidden; background:#000; }
+.gh-thumb canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+.gh-thumb.t1{ background:radial-gradient(circle at 50% 120%,#1b2250,#000); }
+.gh-thumb.t2{ background:repeating-linear-gradient(90deg,#2f8a3b 0 12.5%,#369a43 12.5% 25%); }
+.gh-thumb.t3{ background:#faf8ef; } .gh-thumb.t4{ background:#04070f; }
+.gh-thumb.t6{ display:flex; align-items:center; justify-content:center; height:120px; background:radial-gradient(circle at 50% 120%,#3f6212,#04070f 75%); }
+.gh-thumb.t6 i{ font-style:normal; font-size:3.6rem; }
+.gh-info{ display:block; padding:14px 16px 16px; }
+.gh-info b{ display:block; margin-bottom:4px; font-size:1.2rem; font-weight:900; text-align:right; }
+.gh-info small{ display:block; font-size:.8rem; line-height:1.8; color:#aab2d5; }
+.gh-info em{ display:inline-block; margin-top:8px; font-style:normal; font-size:.68rem; color:#ffe57a; background:rgba(255,229,122,.12); border-radius:8px; padding:3px 8px; }
 .gh.in .gh-title{ animation:ghIn .55s cubic-bezier(.22,1.2,.36,1) both; }
 .gh.in .gh-card{ animation:ghIn .6s cubic-bezier(.22,1,.36,1) backwards; animation-delay:calc(.08s + var(--i) * .055s); }
 .gh-dino{ position:fixed; inset:0; z-index:7000; display:flex; align-items:center; justify-content:center; padding:24px; background:rgba(2,6,23,.62); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); animation:ghFade .25s ease both; }
@@ -5597,3 +5599,14 @@ body.game-fs #hero-logo-container.in-header{ transition:opacity .4s ease, scale 
 body.perf-no-blur .gh-card, body.lite-mode .gh-card{ -webkit-backdrop-filter:none; backdrop-filter:none; background:var(--bg-mid); }
 body.perf-no-anim .gh *, body.perf-no-anim #game-screen.playing{ animation:none !important; }
 @media (prefers-reduced-motion:reduce){ .gh *, #game-screen.playing{ animation:none !important; } }
+
+/* v227 — Games page background: the old hub's moving gradient and floating symbols */
+#gh-bg{ position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; opacity:0; visibility:hidden; transition:opacity .45s ease, visibility 0s .45s;
+    background:linear-gradient(160deg,#1a2050,#0b0e1c 55%,#10241c); background-size:200% 200%; animation:ghBgMove 16s ease-in-out infinite alternate; }
+#gh-bg.show{ opacity:1; visibility:visible; transition:opacity .45s ease; }
+#gh-bg:not(.show), #gh-bg:not(.show) svg{ animation-play-state:paused; }
+#gh-bg svg{ position:absolute; bottom:-70px; opacity:0; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 0 6px currentColor); animation:ghSym linear infinite; }
+@keyframes ghBgMove{ from{ background-position:0 0; } to{ background-position:100% 100%; } }
+@keyframes ghSym{ 0%{ opacity:0; transform:translate(0,0) rotate(0); } 10%{ opacity:.65; } 50%{ transform:translate(var(--dx),-60vh) rotate(180deg); } 90%{ opacity:.5; } 100%{ opacity:0; transform:translate(0,-118vh) rotate(360deg); } }
+body.perf-no-anim #gh-bg, body.perf-no-anim #gh-bg svg{ animation:none; }
+@media (prefers-reduced-motion:reduce){ #gh-bg, #gh-bg svg{ animation:none; } }
