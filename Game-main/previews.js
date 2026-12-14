@@ -371,7 +371,7 @@ function sudoku() {
     else if (phase === 1 && pt > 2.6) { theme0 = ti; ti = (ti + 1) % TH.length; themeT = 0; gen(); }
     const a = TH[theme0], b = TH[ti], bg = mix(a.bg, b.bg, themeT), tile = mix(a.tile, b.tile, themeT), fg = themeT < .5 ? a.fg : b.fg;
     g.fillStyle = bg; g.fillRect(0, 0, w, h);
-    const m = 10, bs = Math.floor(Math.min(h - 2 * m, w * .52)), s = bs / 9, x0 = m, y0 = (h - bs) / 2;
+    const wide = w > h * 1.2, m = wide ? 10 : 7, bs = Math.floor(Math.min(h - 2 * m, wide ? w * .52 : w - 2 * m)), s = bs / 9, x0 = wide ? m : (w - bs) / 2, y0 = (h - bs) / 2;
     const sr = sel >= 0 ? Math.floor(sel / 9) : -1, sc = sel >= 0 ? sel % 9 : -1;
     g.strokeStyle = 'rgba(200,210,230,.7)'; g.lineWidth = 2; g.beginPath(); g.rect(x0, y0, bs, bs); g.stroke();
     for (let i = 0; i < 81; i++) {
@@ -383,7 +383,7 @@ function sudoku() {
     }
     for (let k = 1; k < 9; k++) { g.strokeStyle = k % 3 === 0 ? 'rgba(200,210,230,.7)' : 'rgba(200,210,230,.2)'; g.lineWidth = k % 3 === 0 ? 2 : 1; g.beginPath(); g.moveTo(x0 + k * s, y0); g.lineTo(x0 + k * s, y0 + bs); g.moveTo(x0, y0 + k * s); g.lineTo(x0 + bs, y0 + k * s); g.stroke(); }
     // ---- right column: timer, info, number pad, tools (same as the real screen) ----
-    const rx = x0 + bs + 16, rw = w - rx - m; if (rw < 90) return; const cx = rx + rw / 2;
+    const rx = x0 + bs + 16, rw = w - rx - m; if (!wide || rw < 90) return; const cx = rx + rw / 2;
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = fg; g.font = '600 16px Arial'; const sec = 200 + Math.floor(secs); g.fillText(FA(String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0')), cx, y0 + 8);
     g.globalAlpha = .7; g.font = '10px Tahoma,Arial'; g.fillText('سختی: سخت  ·  اشتباه‌ها: ' + FA(0), cx, y0 + 28); g.globalAlpha = 1;
     const cnt = new Array(10).fill(0); for (let i = 0; i < 81; i++) if (val[i]) cnt[val[i]]++;
@@ -404,7 +404,7 @@ document.querySelectorAll('canvas[data-p]').forEach(cv => {
   const fac = { tetris, soccer, g2048, mines, sudoku }[cv.dataset.p]; if (!fac) return;
   let inst = null; try { inst = fac(); } catch (e) { console.warn('preview failed', e); return; }
   const o = { cv, g: cv.getContext('2d'), w: 0, h: 0, dpr: 1, vis: true, inst, fails: 0 };
-  const fit = () => { const r = cv.parentElement.getBoundingClientRect(); o.w = r.width; o.h = r.height; o.dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(o.w * o.dpr); cv.height = Math.round(o.h * o.dpr); };
+  const fit = () => { const el = cv.parentElement; o.w = el.clientWidth; o.h = el.clientHeight; o.dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(o.w * o.dpr); cv.height = Math.round(o.h * o.dpr); };
   fit(); if (window.ResizeObserver) new ResizeObserver(fit).observe(cv.parentElement); else window.addEventListener('resize', fit);
   if (window.IntersectionObserver) new IntersectionObserver(e => { o.vis = e[0].isIntersecting; }).observe(cv);
   reg.push(o);
@@ -412,7 +412,7 @@ document.querySelectorAll('canvas[data-p]').forEach(cv => {
 let last = 0;
 function loop(t) {
   const dt = Math.min(.05, (t - last) / 1000 || .016); last = t;
-  if (!document.hidden) for (const o of reg) if (o.vis && o.w && o.fails < 5) { try { o.g.setTransform(o.dpr, 0, 0, o.dpr, 0, 0); o.inst.frame(o.g, o.w, o.h, dt, t / 1000); } catch (e) { o.fails++; if (o.fails === 1) console.warn('preview error', e); } }
+  if (!document.hidden) for (const o of reg) if (o.vis && o.w && o.fails < 5) { try { o.g.setTransform(o.dpr, 0, 0, o.dpr, 0, 0); if (o.cv.dataset.p === 'soccer' && o.h > o.w) { o.g.translate(o.w, 0); o.g.rotate(Math.PI / 2); o.inst.frame(o.g, o.h, o.w, dt, t / 1000); } else o.inst.frame(o.g, o.w, o.h, dt, t / 1000); } catch (e) { o.fails++; if (o.fails === 1) console.warn('preview error', e); } }
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
