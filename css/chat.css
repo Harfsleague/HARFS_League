@@ -199,9 +199,10 @@
 .chat-viewer-dl{ position:absolute; bottom:calc(20px + env(safe-area-inset-bottom,0px)); right:18px; width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,.14); color:#fff; display:flex; align-items:center; justify-content:center; }
 
 /* ---------- game: the whole screen ---------- */
-#game-screen.page-screen{ padding:0; overflow:hidden; background:#000; }
-#game-screen.page-screen.active{ position:fixed; inset:0; width:100%; height:100%; height:100dvh; z-index:6500; }
-body.game-fs #bottom-navigation, body.game-fs #hero-logo-container, body.game-fs #lite-banner{ display:none !important; }
+#game-screen.page-screen.playing{ padding:0; overflow:hidden; background:#000; }
+#game-screen.page-screen.active.playing{ position:fixed; inset:0; width:100%; height:100%; height:100dvh; z-index:6500; }
+body.game-fs #bottom-navigation, body.game-fs #lite-banner{ display:none !important; }
+body.game-fs #hero-logo-container{ opacity:0 !important; scale:.25; pointer-events:none !important; }
 .game-stage{ position:absolute; inset:0; background:#000; }
 #game-frame{ position:absolute; inset:0; width:100%; height:100%; border:0; background:#0b1220; }
 .game-loading{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; color:var(--primary); font-size:.78rem; text-align:center; padding:0 24px; z-index:1; pointer-events:none; }

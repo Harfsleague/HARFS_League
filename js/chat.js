@@ -102,7 +102,7 @@ function harfsChatGameOnRoute(route){
     chatOpen = (route === 'chat');
     if(was && !chatOpen){ chatRecCancel(); chatClosePop(); chatReadAtOpen = null; chatToggleEmoji(false); if(chatSearch){ chatSearch = ''; const s = chatEl('chat-search'); if(s) s.value = ''; const bar = chatEl('chat-searchbar'); if(bar) bar.hidden = true; } }
     if(route !== 'game') gameStop();
-    document.body.classList.toggle('game-fs', route === 'game');          // the game takes the whole screen: no header, no bottom bar
+    gameSetPlaying(false);                                                   // the Games page keeps the header; only a running game is full screen
     if(route !== 'game') gameLeaveFullscreen();
     chatSchedule(true);
 }
@@ -1741,10 +1741,34 @@ async function gameSyncOffline({ manual = false, silent = false } = {}){
 }
 
 function openGamePage(){
-    haptic([8]);
     navigate('game');
-    gameStart();
+    const v = chatEl('game-hub-view'), d = chatEl('gh-dino'); if(d) d.hidden = true;
+    if(v){ v.classList.remove('in'); void v.offsetWidth; v.classList.add('in'); }
+    // keep the offline copies of the games fresh in the background
+    gameLoadCatalogFromIdb().then(()=>{ if(navigator.onLine) gameSyncOffline({ manual:false, silent:true }); });
+}
+function gameSetPlaying(on){
+    document.body.classList.toggle('game-fs', on);       // header capsule folds away, CD and Profile bubbles hide
+    chatEl('game-screen')?.classList.toggle('playing', on);
+    if(typeof betaNavSync === 'function') betaNavSync();
+}
+function gamePlay(path){
+    haptic([8]);
+    gameStop();
+    gameSetPlaying(true);
+    gameStart(new URL(path, GAME_URL).href);
     gameEnterFullscreen();
+}
+function gameExit(){
+    haptic([6]);
+    gameMenu(false); gameStop(); gameLeaveFullscreen(); gameSetPlaying(false);
+}
+// web pages are not allowed to open chrome:// addresses, so the address is offered for copying
+function gameDino(){ haptic([8]); const d = chatEl('gh-dino'); if(d) d.hidden = false; }
+async function gameDinoCopy(btn){
+    try{ await navigator.clipboard.writeText('chrome://dino'); btn.textContent = 'کپی شد ✓'; }
+    catch(e){ btn.textContent = 'خودت تایپ کن: chrome://dino'; }
+    setTimeout(()=>{ btn.textContent = 'کپی آدرس'; }, 2200);
 }
 function gameEnterFullscreen(){
     const el = chatEl('game-screen'); if(!el) return;
@@ -1771,7 +1795,7 @@ async function gameStart(targetUrl){
     if(gameFrame){ gameFrame.remove(); gameFrame = null; }
 
     const normTarget = normalizeGameUrl(gameActiveUrl || GAME_URL);
-    const cachedPage = await gameIdbGet('pages', normTarget) || await gameIdbGet('pages', normalizeGameUrl(GAME_URL));
+    const cachedPage = await gameIdbGet('pages', normTarget) || (navigator.onLine ? null : await gameIdbGet('pages', normalizeGameUrl(GAME_URL)));
 
     // If we have a cached offline bundle, we can boot IMMEDIATELY (both offline and online!)
     if(cachedPage && cachedPage.html){

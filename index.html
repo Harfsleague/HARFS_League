@@ -1496,11 +1496,42 @@
 
     <!-- ============ GAME — Offline-Capable Multi-Game Hub (Overall → Game) ============ -->
     <div id="game-screen" class="page-screen">
+        <div class="gh" id="game-hub-view">
+            <div class="isl-bubble gh-title"><span>GAMES</span></div>
+            <div class="gh-grid">
+                <button type="button" class="gh-card gh-wide" style="--c:#a3e635;--i:0" onclick="gameDino()">
+                    <span class="gh-ic">🦖</span><span class="gh-txt"><b dir="auto">Dino</b><small dir="rtl">دایناسور معروف کروم؛ بپر و رکورد بزن.</small></span>
+                </button>
+                <button type="button" class="gh-card" style="--c:#38bdf8;--i:1" onclick="gamePlay('tetris/')">
+                    <span class="gh-ic">🧱</span><span class="gh-txt"><b dir="auto">تتریس</b><small dir="rtl">بچین، ردیف پاک کن، نفس بکش!</small></span>
+                </button>
+                <button type="button" class="gh-card" style="--c:#22c55e;--i:2" onclick="gamePlay('soccer/')">
+                    <span class="gh-ic">⚽</span><span class="gh-txt"><b dir="auto">فوتبال دیسکی</b><small dir="rtl">بکش، ول کن، گل! تا ۳ گل.</small></span>
+                </button>
+                <button type="button" class="gh-card" style="--c:#fbbf24;--i:3" onclick="gamePlay('2048/')">
+                    <span class="gh-ic">🔢</span><span class="gh-txt"><b dir="auto">2048</b><small dir="rtl">دوتا دوتا جمع کن تا ۲۰۴۸.</small></span>
+                </button>
+                <button type="button" class="gh-card" style="--c:#fb7185;--i:4" onclick="gamePlay('minesweeper/')">
+                    <span class="gh-ic">💣</span><span class="gh-txt"><b dir="auto">مین‌روب</b><small dir="rtl">یک کلیک اشتباه و بوم!</small></span>
+                </button>
+                <button type="button" class="gh-card" style="--c:#a78bfa;--i:5" onclick="gamePlay('sudoku/')">
+                    <span class="gh-ic">🧩</span><span class="gh-txt"><b dir="auto">سودوکو</b><small dir="rtl">۹ عدد، صفر حدس.</small></span>
+                </button>
+            </div>
+            <div class="gh-dino" id="gh-dino" hidden onclick="if(event.target===this)this.hidden=true">
+                <div class="gh-dino-box" dir="rtl">
+                    <div class="gh-ic">🦖</div>
+                    <p>مرورگر اجازه نمی‌دهد سایت‌ها خودشان صفحهٔ دایناسور را باز کنند. آدرس را کپی کن و در نوار آدرس <b>Chrome</b> بچسبان.</p>
+                    <code dir="ltr">chrome://dino</code>
+                    <button type="button" onclick="gameDinoCopy(this)">کپی آدرس</button>
+                </div>
+            </div>
+        </div>
         <div class="game-stage" id="game-stage">
             <div class="game-loading" id="game-loading"><span class="spinner"></span><span id="game-loading-msg">Loading game…</span></div>
         </div>
         <div class="game-fab" id="game-fab">
-            <button type="button" class="game-fab-btn" onclick="navigate('main-league')" aria-label="Back"><i class="fas fa-arrow-left"></i></button>
+            <button type="button" class="game-fab-btn" onclick="gameExit()" aria-label="Back"><i class="fas fa-arrow-left"></i></button>
             <button type="button" class="game-fab-btn game-fab-more" onclick="gameMenu()" aria-label="Menu"><i class="fas fa-ellipsis"></i></button>
             <button type="button" class="game-fab-btn game-offline-ic-btn" id="game-status-pill" onclick="gameToggleHubDrawer()" aria-label="Offline mode &amp; games">
                 <i class="fas fa-bolt" id="game-status-icon"></i>
