@@ -498,17 +498,11 @@ function magTacticsPitch(d, uid) {
     const ball = d.ball ? `<circle cx="${d.ball.x}" cy="${d.ball.y}" r="1.35" fill="#fff" stroke="#111" stroke-width=".4"/>` : '';
     return `<svg class="mtac-pitch" viewBox="0 0 68 105" xmlns="http://www.w3.org/2000/svg" direction="ltr" role="img" aria-label="${escapeHtml(d.caption || '')}">
         <defs>
-            <linearGradient id="${uid}-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8f4e"/><stop offset="1" stop-color="#1f6b3a"/></linearGradient>
+            <linearGradient id="${uid}-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14503a"/><stop offset="1" stop-color="#0b2f27"/></linearGradient>
             <marker id="${uid}-ahp" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M0 0L6 3L0 6z" fill="#fde047"/></marker>
             <marker id="${uid}-ahr" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M0 0L6 3L0 6z" fill="#fff"/></marker>
         </defs>
-        <rect x="0" y="0" width="68" height="105" rx="3" fill="url(#${uid}-g)"/>
-        ${[0, 1, 2, 3, 4, 5, 6].map(i => `<rect x="0" y="${i * 15}" width="68" height="7.5" fill="#000" opacity=".045"/>`).join('')}
-        <g fill="none" stroke="#fff" stroke-opacity=".75" stroke-width=".55">
-            <rect x="2.5" y="2.5" width="63" height="100"/><line x1="2.5" y1="52.5" x2="65.5" y2="52.5"/><circle cx="34" cy="52.5" r="8"/>
-            <rect x="14" y="2.5" width="40" height="16"/><rect x="24" y="2.5" width="20" height="6"/>
-            <rect x="14" y="86.5" width="40" height="16"/><rect x="24" y="96.5" width="20" height="6"/>
-        </g>
+        ${magPitchBg(uid)}
         ${opp}${lines}${me}${ball}${badges}
     </svg>`;
 }
@@ -516,7 +510,23 @@ function magTacticsPitch(d, uid) {
 // ---- "آموزشگاه تاکتیک" (new format): ANIMATED schematic. Blue = our team, red = the opponent; players glide from phase to phase.
 // Data (positions of all 22 players per phase, arrows, ball) comes from scripts/tactics-deep-block.mjs via issue.tactics.systems. ----
 const MAG_TAC_REG = {};
+// Issues already published carry the old positions: the schematic always takes the current, checked scenes from the episode file.
+const MAG_TAC_FRESH = {};
+try{ import('../scripts/tactics-deep-block.mjs?v=' + (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '')).then(m => m.DEEP_BLOCK_EPISODE.systems.forEach(x => { MAG_TAC_FRESH[x.id] = x; MAG_TAC_FRESH[x.nameFa] = x; })).catch(()=>{}); }catch(_){}
+// one pitch for every board: stripes, boxes with their arcs, spots and corners
+function magPitchBg(uid){
+    return `<rect width="68" height="105" rx="3.5" fill="url(#${uid}-g)"/>
+        ${[0,1,2,3,4].map(i => `<rect x="2.5" y="${2.5 + i * 20}" width="63" height="10" fill="#fff" opacity=".028"/>`).join('')}
+        <g fill="none" stroke="#d1fae5" stroke-opacity=".38" stroke-width=".4">
+            <rect x="2.5" y="2.5" width="63" height="100"/><path d="M2.5 52.5H65.5"/><circle cx="34" cy="52.5" r="8.7"/>
+            <path d="M15 2.5v15.7h38V2.5M25.5 2.5v5.3h17V2.5M15 102.5V86.8h38v15.7M25.5 102.5v-5.3h17v5.3"/>
+            <path d="M27.1 18.2a8.7 8.7 0 0 0 13.8 0M27.1 86.8a8.7 8.7 0 0 1 13.8 0M4.5 2.5a2 2 0 0 1-2 2M63.5 2.5a2 2 0 0 0 2 2M2.5 100.5a2 2 0 0 1 2 2M65.5 100.5a2 2 0 0 0-2 2"/>
+        </g>
+        <g fill="#d1fae5" fill-opacity=".55"><circle cx="34" cy="52.5" r=".65"/><circle cx="34" cy="13" r=".55"/><circle cx="34" cy="92" r=".55"/></g>`;
+}
 function magTacSystemHtml(sys, uid) {
+    const fresh = MAG_TAC_FRESH[sys.id] || MAG_TAC_FRESH[sys.nameFa];
+    if (fresh) sys = { ...sys, me: fresh.me, links: fresh.links, scenes: fresh.scenes };
     MAG_TAC_REG[uid] = sys;
     const sc0 = sys.scenes[0];
     const kinds = {}; sys.scenes.forEach(sc => (sc.arrows || []).forEach(a => { kinds[a.k] = 1; }));
@@ -534,16 +544,10 @@ function magTacSystemHtml(sys, uid) {
             <div class="mtac-stage">
                 <svg class="mtac-pitch" viewBox="0 0 68 105" xmlns="http://www.w3.org/2000/svg" direction="ltr" role="img" aria-label="${escapeHtml(sys.nameFa || '')}">
                     <defs>
-                        <linearGradient id="${uid}-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8f4e"/><stop offset="1" stop-color="#1f6b3a"/></linearGradient>
+                        <linearGradient id="${uid}-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14503a"/><stop offset="1" stop-color="#0b2f27"/></linearGradient>
                         ${mk('pass', '#fde047')}${mk('run', '#ffffff')}${mk('press', '#fb923c')}${mk('opass', '#fecaca')}
                     </defs>
-                    <rect width="68" height="105" rx="3" fill="url(#${uid}-g)"/>
-                    ${[0, 1, 2, 3, 4, 5, 6].map(i => `<rect y="${i * 15}" width="68" height="7.5" fill="#000" opacity=".045"/>`).join('')}
-                    <g fill="none" stroke="#fff" stroke-opacity=".7" stroke-width=".55">
-                        <rect x="2.5" y="2.5" width="63" height="100"/><line x1="2.5" y1="52.5" x2="65.5" y2="52.5"/><circle cx="34" cy="52.5" r="8"/>
-                        <rect x="14" y="2.5" width="40" height="16"/><rect x="24" y="2.5" width="20" height="6"/>
-                        <rect x="14" y="86.5" width="40" height="16"/><rect x="24" y="96.5" width="20" height="6"/>
-                    </g>
+                    ${magPitchBg(uid)}
                     <g class="mtac-links">${links}</g>
                     <g class="mtac-arrows"></g>
                     <g class="mtac-ops">${op}</g>

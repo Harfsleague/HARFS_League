@@ -5537,3 +5537,31 @@ body.perf-no-blur #chat-replybar{ background:rgba(15,23,42,.94) !important; -web
 .chat-searchbar button.cs-nav svg{ display:block; margin:0; }
 /* v212 — no passing reflection on League Records, the team panel (Trophy Cabinet / Match Highlights) and Moments */
 .rec-card::after, .team-modal .team-panel-section::after, .weird-card::after{ content:none !important; animation:none !important; }
+
+/* v213 — tactics board: calmer, sharper, modern */
+.mtac-sys .mtac-pitch{ border:1px solid rgba(167,243,208,.18); border-radius:18px; }
+.mtac-me circle:not(.mtac-ring){ fill:#3b82f6; stroke:#fff; stroke-width:.5; filter:drop-shadow(0 .7px .8px rgba(0,0,0,.55)); }
+.mtac-me text{ font-size:2.15px; letter-spacing:-.04px; }
+.mtac-op circle{ fill:#1f1020; stroke:#fb7185; stroke-width:.85; r:2.45px; }
+.mtac-ar-pass{ stroke-width:.8; } .mtac-ar-run{ stroke-width:.65; stroke-dasharray:1.8 1.3; } .mtac-ar-press{ stroke-width:.8; } .mtac-ar-opass{ stroke:#fda4af; stroke-width:.7; }
+.mtac-link{ stroke:#93c5fd; stroke-opacity:.45; stroke-width:.45; stroke-dasharray:none; }
+.mtac-lg-me{ background:#3b82f6; box-shadow:0 0 0 1.5px #fff; } .mtac-lg-opp{ background:#1f1020; box-shadow:0 0 0 1.5px #fb7185; }
+.mtac-shape, .mtac-play{ -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+
+/* v213 — Overall ranking: clean glass podium and rows, no passing reflections */
+#podium-container .hof-podium-col, #podium-container .ranking-card{ --rk:#64748b; }
+#podium-container .rank-1{ --rk:#fbbf24; } #podium-container .rank-2{ --rk:#cbd5e1; } #podium-container .rank-3{ --rk:#d97706; }
+#podium-container .hof-podium-col{ padding:8px 4px 0; border-radius:22px; border:1px solid color-mix(in srgb,var(--rk) 34%,transparent);
+    background:linear-gradient(180deg,color-mix(in srgb,var(--rk) 15%,rgba(15,23,42,.62)),rgba(15,23,42,.5) 60%); box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 14px 26px -18px var(--rk); }
+#podium-container .pod-avatar-ring{ padding:2.5px; border:0; border-radius:50%; background:conic-gradient(from 210deg,var(--rk),color-mix(in srgb,var(--rk) 25%,#0f172a),var(--rk)); box-shadow:0 8px 18px -8px var(--rk); }
+#podium-container .pod-avatar{ border:2.5px solid #0f172a; border-radius:50%; }
+#podium-container .pod-team-name{ font-weight:900; letter-spacing:.2px; }
+#podium-container .pod-pedestal{ border:0; border-top:1px solid color-mix(in srgb,var(--rk) 55%,transparent); border-radius:16px 16px 20px 20px; background:linear-gradient(180deg,color-mix(in srgb,var(--rk) 17%,transparent),transparent); box-shadow:none; }
+#podium-container .pod-medal{ border-radius:99px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.09); }
+#podium-container .ranking-card{ border-radius:18px; border:1px solid rgba(255,255,255,.09); background:linear-gradient(100deg,color-mix(in srgb,var(--rk) 14%,rgba(15,23,42,.62)),rgba(15,23,42,.55) 55%); box-shadow:0 12px 22px -18px #000; }
+#podium-container .ranking-card::before{ top:14px; bottom:14px; width:3px; border-radius:99px; background:var(--rk); animation:none; }
+#podium-container .ranking-badge{ border-radius:12px; border:1px solid color-mix(in srgb,var(--rk) 45%,transparent); background:color-mix(in srgb,var(--rk) 14%,transparent); box-shadow:none; }
+#podium-container .ranking-sub{ opacity:.6; font-size:.64rem; }
+#podium-container .ranking-card::after, #podium-container .hof-podium-col::after, #podium-container .pod-pedestal::after{ content:none !important; }
+#podium-container .tp-sp{ display:none !important; }
+#podium-container .tp-gl{ animation:none !important; }
