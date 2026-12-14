@@ -1843,6 +1843,12 @@ function gameRecords(open = true){
 let gameTitleRect = null;
 function gameOrbs(on){
     const title = document.querySelector('#game-screen .gh-title');
+    const glass = chatEl('hero-logo-container');
+    if(on && title && glass){   // GAMES wears the same glass as the HARFS capsule, whatever the theme
+        const c = getComputedStyle(glass);
+        title.style.background = c.background;
+        title.style.boxShadow = c.boxShadow + ', inset 0 1px 1px rgba(255,255,255,.3), inset 0 -8px 14px rgba(0,0,0,.28)';
+    }
     if(on && title) setTimeout(() => { const r = title.getBoundingClientRect(); if(r.width) gameTitleRect = r; }, 1600);
     // leaving the Games page: the GAMES bubble slides back up into the HARFS capsule
     const gone = !on && document.body.classList.contains('gh-on') && !chatEl('game-screen')?.classList.contains('playing');

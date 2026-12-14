@@ -432,7 +432,7 @@ document.querySelectorAll('canvas[data-p]').forEach(cv => {
 let last = 0;
 function loop(t) {
   const dt = Math.min(.05, (t - last) / 1000 || .016); last = t;
-  if (!document.hidden) for (const o of reg) if (o.vis && o.w && o.fails < 5) { try { o.g.setTransform(o.dpr, 0, 0, o.dpr, 0, 0); const V = { tetris: 220, g2048: 300, sudoku: 170, mines: 190 }[o.cv.dataset.p]; if (V && o.w < V) { const k = o.w / V; o.g.scale(k, k); o.inst.frame(o.g, V, o.h / k, dt, t / 1000); } else if (o.cv.dataset.p === 'soccer' && o.h > o.w) { o.g.translate(o.w, 0); o.g.rotate(Math.PI / 2); o.inst.frame(o.g, o.h, o.w, dt, t / 1000); } else o.inst.frame(o.g, o.w, o.h, dt, t / 1000); } catch (e) { o.fails++; if (o.fails === 1) console.warn('preview error', e); } }
+  if (!document.hidden) for (const o of reg) if (o.vis && o.w && o.fails < 5) { try { o.g.setTransform(o.dpr, 0, 0, o.dpr, 0, 0); const V = 360; if (o.w < V)   /* draw as on the first full-width card (360x200), then shrink */ { const k = o.w / V; o.g.scale(k, k); o.inst.frame(o.g, V, o.h / k, dt, t / 1000); } else if (o.cv.dataset.p === 'soccer' && o.h > o.w) { o.g.translate(o.w, 0); o.g.rotate(Math.PI / 2); o.inst.frame(o.g, o.h, o.w, dt, t / 1000); } else o.inst.frame(o.g, o.w, o.h, dt, t / 1000); } catch (e) { o.fails++; if (o.fails === 1) console.warn('preview error', e); } }
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);

@@ -5683,3 +5683,16 @@ body.perf-no-anim .gh-card, body.perf-no-anim .gh-orb{ transition:none !importan
 #game-screen.active:not(.playing){ position:relative; z-index:1; background:transparent; }
 body.gh-on .mp-ambient, body.gh-on .ambient-orb{ display:none !important; }
 .game-fab.gone, .game-fab-more, #game-status-pill, .game-fab-menu{ display:none !important; }
+
+/* v234 — two games per row in the first card's proportions; GAMES pill like the HARFS capsule, softer */
+.gh{ padding-left:12px; padding-right:12px; }
+.gh-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
+.gh-grid > .gh-card.gh-card:nth-child(n){ grid-column:auto; aspect-ratio:auto; }
+.gh-thumb{ position:relative; inset:auto; aspect-ratio:9/5; height:auto; }
+.gh-thumb canvas{ height:100%; }
+.gh-info{ position:static; display:block; height:34px; line-height:34px; }
+.gh-info b{ font-size:.88rem; line-height:34px; }
+.gh .gh-title{ height:50px; padding:0 34px; margin-bottom:16px; border-radius:28px; border:1px solid rgba(255,255,255,.1);
+    -webkit-backdrop-filter:blur(3px) saturate(1.5); backdrop-filter:blur(3px) saturate(1.5); }
+.gh .gh-title span{ font-size:1.1rem; }
+.gh.in .gh-title{ animation:ghDrop 1.6s cubic-bezier(.16,1,.3,1) .1s both; }
