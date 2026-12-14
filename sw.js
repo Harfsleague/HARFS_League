@@ -21,7 +21,7 @@
 // browser running a MIX of old-cached JS files alongside a freshly loaded
 // index.html (or vice versa) for a while after a patch — exactly the kind
 // of inconsistency that looks like "random things broke" after an update.
-const CACHE_VERSION = 'harfs-shell-v220';
+const CACHE_VERSION = 'harfs-shell-v221';
 const GAME_CACHE_VERSION = 'harfs-games-v1';
 // The games live inside this repo now (same origin). Keep GAME_DIR identical to GAME_DIR in js/chat.js.
 const GAME_DIR = 'Game-main/';
@@ -43,6 +43,7 @@ const APP_SHELL = [
   './css/mba.css',
   './css/flow.css',
   './css/effects.css',
+  './css/fonts-inline.css',
   './css/chat.css',
   './css/lite.css',
   './css/lite-vendor.css',

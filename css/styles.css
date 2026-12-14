@@ -1377,10 +1377,12 @@ body.perf-no-anim .nav-item{ transition:none !important; }
 .login-sub{ font-size:0.68rem; color:#6b7280; text-align:center; margin-bottom:18px; }
 .login-team-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 .login-team-card{
-    display:flex; flex-direction:column; align-items:center; gap:8px; padding:16px 8px;
+    display:flex; flex-direction:column; align-items:center; gap:8px; padding:16px 8px; width:100%;
+    color:inherit; font:inherit; text-align:center;
     background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.09); border-radius:16px;
     cursor:pointer; transition:all 0.15s;
 }
+.login-team-card:focus-visible{ outline:2px solid rgba(56,189,248,0.85); outline-offset:2px; }
 .login-team-card:active{ transform:scale(0.94); background:rgba(255,255,255,0.1); }
 .login-team-card img{ width:44px;height:44px;border-radius:50%;object-fit:cover;background:rgba(255,255,255,0.08); }
 .login-team-card span{ font-size:0.7rem; font-weight:800; }

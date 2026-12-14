@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' data: blob: https://api.github.com https://raw.githubusercontent.com https://github.com https://harfs-auth.borobiron12.workers.dev https://harfs-ai-proxy.borobiron12.workers.dev; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';">
     <!-- Startup speed: Tailwind + Font Awesome now come from OUR OWN origin (css/lite-vendor.css = the same two stylesheets
          reduced to the classes/icons the app really uses, icon fonts embedded) instead of cdn.jsdelivr.net and
          cdnjs.cloudflare.com — two foreign hosts less to reach on a slow / filtered connection. It still loads in the
@@ -15,6 +16,10 @@
     <link rel="stylesheet" href="css/lite-vendor.css" media="print" onload="this.media='all'">
     <noscript>
         <link rel="stylesheet" href="css/lite-vendor.css">
+    </noscript>
+    <link rel="stylesheet" href="css/fonts-inline.css" media="print" onload="this.media='all'">
+    <noscript>
+        <link rel="stylesheet" href="css/fonts-inline.css">
     </noscript>
     <link rel="manifest" href="https://raw.githubusercontent.com/Harfsleague/HARFS_Data/main/manifest.json">
     <!-- Tab icon: a 64x64 copy inlined here. The real icon-192.png in the data repo is a 1254x1254 picture of ~1 MB that

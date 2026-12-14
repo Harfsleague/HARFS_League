@@ -82,14 +82,15 @@ async function magCommentsLoad(){
 }
 function magCommentHtml(c, isReply){
     const name = TEAM_DISPLAY_NAMES[c.team] || c.team;
-    if(c.deleted) return `<div class="mag-c${isReply?' reply':''} deleted" id="mc-${c.id}"><div class="mag-c-body"><i>این نظر حذف شد</i></div></div>`;
-    return `<div class="mag-c${isReply?' reply':''}${c.team===loggedInTeam?' mine':''}" id="mc-${c.id}">
+    const safeId = escapeHtml(String(c.id || '').replace(/[^a-zA-Z0-9_-]/g, ''));
+    if(c.deleted) return `<div class="mag-c${isReply?' reply':''} deleted" id="mc-${safeId}"><div class="mag-c-body"><i>این نظر حذف شد</i></div></div>`;
+    return `<div class="mag-c${isReply?' reply':''}${c.team===loggedInTeam?' mine':''}" id="mc-${safeId}">
         <img class="mag-c-av" src="${teamLogoUrl(c.team)}" alt="" onerror="this.style.opacity='0.3'">
         <div class="mag-c-main">
             <div class="mag-c-head"><b dir="auto">${escapeHtml(name)}</b><span>${magAgo(c.ts)}</span></div>
             ${c.text?`<div class="mag-c-text" dir="auto">${escapeHtml(c.text).replace(/\n/g,'<br>')}</div>`:''}
             ${c.gif?`<img class="mag-c-gif" data-authsrc="${escapeHtml(c.gif.url)}" alt="GIF" referrerpolicy="no-referrer">`:''}
-            <div class="mag-c-acts"><button type="button" onclick="magReplyTo('${c.id}')"><i class="fas fa-reply"></i> پاسخ</button>${magCanDelete(c)?`<button type="button" class="del" onclick="magDeleteComment('${c.id}')"><i class="fas fa-trash"></i> حذف</button>`:''}</div>
+            <div class="mag-c-acts"><button type="button" onclick="magReplyTo('${safeId}')"><i class="fas fa-reply"></i> پاسخ</button>${magCanDelete(c)?`<button type="button" class="del" onclick="magDeleteComment('${safeId}')"><i class="fas fa-trash"></i> حذف</button>`:''}</div>
         </div>
     </div>`;
 }
@@ -112,7 +113,7 @@ function magCommentsRender(){
 const harfsImgCache = new Map();
 function harfsAuthImg(img, url){
     if(!img || !url) return;
-    if(!/\/comments\/gif\//.test(url)){ img.referrerPolicy='no-referrer'; img.src = url; return; }
+    if(!/\/comments\/gif\//.test(url)){ if(/^https?:\/\//i.test(url)){ img.referrerPolicy='no-referrer'; img.src = url; } return; }
     let p = harfsImgCache.get(url);
     if(!p){
         p = fetch(url,{ headers:{ Authorization: ghAuthHeader() } }).then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); }).then(b=>URL.createObjectURL(b));

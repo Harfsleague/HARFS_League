@@ -14,10 +14,10 @@ function renderLoginTeamGrid(){
     const grid=document.getElementById('login-team-grid');
     if(!grid) return;
     const card = t => `
-        <div class="login-team-card" onclick="pickLoginTeam('${t}')">
-            <img src="${teamLogoUrl(t)}" onerror="this.style.opacity=0.25;">
+        <button type="button" class="login-team-card" onclick="pickLoginTeam('${t}')" aria-label="${escapeHtml(TEAM_DISPLAY_NAMES[t]||t)}">
+            <img src="${teamLogoUrl(t)}" alt="" onerror="this.style.opacity=0.25;">
             <span>${escapeHtml(TEAM_DISPLAY_NAMES[t]||t)}</span>
-        </div>`;
+        </button>`;
     const others = PROFILE_TEAMS.filter(t=>!TEAM_NAMES.includes(t)); // President, owners, fan
     grid.innerHTML = TEAM_NAMES.map(card).join('')
         + (others.length ? '<div class="login-group-label">Federation, owners &amp; fans</div>' + others.map(card).join('') : '');
@@ -75,8 +75,9 @@ async function submitLoginPassword(){
     const pwd=document.getElementById('login-password-input').value;
     const errEl=document.getElementById('login-error');
     errEl.style.display='none';
-    if(!pwd || pwd.length<4){
-        errEl.textContent='Password must be at least 4 characters';
+    const minPwdLen = loginIsNewAccount ? 8 : 4;
+    if(!pwd || pwd.length<minPwdLen){
+        errEl.textContent=`Password must be at least ${minPwdLen} characters`;
         errEl.style.display='block';
         return;
     }
@@ -111,7 +112,7 @@ async function submitLoginPassword(){
         hideLoginScreen();
         updateHeaderForLogin();
         navigate('main-league');
-        try{ if(typeof notifResync==='function') notifResync(); if(typeof harfsConsumePendingOpen==='function') harfsConsumePendingOpen(); }catch(e){}
+        try{ if(typeof notifResync==='function') notifResync(); if(typeof harfsConsumePendingOpen==='function') harfsConsumePendingOpen(); }catch(e){ console.warn('[HARFS auth] post-login hook failed:', e); }
         showToast(`Welcome, ${TEAM_DISPLAY_NAMES[team]||team} 👋`,'success',2400);
     }catch(e){
         errEl.textContent='Could not reach the login server — check your connection';
@@ -123,8 +124,8 @@ function logoutTeam(){
     showConfirm({icon:'👋', title:'Log Out?', message:`Log out of ${TEAM_DISPLAY_NAMES[loggedInTeam]||loggedInTeam} on this device?`, okLabel:'Log Out', okColor:'red'}).then(async ok=>{
         if(!ok) return;
         // sign this device out on the server too, so the token stops working everywhere
-        try{ if(typeof notifOnLogout==='function') await notifOnLogout(); }catch(e){}       // this device stops getting this account's notifications
-        if(harfsSessionToken){ try{ fetch(`${HARFS_AUTH_API}/auth/logout`,{method:'POST',headers:{Authorization:ghAuthHeader()}}); }catch(e){} }
+        try{ if(typeof notifOnLogout==='function') await notifOnLogout(); }catch(e){ console.warn('[HARFS auth] notifOnLogout failed:', e); }       // this device stops getting this account's notifications
+        if(harfsSessionToken){ try{ fetch(`${HARFS_AUTH_API}/auth/logout`,{method:'POST',headers:{Authorization:ghAuthHeader()}}); }catch(e){ console.warn('[HARFS auth] server logout request failed:', e); } }
         loggedInTeam=null; harfsSessionToken=null;
         localStorage.removeItem('harfs_team'); localStorage.removeItem('harfs_session');
         updateHeaderForLogin();
