@@ -64,7 +64,7 @@ const liteB64Dec = b64Decode;
 function liteRand(n){ return Array.from(crypto.getRandomValues(new Uint8Array(n))).map(x=>x.toString(16).padStart(2,'0')).join(''); }
 function liteParse(t){ try{ return t==null ? undefined : JSON.parse(t); }catch(e){ return undefined; } }
 function liteIsEmergency(){ try{ return !!window.HARFS_LITE || localStorage.getItem(LITE_EMERGENCY_KEY) === '1'; }catch(e){ return !!window.HARFS_LITE; } }
-function liteSetEmergency(on){ try{ localStorage.setItem(LITE_EMERGENCY_KEY, on?'1':'0'); }catch(e){} liteNetState = { ok:null, at:0, p:null }; }
+function liteSetEmergency(on){ try{ localStorage.setItem(LITE_EMERGENCY_KEY, on?'1':'0'); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('offline-gh', e); } liteNetState = { ok:null, at:0, p:null }; }
 
 // ---------------- load / verify the mirror ----------------
 let liteReadyResolve; const liteReady = new Promise(r=>{ liteReadyResolve = r; });
@@ -380,7 +380,7 @@ function liteWritePath(url){
                         const d = JSON.parse(xhr.responseText), req = JSON.parse(body);
                         if(d && d.content && d.content.sha && req && req.content) liteStoreClean(path, liteB64Dec(req.content), d.content.sha, true);
                     }
-                }catch(e){}
+                }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('offline-gh', e); }
             });
             xhr.addEventListener('error', ()=>{ liteNetState = { ok:false, at:Date.now(), p:null }; });
             send.apply(xhr, args);
@@ -396,17 +396,17 @@ async function liteFakePut(xhr, path, body){
         if(liteParse(text) === undefined) throw new Error('Not valid JSON');
         const rec = await liteLocalWrite(path, text, (typeof loggedInTeam !== 'undefined' ? loggedInTeam : null), req.message);
         payload = { content:{ name:path, path, sha:rec.sha }, commit:{ sha:'local', message:req.message||'' } };
-        try{ if(typeof liteOnLocalWrite === 'function') liteOnLocalWrite(path); }catch(e){}
+        try{ if(typeof liteOnLocalWrite === 'function') liteOnLocalWrite(path); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('offline-gh', e); }
     }catch(e){ status = 422; payload = { message:'Could not save locally: '+(e.message||e) }; }
     const def = (k,v)=>Object.defineProperty(xhr, k, { value:v, configurable:true });
     setTimeout(()=>{
         def('readyState', 4); def('status', status); def('statusText', status===200?'OK':'Unprocessable'); def('responseText', JSON.stringify(payload)); def('response', JSON.stringify(payload));
-        try{ if(xhr.upload && xhr.upload.onprogress) xhr.upload.onprogress({ lengthComputable:true, loaded:1, total:1 }); }catch(e){}
+        try{ if(xhr.upload && xhr.upload.onprogress) xhr.upload.onprogress({ lengthComputable:true, loaded:1, total:1 }); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('offline-gh', e); }
         const ev = new Event(status===200?'load':'error');
-        try{ xhr.dispatchEvent(new Event('readystatechange')); }catch(e){}
+        try{ xhr.dispatchEvent(new Event('readystatechange')); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('offline-gh', e); }
         if(status===200){ if(typeof xhr.onload === 'function') xhr.onload(ev); xhr.dispatchEvent(ev); }
         else { if(typeof xhr.onload === 'function') xhr.onload(ev); xhr.dispatchEvent(new Event('load')); }   // the app reads xhr.status itself
-        try{ xhr.dispatchEvent(new Event('loadend')); }catch(e){}
+        try{ xhr.dispatchEvent(new Event('loadend')); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('offline-gh', e); }
     }, 0);
 }
 
@@ -573,7 +573,7 @@ async function liteImportPackageNow(pkg, opts){
 // after local data changed underneath the app (Wi-Fi sharing, import): reload what the screens show
 async function liteRefreshApp(){
     const calls = ['loadMainLeagueDataFromGitHub','loadLeagueDataFromGitHub','loadMatchHistoryFromGitHub','loadFlowFromGitHub','loadMbaDataFromGitHub','loadArchiveDropdown'];
-    for(const c of calls){ try{ if(typeof window[c] === 'function') await window[c](); }catch(e){} }
-    try{ if(typeof refreshAllLeagueViews === 'function') await refreshAllLeagueViews(); }catch(e){}
-    try{ if(typeof renderMainLeagueTable === 'function') renderMainLeagueTable(); }catch(e){}
+    for(const c of calls){ try{ if(typeof window[c] === 'function') await window[c](); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('offline-gh', e); } }
+    try{ if(typeof refreshAllLeagueViews === 'function') await refreshAllLeagueViews(); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('offline-gh', e); }
+    try{ if(typeof renderMainLeagueTable === 'function') renderMainLeagueTable(); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('offline-gh', e); }
 }

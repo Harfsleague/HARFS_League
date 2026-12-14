@@ -21,7 +21,7 @@ let liteChatVersion = Date.now();
 let liteChatLoaded = false;
 async function liteChatLoad(){
     if(liteChatLoaded) return;
-    try{ await liteReady; for(const m of ((await liteValues('chat')) || [])) if(m && m.id) liteChatMap.set(m.id, m); }catch(e){}
+    try{ await liteReady; for(const m of ((await liteValues('chat')) || [])) if(m && m.id) liteChatMap.set(m.id, m); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('lite-net', e); }
     liteChatLoaded = true;
 }
 async function liteChatAll(){ await liteChatLoad(); return Array.from(liteChatMap.values()); }
@@ -114,13 +114,13 @@ async function liteCodeDecode(code){
 
 // ---------------- peers ----------------
 const liteNet = { peers:new Map(), role:null, onChange:null, rosterTimer:null };
-function liteNetChanged(){ try{ if(typeof liteNet.onChange === 'function') liteNet.onChange(); }catch(e){} }
+function liteNetChanged(){ try{ if(typeof liteNet.onChange === 'function') liteNet.onChange(); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('lite-net', e); } }
 function liteNetPeerList(){ return Array.from(liteNet.peers.values()).map(p=>({ id:p.id, state:p.state, team:p.team||'', dev:p.dev||'', pending:p.state==='waiting-answer' })); }
 
 // the browser hides this device's LAN address behind a random name unless the page already has camera/microphone permission
 // (which QR scanning needs anyway) — so ask first; if it is refused we simply carry on.
 async function liteNetUnlockCandidates(){
-    try{ if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia){ const s = await navigator.mediaDevices.getUserMedia({ video:true }); return ()=>s.getTracks().forEach(t=>t.stop()); } }catch(e){}
+    try{ if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia){ const s = await navigator.mediaDevices.getUserMedia({ video:true }); return ()=>s.getTracks().forEach(t=>t.stop()); } }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('lite-net', e); }
     return ()=>{};
 }
 function liteNewPc(peer){
@@ -146,7 +146,7 @@ function liteWireChannel(peer, dc){
 function liteNetClose(peer, keepRecord){
     if(peer.state === 'closed') return;
     peer.state = 'closed';
-    try{ peer.dc && peer.dc.close(); }catch(e){} try{ peer.pc && peer.pc.close(); }catch(e){}
+    try{ peer.dc && peer.dc.close(); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('lite-net', e); } try{ peer.pc && peer.pc.close(); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('lite-net', e); }
     liteNet.peers.delete(peer.id); liteNetChanged(); liteNetRoster();
 }
 // HOST: a new offer for one more device. Returns { peerId, code }.
@@ -215,7 +215,7 @@ async function liteNetHandle(peer, msg){
     }
     if(msg.t === 'state'){
         const res = await liteImportPackage(msg.pkg);
-        if(res.changed.length){ try{ await liteRefreshApp(); }catch(e){} liteNetChanged(); }
+        if(res.changed.length){ try{ await liteRefreshApp(); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('lite-net', e); } liteNetChanged(); }
         if(msg.reply) liteNetSend(peer, { t:'state', reply:false, pkg: await liteExportPackage({ chat:true }) });
         if(res.changed.length && liteNet.role === 'hub') liteNetBroadcast({ t:'state', reply:false, pkg: await liteExportPackage({ dirtyOnly:true }) }, peer.id);
     }
@@ -228,7 +228,7 @@ function liteNetRoster(){
 // after a local save: pass our changes on
 let liteNetTimer = null;
 function liteOnLocalWrite(){
-    try{ if(typeof liteBannerUpdate === 'function') liteBannerUpdate(); }catch(e){}
+    try{ if(typeof liteBannerUpdate === 'function') liteBannerUpdate(); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('lite-net', e); }
     if(!liteNet.peers.size) return;
     clearTimeout(liteNetTimer);
     liteNetTimer = setTimeout(async()=>{

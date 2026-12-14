@@ -113,7 +113,7 @@
             <input type="password" id="login-password-confirm" class="glass-input w-full p-3 rounded-xl text-center tracking-widest text-lg mt-2" placeholder="Confirm password" style="display:none;" onkeyup="if(event.key==='Enter')submitLoginPassword()">
             <button class="glass-button w-full font-bold mt-3" onclick="submitLoginPassword()" id="login-submit-btn">Continue</button>
             <p class="login-error" id="login-error"></p>
-            <div class="login-back-btn" onclick="backToTeamPick()"><i class="fas fa-arrow-left mr-1"></i> Choose a different team</div>
+            <div class="login-back-btn" onclick="backToTeamPick()" role="button" tabindex="0"><i class="fas fa-arrow-left mr-1"></i> Choose a different team</div>
         </div>
     </div>
 </div>
@@ -121,7 +121,7 @@
 <!-- Appearance Sheet (Performance customization + Color scheme + Palette) -->
 <div class="team-picker-sheet as-modal" id="appearance-sheet" onclick="if(event.target===this)closeAppearanceSheet()">
     <div class="team-picker-panel appearance-panel team-modal">
-            <div class="modal-x-close" onclick="closeAppearanceSheet()"><i class="fas fa-times"></i></div>
+            <div class="modal-x-close" onclick="closeAppearanceSheet()" role="button" tabindex="0"><i class="fas fa-times"></i></div>
         <div class="team-picker-handle"></div>
         <div class="team-picker-title">Appearance</div>
 
@@ -164,17 +164,17 @@
                         <div class="perf-option-row">
                             <div class="perf-option-icon"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></div>
                             <div class="perf-option-textcol"><span class="perf-option-title">Liquid Glass</span><span class="perf-option-sub">Frosted blur, specular rims &amp; lens depth</span></div>
-                            <div class="perf-toggle on" id="perf-toggle-glass" onclick="togglePerfGroup('glass')"></div>
+                            <div class="perf-toggle on" id="perf-toggle-glass" onclick="togglePerfGroup('glass')" role="button" tabindex="0"></div>
                         </div>
                         <div class="perf-option-row">
                             <div class="perf-option-icon"><svg class="perf-orbs-ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><circle cx="9" cy="14" r="5.2" fill="currentColor"/><circle cx="17.5" cy="7.5" r="3.2" fill="currentColor" opacity=".8"/><circle cx="18" cy="17.5" r="2.2" fill="currentColor" opacity=".6"/><path d="M5 5.2l.7 1.5 1.5.7-1.5.7-.7 1.5-.7-1.5-1.5-.7 1.5-.7z" fill="currentColor"/></svg></div>
                             <div class="perf-option-textcol"><span class="perf-option-title">Background Effects</span><span class="perf-option-sub">Floating orbs &amp; shimmer</span></div>
-                            <div class="perf-toggle" id="perf-toggle-background" onclick="togglePerfGroup('background')"></div>
+                            <div class="perf-toggle" id="perf-toggle-background" onclick="togglePerfGroup('background')" role="button" tabindex="0"></div>
                         </div>
                         <div class="perf-option-row">
                             <div class="perf-option-icon"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></svg></div>
                             <div class="perf-option-textcol"><span class="perf-option-title">Motion</span><span class="perf-option-sub">Slide/fade transitions between screens</span></div>
-                            <div class="perf-toggle" id="perf-toggle-motion" onclick="togglePerfGroup('motion')"></div>
+                            <div class="perf-toggle" id="perf-toggle-motion" onclick="togglePerfGroup('motion')" role="button" tabindex="0"></div>
                         </div>
                     </div>
                 </div>
@@ -236,7 +236,7 @@
 <!-- Fonts sheet (opened from Appearance → Fonts) -->
 <div class="team-picker-sheet as-modal" id="font-sheet" onclick="if(event.target===this)closeFontSheet()">
     <div class="team-picker-panel appearance-panel team-modal">
-        <div class="modal-x-close" onclick="closeFontSheet()"><i class="fas fa-times"></i></div>
+        <div class="modal-x-close" onclick="closeFontSheet()" role="button" tabindex="0"><i class="fas fa-times"></i></div>
         <div class="team-picker-handle"></div>
         <div class="team-picker-title">Fonts</div>
 
@@ -266,7 +266,7 @@
 <!-- Music settings sheet (opened from Appearance → Music) -->
 <div class="team-picker-sheet as-modal" id="music-settings-sheet" onclick="if(event.target===this)closeMusicSheet()">
     <div class="team-picker-panel appearance-panel team-modal">
-        <div class="modal-x-close" onclick="closeMusicSheet()"><i class="fas fa-times"></i></div>
+        <div class="modal-x-close" onclick="closeMusicSheet()" role="button" tabindex="0"><i class="fas fa-times"></i></div>
         <div class="team-picker-handle"></div>
         <div class="team-picker-title">Music</div>
 
@@ -291,7 +291,7 @@
                 <button type="button" data-v="team" onclick="mpSetColorMode('team')"><span id="mps-col-team">Theme colour</span></button>
             </div>
         </div>
-        <div class="perf-option-row" id="music-glow-row" onclick="toggleMusicAmbient()" style="cursor:pointer;">
+        <div class="perf-option-row" id="music-glow-row" onclick="toggleMusicAmbient()" style="cursor:pointer;" role="button" tabindex="0">
             <div class="perf-option-icon"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg></div>
             <div class="perf-option-textcol">
                 <span class="perf-option-title">Music background glow</span>
@@ -306,7 +306,7 @@
 <!-- Playlist (centered modal, same look as the team panel) -->
 <div class="team-picker-sheet as-modal" id="playlist-sheet" onclick="if(event.target===this)closePlaylistSheet()">
     <div class="team-picker-panel hero-modal playlist-panel team-modal">
-        <div class="modal-x-close" onclick="closePlaylistSheet()"><i class="fas fa-times"></i></div>
+        <div class="modal-x-close" onclick="closePlaylistSheet()" role="button" tabindex="0"><i class="fas fa-times"></i></div>
         <div class="profile-header" style="flex-shrink:0;">
             <div class="profile-header-bg playlist-rgb-bg"></div>
             <div class="profile-icon-badge"><i class="fas fa-music"></i></div>
@@ -325,7 +325,7 @@
      see openTeamEditSheet()/saveTeamEdit() in appearance.js and js/profile-photos.js. -->
 <div class="team-picker-sheet as-modal" id="team-edit-sheet" onclick="if(event.target===this)closeTeamEditSheet()">
     <div class="team-picker-panel hero-modal team-modal">
-        <div class="modal-x-close" onclick="closeTeamEditSheet()"><i class="fas fa-times"></i></div>
+        <div class="modal-x-close" onclick="closeTeamEditSheet()" role="button" tabindex="0"><i class="fas fa-times"></i></div>
         <div class="profile-header" style="flex-shrink:0;">
             <div class="profile-header-bg" id="team-edit-header-bg"></div>
             <img id="team-edit-logo-preview" src="" alt="" class="profile-avatar" onerror="this.style.opacity='0.3'" onload="this.style.opacity='1'">
@@ -368,13 +368,13 @@
         <div class="nav-item" id="nav-main">
             <i class="fas fa-house"></i><span>Home</span>
         </div>
-        <div class="nav-item active" onclick="navigate('league')" id="nav-season">
+        <div class="nav-item active" onclick="navigate('league')" id="nav-season" role="button" tabindex="0">
             <i class="fas fa-futbol"></i><span>Season</span>
         </div>
-        <div class="nav-item" onclick="openMusicPage()" id="nav-admin">
+        <div class="nav-item" onclick="openMusicPage()" id="nav-admin" role="button" tabindex="0">
             <i class="fas fa-music"></i><span id="nav-admin-label">Music</span>
         </div>
-        <div class="nav-item" onclick="navigate('settings')" id="nav-settings">
+        <div class="nav-item" onclick="navigate('settings')" id="nav-settings" role="button" tabindex="0">
             <i class="fas fa-gear" id="nav-settings-icon"></i>
             <img id="nav-settings-team-logo" src="">
             <span>Profile</span>
@@ -470,8 +470,8 @@
     <!-- Season sub-nav: League | Cup. sits at the top of the Season page, above the season pill (js/season-layout.js) -->
     <div class="season-subnav in-page" id="season-subnav">
         <span class="nav-pill" id="subnav-pill" aria-hidden="true"></span>
-        <div class="nav-item active" data-tab="league" onclick="seasonSetTab('league')"><i class="fas fa-table"></i><span>League</span></div>
-        <div class="nav-item" data-tab="cup" onclick="seasonSetTab('cup')"><i class="fas fa-trophy"></i><span>Cup</span></div>
+        <div class="nav-item active" data-tab="league" onclick="seasonSetTab('league')" role="button" tabindex="0"><i class="fas fa-table"></i><span>League</span></div>
+        <div class="nav-item" data-tab="cup" onclick="seasonSetTab('cup')" role="button" tabindex="0"><i class="fas fa-trophy"></i><span>Cup</span></div>
     </div>
         <div id="season-sections">
         <section id="ssec-league" data-sec="league">
@@ -481,7 +481,7 @@
                 <button id="season-prev-btn" class="season-nav-arrow" onclick="navigateSeason(-1)" aria-label="Previous season">
                     <i class="fas fa-chevron-left"></i>
                 </button>
-                <div id="season-pill-display" class="season-nav-pill" onclick="openSeasonPicker()">
+                <div id="season-pill-display" class="season-nav-pill" onclick="openSeasonPicker()" role="button" tabindex="0">
                     <i class="fas fa-calendar-alt season-nav-pill-ic"></i>
                     <i class="live-dot" aria-hidden="true"></i><span id="season-pill-label">Current Season</span>
                     <i class="fas fa-chevron-down season-nav-pill-caret"></i>
@@ -540,7 +540,7 @@
                 <button id="mba-prev-btn" class="season-nav-arrow" onclick="navigateMbaEdition(-1)" aria-label="Previous edition">
                     <i class="fas fa-chevron-left"></i>
                 </button>
-                <div id="mba-pill-display" class="season-nav-pill" onclick="openMbaPicker()">
+                <div id="mba-pill-display" class="season-nav-pill" onclick="openMbaPicker()" role="button" tabindex="0">
                     <i class="fas fa-trophy season-nav-pill-ic"></i>
                     <i class="live-dot" aria-hidden="true"></i><span id="mba-pill-label">—</span>
                     <i class="fas fa-chevron-down season-nav-pill-caret"></i>
@@ -561,7 +561,7 @@
                 <h3 class="season-history-title pr-head" id="season-history-head" onclick="seasonMhTap()"><span class="pr-head-t" id="season-history-title"><i class="fas fa-history"></i> Match History</span><span class="pr-ring" aria-hidden="true"><svg viewBox="0 0 42 42" aria-hidden="true"><circle class="pr-ring-bg" cx="21" cy="21" r="19"/><circle class="pr-ring-fg" id="mh-ring-fg" cx="21" cy="21" r="19"/></svg><i class="fas fa-chevron-down pr-ic-down"></i><i class="fas fa-chevron-up pr-ic-ok"></i></span></h3>
                 <div class="pr-collapse" id="season-history-collapse"><div class="pr-inner">
                 <div class="chip-bar w-full" id="season-history-filter-bar">
-                    <div class="chip active" onclick="filterSeasonHistory('all',this)">All</div>
+                    <div class="chip active" onclick="filterSeasonHistory('all',this)" role="button" tabindex="0">All</div>
                 </div>
                 <div id="season-history-list">
                     <div id="season-history-loading" class="text-center text-gray-500 mt-6 text-sm flex items-center justify-center gap-2">
@@ -783,7 +783,7 @@
                     <div class="mpx-pl-wrap">
                         <button class="mpx-ic" id="mp-pl-btn" onclick="togglePlaylistPop(event)" aria-label="Playlist" aria-expanded="false"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h16M3 12h9M3 18h7"/><circle cx="17" cy="17.5" r="2.4" fill="currentColor" stroke="none"/><path d="M19.4 17.5V9.5l3 1.4"/></svg></button>
                         <!-- Playlist bubble: pops out above its own icon, exactly like the volume bubble -->
-                        <div class="mp-pl-pop" id="mp-pl-pop" onclick="event.stopPropagation()">
+                        <div class="mp-pl-pop" id="mp-pl-pop" onclick="event.stopPropagation()" role="button" tabindex="0">
                             <div class="mp-pl-head"><span class="mp-pl-title"><i class="fas fa-music"></i> Playlist</span><span class="mp-pl-count" id="mp-pl-count"></span></div>
                             <div class="mp-pl-list" id="mp-pl-list"></div>
                         </div>
@@ -794,7 +794,7 @@
                     </div>
                     <div class="mp-vol-wrap">
                         <button class="mpx-ic" id="mp-vol-btn" onclick="toggleVolPop(event)" aria-label="Volume" aria-expanded="false"><i class="fas fa-volume-low" id="mp-vol-icon"></i></button>
-                        <div class="mp-vol-pop" id="mp-vol-pop" onclick="event.stopPropagation()">
+                        <div class="mp-vol-pop" id="mp-vol-pop" onclick="event.stopPropagation()" role="button" tabindex="0">
                             <span class="mp-vol-pct" id="mp-vol-pct">15</span>
                             <div class="mp-vol-track"><input type="range" class="mp-range" id="mp-vol" min="0" max="100" value="15" step="1" aria-label="Volume"></div>
                         </div>
@@ -815,7 +815,7 @@
             </div>
             <div class="settings-frame mpx-tiles-frame">
                 <div class="settings-page-grid">
-                    <div class="settings-page-tile wide ap-hero-tile" onclick="openAppearanceSheet()">
+                    <div class="settings-page-tile wide ap-hero-tile" onclick="openAppearanceSheet()" role="button" tabindex="0">
                         <div class="ap-hero-ic"><i class="fas fa-palette"></i></div>
                         <div class="ap-hero-txt">
                             <span class="ap-hero-title">Appearance</span>
@@ -854,7 +854,7 @@
     <!-- ============ DEVICES & SESSIONS (own account) ============ -->
     <div id="sessions-sheet" class="team-picker-sheet as-modal" onclick="if(event.target===this)closeSessionsSheet()">
         <div class="team-picker-panel hero-modal sessions-modal">
-            <div class="modal-x-close" onclick="closeSessionsSheet()"><i class="fas fa-times"></i></div>
+            <div class="modal-x-close" onclick="closeSessionsSheet()" role="button" tabindex="0"><i class="fas fa-times"></i></div>
             <div class="team-picker-handle"></div>
             <h4 class="text-xl font-black text-white mb-0.5" style="text-align:center;">Devices &amp; Sessions</h4>
             <div style="text-align:center;color:var(--primary);font-size:0.65rem;margin-bottom:10px;">Where you are signed in</div>
@@ -865,7 +865,7 @@
     <!-- ============ EMERGENCY & OFFLINE (Settings) ============ -->
     <div id="lite-sheet" class="team-picker-sheet as-modal" onclick="if(event.target===this)closeLiteSheet()">
         <div class="team-picker-panel hero-modal sessions-modal">
-            <div class="modal-x-close" onclick="closeLiteSheet()"><i class="fas fa-times"></i></div>
+            <div class="modal-x-close" onclick="closeLiteSheet()" role="button" tabindex="0"><i class="fas fa-times"></i></div>
             <button type="button" id="lite-info-btn" class="cards-info-btn" onclick="liteToggleGuide()" aria-label="راهنما"><i class="fas fa-info"></i></button>
             <div class="team-picker-handle"></div>
             <h4 class="text-xl font-black text-white mb-0.5" id="lite-title" style="text-align:center;">Emergency &amp; Offline</h4>
@@ -877,7 +877,7 @@
     <!-- ============ NOTIFICATIONS (Settings) ============ -->
     <div id="notif-sheet" class="team-picker-sheet as-modal" onclick="if(event.target===this)closeNotifSheet()">
         <div class="team-picker-panel hero-modal sessions-modal">
-            <div class="modal-x-close" onclick="closeNotifSheet()"><i class="fas fa-times"></i></div>
+            <div class="modal-x-close" onclick="closeNotifSheet()" role="button" tabindex="0"><i class="fas fa-times"></i></div>
             <div class="team-picker-handle"></div>
             <h4 class="text-xl font-black text-white mb-0.5" style="text-align:center;">Notifications</h4>
             <div style="text-align:center;color:var(--primary);font-size:0.65rem;margin-bottom:10px;">Choose what HARFS may tell you</div>
@@ -886,7 +886,7 @@
     </div>
 
     <!-- ============ MEDIA LIGHTBOX ============ -->
-    <div id="weird-lightbox" onclick="closeWeirdLightbox()">
+    <div id="weird-lightbox" onclick="closeWeirdLightbox()" role="button" tabindex="0">
         <div id="weird-lightbox-close"><i class="fas fa-times"></i></div>
         <div id="weird-lightbox-loading" style="display:none;color:#fff;text-align:center;">
             <div class="spinner" style="width:32px;height:32px;border-width:3px;"></div>
@@ -966,7 +966,7 @@
     <!-- ============ CUP — RESULT EDITOR (record / edit a game) ============ -->
     <div id="mba-result-sheet" class="team-picker-sheet as-modal" onclick="if(event.target===this)closeMbaResultSheet()">
         <div class="team-picker-panel">
-            <div class="modal-x-close" onclick="closeMbaResultSheet()"><i class="fas fa-times"></i></div>
+            <div class="modal-x-close" onclick="closeMbaResultSheet()" role="button" tabindex="0"><i class="fas fa-times"></i></div>
             <div class="team-picker-handle"></div>
             <div class="team-picker-title" id="mba-result-title">Match Result</div>
             <div class="mba-sheet-sub" id="mba-result-sub"></div>
@@ -1000,7 +1000,7 @@
     <!-- ============ CUP — EDITION PICKER (independent from League seasons) ============ -->
     <div id="mba-picker-sheet" class="team-picker-sheet as-modal" onclick="if(event.target===this)closeMbaPicker()">
         <div class="team-picker-panel playlist-panel">
-            <div class="modal-x-close" onclick="closeMbaPicker()"><i class="fas fa-times"></i></div>
+            <div class="modal-x-close" onclick="closeMbaPicker()" role="button" tabindex="0"><i class="fas fa-times"></i></div>
             <div class="team-picker-handle"></div>
             <div class="team-picker-title">Select CUP Edition</div>
             <div id="mba-picker-list"></div>
@@ -1010,7 +1010,7 @@
     <!-- ============ LEAGUE — SEASON PICKER (same look as the CUP edition picker) ============ -->
     <div id="season-picker-sheet" class="team-picker-sheet as-modal" onclick="if(event.target===this)closeSeasonPicker()">
         <div class="team-picker-panel playlist-panel">
-            <div class="modal-x-close" onclick="closeSeasonPicker()"><i class="fas fa-times"></i></div>
+            <div class="modal-x-close" onclick="closeSeasonPicker()" role="button" tabindex="0"><i class="fas fa-times"></i></div>
             <div class="team-picker-handle"></div>
             <div class="team-picker-title">Select Season</div>
             <div id="season-picker-list"></div>
@@ -1020,7 +1020,7 @@
     <!-- ============ TEAM PANEL (tap a team on Overall) ============ -->
     <div id="team-panel-overlay" class="modal-overlay" onclick="if(event.target===this)closeTeamPanel()">
         <div class="modal-content team-modal" style="padding:0;overflow:hidden;max-width:360px;max-height:86vh;display:flex;flex-direction:column;position:relative;">
-            <div class="modal-x-close" onclick="closeTeamPanel()"><i class="fas fa-times"></i></div>
+            <div class="modal-x-close" onclick="closeTeamPanel()" role="button" tabindex="0"><i class="fas fa-times"></i></div>
             <div class="profile-header" style="flex-shrink:0;">
                 <div class="profile-header-bg"></div>
                 <img id="team-panel-logo" src="" alt="" class="profile-avatar pv-trigger" onclick="openPhotoViewer(teamPanelCurrent)" onerror="this.style.opacity='0.3'" onload="this.style.opacity='1'">
@@ -1051,7 +1051,7 @@
     <!-- ============ GENERIC REPORT SHEET (e.g. table verification) ============ -->
     <div id="report-sheet-overlay" class="team-picker-sheet as-modal" onclick="if(event.target===this)closeReportSheet()">
         <div class="team-picker-panel" style="max-height:82vh;">
-            <div class="modal-x-close" onclick="closeReportSheet()"><i class="fas fa-times"></i></div>
+            <div class="modal-x-close" onclick="closeReportSheet()" role="button" tabindex="0"><i class="fas fa-times"></i></div>
             <div class="team-picker-handle"></div>
             <div class="team-panel-header">
                 <div style="flex:1;min-width:0;">
@@ -1067,7 +1067,7 @@
     <!-- ============ PEOPLE PANEL (federation president, owners, fans) — centered modal ============ -->
     <div id="people-sheet" class="team-picker-sheet as-modal" onclick="if(event.target===this)closePeopleSheet()">
         <div class="team-picker-panel hero-modal people-modal">
-            <div class="modal-x-close" onclick="closePeopleSheet()"><i class="fas fa-times"></i></div>
+            <div class="modal-x-close" onclick="closePeopleSheet()" role="button" tabindex="0"><i class="fas fa-times"></i></div>
             <div class="rec-banner people-banner people-banner-big">
                 <span class="rec-rays"></span>
                 <svg class="rec-art fed-art" viewBox="0 0 320 150" aria-hidden="true">
@@ -1099,7 +1099,7 @@
     <!-- ============ ALL-TIME TABLE (hold the "Season" title for 2 s) ============ -->
     <div id="alltable-sheet" class="team-picker-sheet as-modal" onclick="if(event.target===this)closeAllTableSheet()">
         <div class="team-picker-panel hero-modal alltable-modal">
-            <div class="modal-x-close" onclick="closeAllTableSheet()"><i class="fas fa-times"></i></div>
+            <div class="modal-x-close" onclick="closeAllTableSheet()" role="button" tabindex="0"><i class="fas fa-times"></i></div>
             <div class="profile-body">
                 <h4 class="at-title">All-time table</h4>
                 <div class="at-sub" id="alltable-sub">Every season combined</div>
@@ -1118,7 +1118,7 @@
     <div id="records-sheet" class="team-picker-sheet as-modal" onclick="if(event.target===this)closeRecordsSheet()">
         <div class="team-picker-panel hero-modal records-modal">
             <div class="rec-flow">
-            <div class="modal-x-close" onclick="closeRecordsSheet()"><i class="fas fa-times"></i></div>
+            <div class="modal-x-close" onclick="closeRecordsSheet()" role="button" tabindex="0"><i class="fas fa-times"></i></div>
             <div class="rec-banner rec-banner-big rec-hdr" id="rec-hdr" role="img" aria-label="Records &amp; Achievements"></div>
             <div class="profile-body" style="flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;">
                 <h4 class="text-xl font-black text-white mb-0.5" style="text-align:center;">League Records</h4>
@@ -1136,7 +1136,7 @@
     <!-- ============ CARDS (Home → Cards): a team sees only its own hand ============ -->
     <div id="cards-sheet" class="team-picker-sheet as-modal" onclick="if(event.target===this)closeCardsSheet()">
         <div class="team-picker-panel hero-modal cards-modal">
-            <div class="modal-x-close" onclick="closeCardsSheet()"><i class="fas fa-times"></i></div>
+            <div class="modal-x-close" onclick="closeCardsSheet()" role="button" tabindex="0"><i class="fas fa-times"></i></div>
             <button type="button" id="cards-info-btn" class="cards-info-btn" onclick="cardsToggleInfo()" aria-label="راهنمای کارت‌ها"><i class="fas fa-info"></i></button>
             <button type="button" id="cards-edit-btn" class="cards-info-btn cards-edit-btn" style="display:none" onclick="cardsToggleEdit()" aria-label="ویرایش کارت‌ها"><i class="fas fa-pen"></i></button>
             <div class="team-picker-handle"></div>
@@ -1145,7 +1145,7 @@
             <div id="cards-body" class="team-panel-scroll" style="flex:1;min-height:0;"></div>
         </div>
     </div>
-    <div id="cards-zoom" class="cards-zoom" onclick="cardsZoomClose()">
+    <div id="cards-zoom" class="cards-zoom" onclick="cardsZoomClose()" role="button" tabindex="0">
         <img src="" alt="">
         <div class="cz-name"></div>
         <div class="cz-desc" dir="auto"></div>
@@ -1153,7 +1153,7 @@
     <!-- Admin: add / edit a card -->
     <div id="card-edit-sheet" class="team-picker-sheet as-modal" onclick="if(event.target===this)closeCardEditor()">
         <div class="team-picker-panel">
-            <div class="modal-x-close" onclick="closeCardEditor()"><i class="fas fa-times"></i></div>
+            <div class="modal-x-close" onclick="closeCardEditor()" role="button" tabindex="0"><i class="fas fa-times"></i></div>
             <div class="team-picker-handle"></div>
             <div class="team-picker-title" id="card-edit-title">New card</div>
             <div class="card-edit-grid">
@@ -1198,7 +1198,7 @@
 <!-- ============ MAGAZINE — admin edit modal ============ -->
 <div class="modal-overlay" id="magazine-edit-modal">
     <div class="modal-content text-center" style="max-width:420px;text-align:right;">
-        <div class="modal-x-close" onclick="closeMagazineEditModal()"><i class="fas fa-times"></i></div>
+        <div class="modal-x-close" onclick="closeMagazineEditModal()" role="button" tabindex="0"><i class="fas fa-times"></i></div>
         <h3 style="margin-bottom:12px;">ادیت شمارهٔ مجله</h3>
         <div style="display:flex;flex-direction:column;gap:10px;max-height:55vh;overflow-y:auto;text-align:right;">
             <input type="text" id="magazine-edit-title" class="glass-input w-full p-3 rounded-xl text-sm" placeholder="عنوان">
@@ -1304,7 +1304,7 @@
             </div>
         </div>
     </div>
-    <div id="chat-viewer" onclick="chatCloseViewer()"><div class="chat-viewer-x"><i class="fas fa-times"></i></div><div id="chat-viewer-body"></div></div>
+    <div id="chat-viewer" onclick="chatCloseViewer()" role="button" tabindex="0"><div class="chat-viewer-x"><i class="fas fa-times"></i></div><div id="chat-viewer-body"></div></div>
 
 
     <!-- ============ MUSIC PLAYER (Overall -> Music) ============ -->
@@ -1357,7 +1357,7 @@
                         </div>
                         <div class="mp-vol-wrap mpx-vol">
                             <button type="button" class="mpx-ic mpx-mode" id="hmp-vol-btn" onclick="mpToggleVolPop(event)" aria-label="Volume" aria-expanded="false"><i class="fas fa-volume-low" id="hmp-vol-icon"></i></button>
-                            <div class="mp-vol-pop" id="hmp-vol-pop" onclick="event.stopPropagation()">
+                            <div class="mp-vol-pop" id="hmp-vol-pop" onclick="event.stopPropagation()" role="button" tabindex="0">
                                 <span class="mp-vol-pct" id="hmp-vol-pct">40</span>
                                 <div class="mp-vol-track"><input type="range" class="mp-range" id="hmp-vol" min="0" max="100" value="40" step="1" aria-label="Volume"></div>
                             </div>

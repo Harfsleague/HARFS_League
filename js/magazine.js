@@ -512,7 +512,7 @@ function magTacticsPitch(d, uid) {
 const MAG_TAC_REG = {};
 // Issues already published carry the old positions: the schematic always takes the current, checked scenes from the episode file.
 const MAG_TAC_FRESH = {};
-try{ import('../scripts/tactics-deep-block.mjs?v=' + (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '')).then(m => m.DEEP_BLOCK_EPISODE.systems.forEach(x => { MAG_TAC_FRESH[x.id] = x; MAG_TAC_FRESH[x.nameFa] = x; })).catch(()=>{}); }catch(_){}
+try{ import('../scripts/tactics-deep-block.mjs?v=' + (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '')).then(m => m.DEEP_BLOCK_EPISODE.systems.forEach(x => { MAG_TAC_FRESH[x.id] = x; MAG_TAC_FRESH[x.nameFa] = x; })).catch(()=>{}); }catch(_){ if(typeof harfsLogErr==='function') harfsLogErr('magazine', _); }
 // one pitch for every board: stripes, boxes with their arcs, spots and corners
 function magPitchBg(uid){
     return `<rect width="68" height="105" rx="3.5" fill="url(#${uid}-g)"/>
@@ -913,7 +913,7 @@ async function ensureMagazineArchiveSha() {
     try {
         const res = await fetch(`${BASE_API}${GITHUB_MAGAZINE_ARCHIVE_FILE}?ref=${GITHUB_LEAGUE_BRANCH}`);
         if (res.ok) { const d = await res.json(); magazineArchiveSha = d.sha; }
-    } catch (e) {}
+    } catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('magazine', e); }
     return magazineArchiveSha;
 }
 
@@ -1027,7 +1027,7 @@ async function dispatchMagazineWorkflow(token) {
     });
     if (res.status === 204) return;
     let detail = '';
-    try { const d = await res.json(); detail = d.message || ''; } catch (e) {}
+    try { const d = await res.json(); detail = d.message || ''; } catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('magazine', e); }
     if (res.status === 404) throw new Error('404: workflow not found — the Worker GITHUB_PAT needs access to Harfsleague/HARFS_League');
     if (res.status === 403) throw new Error('403: the Worker GITHUB_PAT is missing Actions: Read & write on Harfsleague/HARFS_League');
     throw new Error(`${res.status}${detail ? ': ' + detail : ''}`);
@@ -1193,7 +1193,7 @@ async function saveBinaryFile(path, base64Content, message) {
     try {
         const shaRes = await fetch(ghProxyUrl(`${BASE_API}${encodeURIComponent(path)}?ref=${GITHUB_LEAGUE_BRANCH}`), { headers: { Authorization: token } });
         if (shaRes.ok) { const d = await shaRes.json(); existingSha = d.sha; }
-    } catch (e) {}
+    } catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('magazine', e); }
     try {
         const res = await fetch(ghProxyUrl(`${BASE_API}${encodeURIComponent(path)}`), {
             method: 'PUT',
@@ -1202,7 +1202,7 @@ async function saveBinaryFile(path, base64Content, message) {
         });
         if (res.ok) return true;
         let msg = `GitHub error ${res.status}`;
-        try { const d = await res.json(); if (d && d.message) msg = `${res.status}: ${d.message}`; } catch (e) {}
+        try { const d = await res.json(); if (d && d.message) msg = `${res.status}: ${d.message}`; } catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('magazine', e); }
         lastSaveFileError = msg;
         return false;
     } catch (e) {
@@ -1308,7 +1308,7 @@ async function magTileInit(){
     try{
         const cached = await idbGet('magazineArchive','v');
         if(Array.isArray(cached) && cached.length) magTileShow([...cached].sort((a,b)=>(b.issueNumber||0)-(a.issueNumber||0))[0]);
-    }catch(e){}
+    }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('magazine', e); }
     if(!navigator.onLine) return;
     try{
         const res = await fetch(`${GITHUB_IMAGE_BASE_URL}${GITHUB_MAGAZINE_FILE}?cachebust=${Date.now()}`);
@@ -1318,7 +1318,7 @@ async function magTileInit(){
         if(!arr.length) return;
         arr.sort((a,b)=>(b.issueNumber||0)-(a.issueNumber||0));
         magTileShow(arr[0]);
-    }catch(e){}
+    }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('magazine', e); }
 }
 setTimeout(magTileInit, 700);
 

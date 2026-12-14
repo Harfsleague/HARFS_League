@@ -70,12 +70,12 @@ document.addEventListener('DOMContentLoaded',()=>{
             loadArchiveDropdown(),
             loadMbaDataFromGitHub().then(()=>loadFlowFromGitHub()),
         ]).then(()=>{
-            try{ updateHeaderForLogin(); }catch(e){}
+            try{ updateHeaderForLogin(); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('main', e); }
             try{
                 if(document.getElementById('main-league-screen')?.classList.contains('active') && typeof renderMainLeagueTable==='function'){
                     renderMainLeagueTable();
                 }
-            }catch(e){}
+            }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('main', e); }
         }).catch(()=>{});
     };
 
@@ -111,12 +111,12 @@ document.addEventListener('DOMContentLoaded',()=>{
             if(flowCached) flowData = flowCached;
             if(leagueCached) Object.keys(leagueCached).forEach(k=>{ if(leagueData[k]) leagueData[k] = { ...leagueData[k], ...leagueCached[k] }; });
             if(Array.isArray(matchesCached)) matchHistory = matchesCached;
-        }catch(e){ /* IndexedDB unavailable */ }
+        }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('main', e); }
 
         cacheReadyResolve();                    // release intro immediately with local/snapshot data
-        try{ updateHeaderForLogin(); }catch(e){}
+        try{ updateHeaderForLogin(); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('main', e); }
         if(hasLocalData){
-            try{ if(typeof renderMainLeagueTable==='function') renderMainLeagueTable(); }catch(e){}
+            try{ if(typeof renderMainLeagueTable==='function') renderMainLeagueTable(); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('main', e); }
         }
         ensureTeamLogosCached();                // best-effort background refresh, not awaited
 
@@ -126,10 +126,10 @@ document.addEventListener('DOMContentLoaded',()=>{
                 const res = await window.harfsSyncFromSnapshot(!hasLocalData);
                 if(res && res.updated && res.files && applySnapshotFilesToMemory(res.files)){
                     hasLocalData = true;
-                    try{ updateHeaderForLogin(); }catch(e){}
-                    try{ if(typeof renderMainLeagueTable==='function') renderMainLeagueTable(); }catch(e){}
+                    try{ updateHeaderForLogin(); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('main', e); }
+                    try{ if(typeof renderMainLeagueTable==='function') renderMainLeagueTable(); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('main', e); }
                 }
-            }catch(e){}
+            }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('main', e); }
         }
 
         // Phase 3: Silent background live GitHub sync (fetches fresh SHAs + any edits newer than the 15-min snapshot)

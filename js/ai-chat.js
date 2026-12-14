@@ -135,7 +135,7 @@ function chatOpenAssistant(btn){
     o.animate([{ width:start+'px', height:start+'px' }, { width:(far*2)+'px', height:(far*2)+'px' }], { duration:dur, delay, easing:ease, fill:'both' });
     const done = () => {
         scr.classList.remove('ai-reveal');
-        try{ reveal.cancel(); }catch(_){}
+        try{ reveal.cancel(); }catch(_){ if(typeof harfsLogErr==='function') harfsLogErr('ai-chat', _); }
         oldEl.style.transition = 'none';                     // no leftover fade of the old page over the Assistant
         oldEl.classList.remove('active', 'ai-ghost'); oldEl.style.display = 'none'; oldEl.getAnimations().forEach(a => a.cancel());
         requestAnimationFrame(() => requestAnimationFrame(() => { oldEl.style.transition = ''; }));
@@ -168,7 +168,7 @@ function chatCloseAssistant(){
     o.animate([{ width:(far*2)+'px', height:(far*2)+'px' }, { width:start+'px', height:start+'px' }], { duration:dur, easing:ease, fill:'both' });
     setTimeout(() => {
         scr.classList.remove('active', 'ai-reveal'); scr.style.display = 'none';
-        try{ shrink.cancel(); }catch(_){}
+        try{ shrink.cancel(); }catch(_){ if(typeof harfsLogErr==='function') harfsLogErr('ai-chat', _); }
         if(chatEl) chatEl.getAnimations().forEach(a => a.cancel());
         const btn = document.getElementById('chat-ai-btn');
         if(btn) btn.animate([{ transform:'scale(1.16)' }, { transform:'scale(.94)', offset:.5 }, { transform:'scale(1)' }], { duration:380, easing:'ease-out' });   // the icon "catches" the circle
@@ -228,7 +228,7 @@ function pushAiMessage(role, text){
         // only, so localStorage never bloats with old JSON snapshots.
         const persistable = aiChatHistory.map(m=>({ role:m.role, text:m.text }));
         localStorage.setItem('ai_chat_history', JSON.stringify(persistable));
-    }catch(e){}
+    }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('ai-chat', e); }
     renderAiMessages();
     renderAiSuggestions();
     return msg;
@@ -388,13 +388,13 @@ function parseSuggestionList(raw){
     try{
         const arr = JSON.parse(s);
         if(Array.isArray(arr)) return arr.map(x=>String(x).trim()).filter(Boolean);
-    }catch(e){}
+    }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('ai-chat', e); }
     const m = s.match(/\[[\s\S]*\]/);
     if(m){
         try{
             const arr = JSON.parse(m[0]);
             if(Array.isArray(arr)) return arr.map(x=>String(x).trim()).filter(Boolean);
-        }catch(e){}
+        }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('ai-chat', e); }
     }
     return [];
 }
@@ -524,8 +524,8 @@ async function streamAiResponse(messages, maxTokens, onDelta){
         }),
     });
     if(!res.ok){
-        let errText=''; try{ errText = await res.text(); }catch(e){}
-        let payload; try{ payload = JSON.parse(errText); }catch(e){}
+        let errText=''; try{ errText = await res.text(); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('ai-chat', e); }
+        let payload; try{ payload = JSON.parse(errText); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('ai-chat', e); }
         // The backend may return the error as either a plain string
         // ({ error: "message here" }) or a nested object
         // ({ error: { message: "message here" } }) depending on which
@@ -561,7 +561,7 @@ async function streamAiResponse(messages, maxTokens, onDelta){
                 const json = JSON.parse(data);
                 const delta = json.choices && json.choices[0] && json.choices[0].delta && json.choices[0].delta.content;
                 if(delta){ sawStreamChunk = true; full += delta; onDelta(full); }
-            }catch(e){ /* ignore partial/malformed chunk — next read() may complete it */ }
+            }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('ai-chat', e); }
         }
     }
     if(sawStreamChunk && full) return full;

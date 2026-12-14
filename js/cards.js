@@ -113,7 +113,7 @@ function cardsActiveView(team, opp){
 async function cardsLoad(force){
     if(cardsData && !force) return cardsData;
     if(!cardsData){
-        try{ const c = await idbGet('cardsData','v'); if(c) cardsData = cardsNormalize(c); }catch(e){}
+        try{ const c = await idbGet('cardsData','v'); if(c) cardsData = cardsNormalize(c); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('cards', e); }
     }
     if(navigator.onLine){
         let got = false;
@@ -121,7 +121,7 @@ async function cardsLoad(force){
             const r = await fetch(`${HARFS_AUTH_API}/cards`, { cache:'no-store', headers: harfsSessionToken ? { Authorization: ghAuthHeader() } : {} });
             const d = r.ok ? await r.json().catch(()=>null) : null;
             if(d && d.ok && d.data){ cardsData = cardsNormalize(d.data); got = true; }
-        }catch(e){}
+        }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('cards', e); }
         if(!got){
             try{                                              // 2) straight from GitHub
                 const j = await ghFetchJson(GITHUB_CARDS_FILE,{bust:true,rawBust:true});
@@ -129,9 +129,9 @@ async function cardsLoad(force){
                     cardsData = cardsNormalize(j.data);
                     got = true;
                 } else if(j.status===404){ if(!cardsData) cardsData = cardsNormalize(cardsDefault()); }
-            }catch(e){}
+            }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('cards', e); }
         }
-        if(got){ try{ await idbSet('cardsData','v',cardsData); }catch(e){} }
+        if(got){ try{ await idbSet('cardsData','v',cardsData); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('cards', e); } }
     }
     if(!cardsData) cardsData = cardsNormalize(cardsDefault());
     return cardsData;
@@ -143,7 +143,7 @@ async function cardsApi(body){
         const res = await fetch(`${HARFS_AUTH_API}/cards`, { method:'POST', headers:{ 'Content-Type':'application/json', Authorization: ghAuthHeader() }, body:JSON.stringify(body) });
         const d = await res.json().catch(()=>({}));
         if(res.ok && d.ok){
-            if(d.data){ cardsData = cardsNormalize(d.data); try{ await idbSet('cardsData','v',cardsData); }catch(e){} }
+            if(d.data){ cardsData = cardsNormalize(d.data); try{ await idbSet('cardsData','v',cardsData); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('cards', e); } }
             return d;
         }
         const err = d.error === 'Not found' ? 'Cards are not enabled on the server yet — update the Worker (worker.js)' : (d.error || `Server error ${res.status}`);
@@ -208,7 +208,7 @@ async function cardsComboRedeem(){
     const r = await cardsApi({ action:'combo' });
     if(!r.ok){ showToast(r.error,'error',4200); await cardsLoad(true); renderCardsAll(); return; }
     showToast(r.leagueOk===false ? `Combo redeemed — the table update is pending, it syncs automatically` : `+${COMBO_POINTS} points added to the league table 🎉`,'success',3200);
-    try{ await loadLeagueDataFromGitHub(); if(typeof loadSelectedSeason==='function') loadSelectedSeason('current'); }catch(e){}
+    try{ await loadLeagueDataFromGitHub(); if(typeof loadSelectedSeason==='function') loadSelectedSeason('current'); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('cards', e); }
     renderCardsAll();
 }
 
@@ -335,7 +335,7 @@ function cb2Btn(ev, what, uid){
     const clear = ()=>{ document.querySelectorAll('.cb2-slot.over,.cb2-row.over').forEach(n=>n.classList.remove('over')); };
     function finish(e, cancelled){
         const d = cb2Drag; if(!d) return; cb2Drag = null;
-        try{ d.el.releasePointerCapture(d.id); }catch(_){}
+        try{ d.el.releasePointerCapture(d.id); }catch(_){ if(typeof harfsLogErr==='function') harfsLogErr('cards', _); }
         if(!d.started) return;
         cb2Block = performance.now() + 350;      // the click that follows a drag must not open the zoom
         const slot = document.getElementById('cb2-slot'), row = document.getElementById('cb2-row');
@@ -365,7 +365,7 @@ function cb2Btn(ev, what, uid){
             if(Math.hypot(e.clientX-d.x0, e.clientY-d.y0) < 7) return;
             if(e.pointerType==='touch' && !d.fromSlot && Math.abs(e.clientX-d.x0) > Math.abs(e.clientY-d.y0)){ cb2Drag = null; return; }
             d.started = true;
-            try{ d.el.setPointerCapture(d.id); }catch(_){}   // captured only once it is really a drag, so a plain tap still clicks the picture
+            try{ d.el.setPointerCapture(d.id); }catch(_){ if(typeof harfsLogErr==='function') harfsLogErr('cards', _); }   // captured only once it is really a drag, so a plain tap still clicks the picture
             const r = d.el.getBoundingClientRect(); d.ox = e.clientX - r.left; d.oy = e.clientY - r.top;
             const g = d.el.cloneNode(true); g.classList.add('cb2-ghost'); g.classList.remove('in'); g.style.width = r.width+'px';
             g.querySelectorAll('.cb2-mini').forEach(n=>n.remove());
@@ -674,7 +674,7 @@ async function cardsTileTick(){
     const team = (typeof loggedInTeam!=='undefined') ? loggedInTeam : null;
     if(team && TEAM_NAMES.includes(team) && !cardsTileLoaded && !cardsTileLoading){
         cardsTileLoading = true;
-        try{ await cardsLoad(true); cardsTileLoaded = true; }catch(e){}
+        try{ await cardsLoad(true); cardsTileLoaded = true; }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('cards', e); }
         cardsTileLoading = false;
     }
     if(!team) cardsTileLoaded = false;                       // logged out → load again after the next login

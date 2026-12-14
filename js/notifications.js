@@ -43,7 +43,7 @@ async function notifEnableDevice(){
         const reg = await navigator.serviceWorker.ready;
         const k = await notifApi('/push/key');
         const old = await reg.pushManager.getSubscription();
-        if(old){ try{ await old.unsubscribe(); }catch(e){} }           // always start clean (the key may have changed)
+        if(old){ try{ await old.unsubscribe(); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('notifications', e); } }           // always start clean (the key may have changed)
         const sub = await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey: notifB64uToBytes(k.key) });
         await notifApi('/push/subscribe','POST',{ subscription: sub.toJSON() });
         return true;
@@ -53,18 +53,18 @@ async function notifDisableDevice(){
     const sub = await notifCurrentSub();
     if(!sub) return;
     const endpoint = sub.endpoint;
-    try{ await sub.unsubscribe(); }catch(e){}
-    try{ if(harfsSessionToken) await notifApi('/push/unsubscribe','POST',{ endpoint }); }catch(e){}
+    try{ await sub.unsubscribe(); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('notifications', e); }
+    try{ if(harfsSessionToken) await notifApi('/push/unsubscribe','POST',{ endpoint }); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('notifications', e); }
 }
 // after a login: if this device already allowed notifications, attach the subscription to the (new) account
 async function notifResync(){
     if(!notifSupported() || !loggedInTeam || !harfsSessionToken || Notification.permission!=='granted') return;
     const sub = await notifCurrentSub();
-    if(sub){ try{ await notifApi('/push/subscribe','POST',{ subscription: sub.toJSON() }); }catch(e){} }
+    if(sub){ try{ await notifApi('/push/subscribe','POST',{ subscription: sub.toJSON() }); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('notifications', e); } }
 }
 // on log out the device must stop receiving this account's notifications
 async function notifOnLogout(){
-    try{ await notifDisableDevice(); }catch(e){}
+    try{ await notifDisableDevice(); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('notifications', e); }
 }
 
 // ---------------- Settings sheet ----------------
@@ -78,7 +78,7 @@ async function renderNotifSheet(){
     const box = document.getElementById('notif-body'); if(!box) return;
     if(!loggedInTeam){ box.innerHTML = '<div class="sess-hint">Log in to manage notifications.</div>'; return; }
     box.innerHTML = '<div class="text-center text-gray-500 text-xs" style="padding:20px;"><span class="spinner"></span></div>';
-    try{ const d = await notifApi('/push/prefs'); notifPrefs = d.prefs; }catch(e){}
+    try{ const d = await notifApi('/push/prefs'); notifPrefs = d.prefs; }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('notifications', e); }
     const supported = notifSupported();
     const perm = supported ? Notification.permission : 'unsupported';
     const sub = supported ? await notifCurrentSub() : null;
@@ -153,7 +153,7 @@ async function notifSendTest(btn){
 
 // ---------------- opening the right page when a notification is tapped ----------------
 let harfsPendingOpen = null;
-try{ const q = new URLSearchParams(location.search).get('open'); if(q){ harfsPendingOpen = q; history.replaceState(null,'',location.pathname); } }catch(e){}
+try{ const q = new URLSearchParams(location.search).get('open'); if(q){ harfsPendingOpen = q; history.replaceState(null,'',location.pathname); } }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('notifications', e); }
 function harfsOpenTarget(target){
     if(!target) return;
     if(target==='magazine'){ if(typeof openMagazinePanel==='function') openMagazinePanel(); }

@@ -463,3 +463,24 @@ function pullRevealMake(cfg){
     function toggle(){ if(S.revealed) close(); else set(true, false); }
     return { S, measure, set, sync, reset, close, toggle };
 }
+// ---- Lightweight error observability (ring buffer of last 50 non-fatal errors) ----
+window.__harfsErrors = window.__harfsErrors || [];
+function harfsLogErr(scope, err){
+    try{
+        const list = window.__harfsErrors;
+        list.push({ ts: Date.now(), scope: String(scope || 'app'), msg: err && err.message ? err.message : String(err || '') });
+        if(list.length > 50) list.splice(0, list.length - 50);
+        if(window.__harfsDebug) console.warn('[HARFS:' + scope + ']', err);
+    }catch(_){}
+}
+// ---- Global keyboard support for role="button" interactive divs ----
+if(typeof document !== 'undefined' && document.addEventListener){
+    document.addEventListener('keydown', function(e){
+        if(e.key !== 'Enter' && e.key !== ' ') return;
+        const t = e.target;
+        if(!t || !t.getAttribute || t.getAttribute('role') !== 'button') return;
+        if(t.tagName === 'BUTTON' || t.tagName === 'A' || t.tagName === 'INPUT' || t.tagName === 'TEXTAREA') return;
+        e.preventDefault();
+        t.click();
+    });
+}

@@ -13,11 +13,11 @@ let harfsKickShown = false;
 function harfsForceLogout(reason){
     if(harfsKickShown) return;
     harfsKickShown = true;
-    try{ if(typeof notifDisableDevice==='function') notifDisableDevice(); }catch(e){}   // stop this device's notifications for the account that was signed out
+    try{ if(typeof notifDisableDevice==='function') notifDisableDevice(); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('sessions', e); }   // stop this device's notifications for the account that was signed out
     loggedInTeam = null; harfsSessionToken = null;
     localStorage.removeItem('harfs_team'); localStorage.removeItem('harfs_session');
-    try{ updateHeaderForLogin(); }catch(e){}
-    try{ if(typeof closeSessionsSheet==='function') closeSessionsSheet(); }catch(e){}
+    try{ updateHeaderForLogin(); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('sessions', e); }
+    try{ if(typeof closeSessionsSheet==='function') closeSessionsSheet(); }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('sessions', e); }
     showLoginScreen();
     showToast(reason || 'You were signed out — please log in again','info',3600);
     setTimeout(()=>{ harfsKickShown = false; }, 1500);
@@ -35,7 +35,7 @@ function harfsForceLogout(reason){
                 if(viaWorker.ok || viaWorker.status===404) return viaWorker;
                 if(viaWorker.status===401){ harfsForceLogout('You were signed out on this device'); return viaWorker; }
             }
-        }catch(e){ /* network hiccup → direct call below */ }
+        }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('sessions', e); }
         const res = await realFetch(input, init);
         try{
             if(res.status===401 && harfsSessionToken){
@@ -44,7 +44,7 @@ function harfsForceLogout(reason){
                 const sentAuth = (hdrs instanceof Headers) ? hdrs.get('Authorization') : (hdrs.Authorization || hdrs.authorization);
                 if(url.startsWith(HARFS_AUTH_API) && sentAuth && !/\/auth\/login/.test(url)) harfsForceLogout('You were signed out on this device');
             }
-        }catch(e){}
+        }catch(e){ if(typeof harfsLogErr==='function') harfsLogErr('sessions', e); }
         return res;
     };
 })();
