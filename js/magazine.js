@@ -524,6 +524,13 @@ function magPitchBg(uid){
         </g>
         <g fill="#fff" fill-opacity=".85"><circle cx="34" cy="52.5" r=".65"/><circle cx="34" cy="13" r=".55"/><circle cx="34" cy="92" r=".55"/></g>`;
 }
+// line icons for the three lines (inline SVG: the trimmed icon font does not have them): shield, passing hub, target
+function magRoleIcon(cls){
+    const p = cls === 'mtac-d' ? '<path d="M12 3l7.5 2.8v5.6c0 4.6-3.1 8-7.5 9.6-4.4-1.6-7.5-5-7.5-9.6V5.8z"/><path d="M9 12l2.2 2.2L15.5 10"/>'
+        : cls === 'mtac-m' ? '<circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="20.5" r="2"/><path d="M6.6 7.3l3.1 2.8M17.4 7.3l-3.1 2.8M12 15v3.5"/>'
+        : '<circle cx="11" cy="13" r="8"/><circle cx="11" cy="13" r="3.6"/><path d="M11 13l9-9M16 3.5h4.5V8"/>';
+    return `<span class="mtac-role-ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg></span>`;
+}
 function magTacSystemHtml(sys, uid) {
     const fresh = MAG_TAC_FRESH[sys.id] || MAG_TAC_FRESH[sys.nameFa];
     if (fresh) sys = { ...sys, me: fresh.me, links: fresh.links, scenes: fresh.scenes };
@@ -535,7 +542,7 @@ function magTacSystemHtml(sys, uid) {
     const op = (sc0.opp || []).map(p => `<g class="mtac-op" transform="translate(${p[0]} ${p[1]})"><circle r="2.7" fill="#ef4444" stroke="#fecaca" stroke-width=".55"/></g>`).join('');
     const links = (sys.links || []).map(() => '<polyline class="mtac-link"/>').join('');
     const chips = sys.scenes.map((sc, i) => `<button type="button" class="mtac-chip${i ? '' : ' on'}" data-i="${i}"><span>${magFaNum(i + 1)}</span>${escapeHtml(sc.title || '')}</button>`).join('');
-    const role = (cls, title, txt) => txt ? `<div class="mtac-role ${cls}"><b>${title}</b><p>${escapeHtml(txt)}</p></div>` : '';
+    const role = (cls, title, txt) => txt ? `<div class="mtac-role ${cls}"><b>${magRoleIcon(cls)}${title}</b><p>${escapeHtml(txt)}</p></div>` : '';
     const lg = (cls, label) => `<span><i class="${cls}"></i>${label}</span>`;
     return `
         <div class="mtac-sys" data-tac="${uid}">

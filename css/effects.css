@@ -5554,3 +5554,8 @@ body.perf-no-blur #chat-replybar{ background:rgba(15,23,42,.94) !important; -web
 .mtac-me circle:not(.mtac-ring){ fill:#1d4ed8; }
 .mtac-lg-me{ background:#1d4ed8; } .mtac-lg-opp{ background:#e11d48; box-shadow:0 0 0 1.5px #fff; }
 .mtac-ar-opass{ stroke:#ffe4e6; stroke-width:.8; } .mtac-link{ stroke:#dbeafe; stroke-opacity:.65; }
+
+/* v218 — tactics: an icon for defence, midfield and attack */
+.mtac-role > b{ display:flex; align-items:center; gap:7px; margin-bottom:5px; }
+.mtac-role-ic{ display:inline-flex; align-items:center; justify-content:center; flex:none; width:28px; height:28px; border-radius:10px; color:var(--mtac-c,#e2e8f0);
+    background:color-mix(in srgb,var(--mtac-c,#e2e8f0) 15%,transparent); border:1px solid color-mix(in srgb,var(--mtac-c,#e2e8f0) 32%,transparent); }
