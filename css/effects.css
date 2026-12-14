@@ -5569,3 +5569,23 @@ body.perf-no-blur #chat-replybar{ background:rgba(15,23,42,.94) !important; -web
 /* v214 — podium rank pill: fully inside its column and clear above the logo */
 #podium-container .hof-podium-col .pod-avatar-stage{ margin-top:0; padding-top:27px; }
 #podium-container .hof-podium-col .pod-rank-pill{ top:0 !important; height:22px; }
+
+/* v215 — rank pill hangs from the very top of its column, bigger logos */
+#podium-container .hof-podium-col{ padding-top:0; }
+#podium-container .hof-podium-col .pod-avatar-stage{ margin-top:0; padding-top:28px; }
+#podium-container .hof-podium-col .pod-rank-pill{ top:0 !important; height:22px; border-radius:0 0 13px 13px; border-top:0; }
+#podium-container .hof-podium-col .pod-avatar{ width:60px; height:60px; }
+#podium-container .hof-podium-col.pod-slot-1 .pod-avatar{ width:74px; height:74px; }
+#podium-container .pod-four .hof-podium-col .pod-avatar{ width:50px; height:50px; }
+#podium-container .pod-four .hof-podium-col.pod-slot-1 .pod-avatar{ width:64px; height:64px; }
+#podium-container .pod-four .hof-podium-col.pod-slot-4 .pod-avatar{ width:43px; height:43px; }
+/* v215 — trophy shelf under each team: an even grid, nothing leaves its cell, a small steady glow */
+#podium-container .pod-pedestal{ box-sizing:border-box; overflow:hidden; margin:0 0 5px; padding:6px 3px; border:1px solid color-mix(in srgb,var(--rk) 30%,transparent); border-radius:17px;
+    background:linear-gradient(180deg,color-mix(in srgb,var(--rk) 14%,rgba(2,6,23,.55)),rgba(2,6,23,.55)); }
+#podium-container .pod-medals{ display:grid; grid-template-columns:repeat(auto-fit,minmax(27px,1fr)); gap:4px; justify-items:stretch; }
+#podium-container .pod-medal{ min-width:0; overflow:hidden; box-sizing:border-box; padding:5px 0 3px; border-radius:11px; gap:2px; }
+#podium-container .pod-medal span{ height:22px; width:100%; }
+#podium-container .pod-none{ grid-column:1 / -1; text-align:center; }
+#podium-container .tp-gl::before, #podium-container .tp-gl::after{ content:none !important; }
+#podium-container .pod-medal span > *, #podium-container .ranking-trophy-item .trophy-emoji > *{ max-width:100%; max-height:100%; }
+#podium-container .pod-medal .tp-gl, #podium-container .ranking-trophy-item .tp-gl{ animation:none !important; filter:drop-shadow(0 0 4px color-mix(in srgb,var(--gc) 75%,transparent)); }
