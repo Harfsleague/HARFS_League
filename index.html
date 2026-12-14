@@ -1500,8 +1500,12 @@
             <div class="isl-bubble gh-title"><span>GAMES</span></div>
             <div class="gh-grid">
                 <button type="button" class="gh-card" style="--i:0" onclick="gameDino()">
-                    <span class="gh-thumb t6"><i>🦖</i></span>
+                    <span class="gh-thumb pv-dino" aria-hidden="true"><i class="pv-moon"></i><i class="pv-rock">🪨</i><i class="pv-ch">🦖</i><i class="pv-ground"></i></span>
                     <span class="gh-info" dir="rtl"><b dir="auto">Dino</b><small>دایناسور معروف کروم؛ بپر و رکورد بزن.</small><em>chrome://dino</em></span>
+                </button>
+                <button type="button" class="gh-card" style="--i:1" onclick="gamePlay('owl/')">
+                    <span class="gh-thumb pv-owl" aria-hidden="true"><i class="pv-beam b1"></i><i class="pv-beam b2"></i><i class="pv-ch">🦉</i></span>
+                    <span class="gh-info" dir="rtl"><b>جغد شب</b><small>بال بزن و از لای ستون‌های نور رد شو.</small><em id="gh-owl">رکورد: ۰</em></span>
                 </button>
                 <button type="button" class="gh-card" style="--i:1" onclick="gamePlay('tetris/')">
                     <span class="gh-thumb t1"><canvas data-p="tetris"></canvas></span>

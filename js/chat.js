@@ -1756,6 +1756,7 @@ function gamePreviewsInit(){
         const t = +localStorage.getItem('tetris-best-v2') || 0, g = +localStorage.getItem('g2048-best') || 0;
         if(t) put('tbest', 'رکورد: ' + n(t));
         if(g) put('b2048', 'رکورد: ' + n(g));
+        const o = +localStorage.getItem('owl-best') || 0; if(o) put('owl', 'رکورد: ' + n(o));
         const time = (key, id, label) => {
             const a = JSON.parse(localStorage.getItem(key) || '[]').filter(r=>r.d === 0).map(r=>r.t);
             if(!a.length) return;

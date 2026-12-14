@@ -5610,3 +5610,28 @@ body.perf-no-anim .gh *, body.perf-no-anim #game-screen.playing{ animation:none 
 @keyframes ghSym{ 0%{ opacity:0; transform:translate(0,0) rotate(0); } 10%{ opacity:.65; } 50%{ transform:translate(var(--dx),-60vh) rotate(180deg); } 90%{ opacity:.5; } 100%{ opacity:0; transform:translate(0,-118vh) rotate(360deg); } }
 body.perf-no-anim #gh-bg, body.perf-no-anim #gh-bg svg{ animation:none; }
 @media (prefers-reduced-motion:reduce){ #gh-bg, #gh-bg svg{ animation:none; } }
+
+/* v228 — Games page background: a clearer gradient that opens softly out of the site's own background */
+#gh-bg{ background-image:linear-gradient(160deg,#2b3a8f 0%,#10142e 52%,#14603f 100%); clip-path:circle(0% at 50% 9%);
+    transition:clip-path .7s cubic-bezier(.4,0,.2,1), opacity .5s ease, visibility 0s .7s; }
+#gh-bg.show{ clip-path:circle(150% at 50% 9%); transition:clip-path 1.25s cubic-bezier(.33,0,.15,1), opacity .9s ease; }
+body.perf-no-anim #gh-bg{ transition:none !important; }
+/* v228 — animated previews for Dino and Night Owl */
+.pv-dino, .pv-owl{ direction:ltr; }
+.pv-dino i, .pv-owl i{ position:absolute; display:block; font-style:normal; line-height:1; }
+.pv-dino{ background:linear-gradient(#0f1b3d,#3b2f5e 70%,#7c4a3a); }
+.pv-moon{ right:14%; top:28px; width:34px; height:34px; border-radius:50%; background:#fef3c7; box-shadow:0 0 24px #fde68a; }
+.pv-ground{ left:0; right:0; bottom:0; height:44px; border-top:3px solid #d6a86b; background:repeating-linear-gradient(90deg,#5b3a24 0 22px,#6b462c 22px 44px); animation:pvRun .45s linear infinite; }
+.pv-dino .pv-ch{ left:22%; bottom:42px; font-size:54px; scale:-1 1; animation:pvJump 2.2s linear infinite; }
+.pv-rock{ bottom:42px; left:100%; font-size:30px; animation:pvRock 2.2s linear infinite; }
+.pv-owl{ background:linear-gradient(#0b0e2a,#2b1d5c); }
+.pv-beam{ width:36px; height:100%; left:100%; animation:pvBeam 3.6s linear infinite;
+    background:linear-gradient(#a78bfa,#6d5bd0) top/100% 58px no-repeat, linear-gradient(#6d5bd0,#a78bfa) bottom/100% 58px no-repeat; filter:drop-shadow(0 0 9px #8b5cf6); }
+.pv-beam.b2{ animation-delay:-1.8s; }
+.pv-owl .pv-ch{ left:28%; top:76px; font-size:46px; animation:pvFly 1.8s ease-in-out infinite; }
+@keyframes pvRun{ to{ background-position:-44px 0; } }
+@keyframes pvJump{ 0%,32%,72%,100%{ translate:0 0; } 52%{ translate:0 -66px; animation-timing-function:cubic-bezier(.4,0,1,1); } 32%{ animation-timing-function:cubic-bezier(0,0,.6,1); } }
+@keyframes pvRock{ 0%{ left:100%; } 100%{ left:-20%; } }
+@keyframes pvBeam{ 0%{ left:100%; } 100%{ left:-14%; } }
+@keyframes pvFly{ 0%,100%{ translate:0 -14px; rotate:-7deg; } 50%{ translate:0 16px; rotate:10deg; } }
+@media (prefers-reduced-motion:reduce){ .pv-dino i, .pv-owl i{ animation:none !important; } .pv-rock{ left:70%; } .pv-beam{ left:62%; } }

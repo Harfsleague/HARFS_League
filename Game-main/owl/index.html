@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>جغد شب</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0e2a;touch-action:none;user-select:none;-webkit-user-select:none;font-family:Tahoma,system-ui,sans-serif}
+canvas{display:block;width:100%;height:100%}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="برای بال زدن ضربه بزن"></canvas>
+<script>
+(function(){
+const cv=document.getElementById('c'), g=cv.getContext('2d'), R=17;
+let W,H,y,vy,pipes,score,state='ready',last=0,overAt=0,best=0,stars=[];
+try{ best=+localStorage.getItem('owl-best')||0; }catch(e){}
+const fa=n=>n.toLocaleString('fa-IR');
+function size(){ const d=Math.min(2,devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*d; cv.height=H*d; g.setTransform(d,0,0,d,0,0);
+  stars=Array.from({length:40},()=>[Math.random()*W,Math.random()*H*.8,Math.random()*1.4+.4]); }
+function reset(){ y=H*.45; vy=0; pipes=[]; score=0; }
+function flap(){
+  if(state==='over'){ if(performance.now()-overAt<600) return; reset(); state='ready'; return; }
+  state='run'; vy=-360;
+}
+function end(){ state='over'; overAt=performance.now(); if(score>best){ best=score; try{ localStorage.setItem('owl-best',best); }catch(e){} } }
+function step(dt){
+  const X=W*.28, gap=Math.max(150,H*.25), speed=150+Math.min(90,score*3);
+  vy+=1050*dt; y+=vy*dt;
+  const prev=pipes[pipes.length-1];
+  if(!prev||prev.x<W-230) pipes.push({x:W+20,top:60+Math.random()*(H-gap-150),gap,done:false});
+  for(const p of pipes){ p.x-=speed*dt;
+    if(!p.done&&p.x+46<X){ p.done=true; score++; }
+    if(X+R*.7>p.x&&X-R*.7<p.x+46&&(y-R*.7<p.top||y+R*.7>p.top+p.gap)) end(); }
+  pipes=pipes.filter(p=>p.x>-60);
+  if(y>H-R||y<0) end();
+}
+function beam(x,a,b){ const gr=g.createLinearGradient(x,0,x+46,0); gr.addColorStop(0,'#4338ca'); gr.addColorStop(.5,'#a78bfa'); gr.addColorStop(1,'#4338ca');
+  g.shadowColor='#8b5cf6'; g.shadowBlur=16; g.fillStyle=gr; g.beginPath(); g.roundRect?g.roundRect(x,a,46,b-a,16):g.rect(x,a,46,b-a); g.fill(); g.shadowBlur=0; }
+function text(t,ty,s){ g.fillStyle='#fff'; g.font='bold '+s+'px Tahoma'; g.textAlign='center'; g.direction='rtl'; g.fillText(t,W/2,ty); }
+function draw(t){
+  const sky=g.createLinearGradient(0,0,0,H); sky.addColorStop(0,'#0b0e2a'); sky.addColorStop(1,'#2b1d5c'); g.fillStyle=sky; g.fillRect(0,0,W,H);
+  g.fillStyle='#fff'; for(const s of stars){ g.globalAlpha=.35+.35*Math.sin(t/600+s[0]); g.fillRect(s[0],s[1],s[2],s[2]); } g.globalAlpha=1;
+  for(const p of pipes){ beam(p.x,-20,p.top); beam(p.x,p.top+p.gap,H+20); }
+  g.save(); g.translate(W*.28,y); g.rotate(Math.max(-.4,Math.min(.6,vy/900))); g.font=R*2.3+'px serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='#fff'; g.fillText('🦉',0,2); g.restore();
+  g.textBaseline='alphabetic';
+  text(fa(score),90,40);
+  if(state==='ready') text('برای بال زدن ضربه بزن',H*.66,17);
+  if(state==='over'){ text('خوردی به ستون!',H*.36,24); text('رکورد: '+fa(best),H*.36+36,16); text('برای دوباره ضربه بزن',H*.66,17); }
+}
+function loop(t){ const dt=Math.min(.033,(t-last)/1000||0); last=t; if(state==='run') step(dt); else if(state==='ready') y=H*.45+Math.sin(t/300)*8; draw(t); requestAnimationFrame(loop); }
+cv.addEventListener('pointerdown',e=>{ e.preventDefault(); flap(); });
+addEventListener('keydown',e=>{ if(e.code==='Space'||e.code==='ArrowUp'){ e.preventDefault(); flap(); } });
+addEventListener('resize',()=>{ size(); if(state!=='run') reset(); });
+size(); reset(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
