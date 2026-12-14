@@ -102,6 +102,24 @@ a.back{color:#9fc4ab;font-size:13px;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media (max-width:420px){#hud{gap:5px;padding-left:5px;padding-right:5px}#hud button{width:36px;height:36px}.sb{gap:4px;padding:4px 6px}.mid{width:76px;font-size:10px}.tm{font-size:11px;gap:4px}.tm b{font-size:20px;min-width:16px}.tm .dot{display:none}}
 #fsel{justify-content:safe center;-webkit-overflow-scrolling:touch}
+
+/* v235 — modern menus with soft motion (same feel as Chess) */
+button,a.back,a.topback{transition:scale .3s cubic-bezier(.22,1,.36,1),background .35s,color .35s,box-shadow .35s,opacity .3s,outline-color .3s}
+button:active,a.back:active,a.topback:active{scale:.93}
+a.back,a.topback{border-radius:99px!important;padding:9px 16px!important;background:rgba(255,255,255,.09)!important;border:1px solid rgba(255,255,255,.16)!important;text-decoration:none}
+@keyframes mRise{from{opacity:0;translate:0 22px;scale:.96}}
+@keyframes mFade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important}}
+
+.screen:not(.hidden){animation:mFade .4s ease}
+.screen>*:not(.col),.screen .col>*,#fgrid>*{animation:mRise .7s cubic-bezier(.22,1,.36,1) backwards}
+#menu .col{background:linear-gradient(165deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.12);border-radius:22px;box-shadow:0 14px 34px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.1);padding:16px;gap:10px;width:min(100%,340px)}
+.chips{background:rgba(0,0,0,.3);padding:4px;border-radius:16px;gap:4px}
+.chip{border-radius:12px!important;border-color:transparent!important;flex:1}
+.btn{border-radius:16px!important;box-shadow:0 8px 20px rgba(0,0,0,.3)!important}
+#fgrid>*{border-radius:18px!important}
+.banner,.screen .card{animation:mRise .6s cubic-bezier(.22,1,.36,1) backwards}
+.screen>:nth-child(1){animation-delay:0.12s}.screen>:nth-child(2){animation-delay:0.19s}.screen>:nth-child(3){animation-delay:0.26s}.screen>:nth-child(4){animation-delay:0.33s}.screen>:nth-child(5){animation-delay:0.40s}.screen>:nth-child(6){animation-delay:0.47s}#menu .col>:nth-child(1){animation-delay:0.12s}#menu .col>:nth-child(2){animation-delay:0.19s}#menu .col>:nth-child(3){animation-delay:0.26s}#menu .col>:nth-child(4){animation-delay:0.33s}#menu .col>:nth-child(5){animation-delay:0.40s}#menu .col>:nth-child(6){animation-delay:0.47s}#fgrid>:nth-child(1){animation-delay:0.12s}#fgrid>:nth-child(2){animation-delay:0.19s}#fgrid>:nth-child(3){animation-delay:0.26s}#fgrid>:nth-child(4){animation-delay:0.33s}#fgrid>:nth-child(5){animation-delay:0.40s}#fgrid>:nth-child(6){animation-delay:0.47s}#fgrid>:nth-child(7){animation-delay:0.54s}#fgrid>:nth-child(8){animation-delay:0.61s}
 </style>
 </head>
 <body>

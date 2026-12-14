@@ -104,6 +104,29 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .c.shake{animation:shake .25s}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* v235 — modern menus with soft motion (same feel as Chess) */
+button,a.back,a.topback{transition:scale .3s cubic-bezier(.22,1,.36,1),background .35s,color .35s,box-shadow .35s,opacity .3s,outline-color .3s}
+button:active,a.back:active,a.topback:active{scale:.93}
+a.back,a.topback{border-radius:99px!important;padding:9px 16px!important;background:rgba(255,255,255,.09)!important;border:1px solid rgba(255,255,255,.16)!important;text-decoration:none}
+@keyframes mRise{from{opacity:0;translate:0 22px;scale:.96}}
+@keyframes mFade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important}}
+
+.screen:not(.hidden){animation:mFade .4s ease}
+#menu .wrap{gap:12px;width:100%;max-width:400px;margin-inline:auto}
+#menu .wrap>*,#rec>*{animation:mRise .7s cubic-bezier(.22,1,.36,1) backwards}
+#menu .grp{background:linear-gradient(165deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.12);border-radius:22px;box-shadow:0 14px 34px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.1);padding:12px 14px;width:100%}
+#menu .grp label{display:block;margin:0 0 8px;font-size:12px;opacity:.7;text-align:center}
+.seg{border:0!important;background:rgba(0,0,0,.28);padding:4px;gap:4px;border-radius:16px!important}
+.seg button{border-radius:12px;padding:10px 4px!important}
+.colors button.on{scale:1.12}
+#menu .note{margin-top:8px;font-size:11px;opacity:.65;text-align:center}
+#menu .btns{display:flex;flex-direction:column;gap:8px;width:100%}
+.pill{border-radius:16px!important;padding:13px!important}
+.pill.primary{box-shadow:0 8px 22px color-mix(in srgb,var(--tile) 45%,transparent);font-weight:700}
+.ov>*{animation:mRise .55s cubic-bezier(.22,1,.36,1) backwards}
+#menu .wrap>:nth-child(1){animation-delay:0.12s}#menu .wrap>:nth-child(2){animation-delay:0.19s}#menu .wrap>:nth-child(3){animation-delay:0.26s}#menu .wrap>:nth-child(4){animation-delay:0.33s}#menu .wrap>:nth-child(5){animation-delay:0.40s}#menu .wrap>:nth-child(6){animation-delay:0.47s}
 </style>
 </head>
 <body>
