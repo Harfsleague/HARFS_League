@@ -5565,3 +5565,7 @@ body.perf-no-blur #chat-replybar{ background:rgba(15,23,42,.94) !important; -web
 #podium-container .ranking-card::after, #podium-container .hof-podium-col::after, #podium-container .pod-pedestal::after{ content:none !important; }
 #podium-container .tp-sp{ display:none !important; }
 #podium-container .tp-gl{ animation:none !important; }
+
+/* v214 — podium rank pill: fully inside its column and clear above the logo */
+#podium-container .hof-podium-col .pod-avatar-stage{ margin-top:0; padding-top:27px; }
+#podium-container .hof-podium-col .pod-rank-pill{ top:0 !important; height:22px; }
