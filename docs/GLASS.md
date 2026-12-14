@@ -1,7 +1,6 @@
 # Liquid Glass (v151+)
 
-These surfaces use real
-Liquid Glass: the four capsules (HARFS, bottom nav, season sub-nav, music mini-bar), the sliding nav highlight pills, the magazine island bubbles + issue drop-down, floating buttons (back-to-top, chat jump, game buttons), the chat bar and the reaction pop-up. Frost + light bending at the rim (Chromium) + a lit rim, drawn by a **vanilla build of
+Liquid Glass is intentionally scoped strictly to the four main floating capsules (HARFS top capsule, bottom nav, season sub-nav, and music mini-bar). Inner sliding pills (`#nav-pill`, `#subnav-pill`), FABs, magazine bubbles, and popups use lightweight CSS gradients without nested `backdrop-filter` passes to keep GPU usage low. Frost + light bending at the rim (Chromium) + a lit rim, drawn by a **vanilla build of
 [Glisse](https://github.com/0kzh/glisse) 1.0.2** (MIT, React removed, classes/vars renamed `lg-*` -> `hg-*`).
 
 | File | Role |

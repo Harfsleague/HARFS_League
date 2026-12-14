@@ -6,23 +6,14 @@
    - Only persistent, floating surfaces get glass. Scrolling cards stay flat on purpose (fps). */
 (function(){
     'use strict';
-    var PILL = 'color-mix(in srgb, var(--primary) 45%, transparent)';
-    // sel: CSS selector (elements may appear later) | variant: regular (frosted) or clear | tint | when(el): extra condition
+    // Liquid Glass is intentionally scoped strictly to the 4 main floating capsules
+    // (no nested glass on inner sliding pills, FABs, bubbles, or popups) to keep GPU
+    // fill-rate low and scrolling smooth on mid-range mobile devices.
     var TARGETS = [
         { sel:'#hero-logo-container', when:function(el){ return el.classList.contains('box-forming') || el.classList.contains('in-header'); } },
         { sel:'#bottom-navigation' },
         { sel:'#season-subnav' },
-        { sel:'#hmini-restore' },
-        { sel:'#nav-pill',    variant:'clear', tint:PILL },     // sliding highlight in the bottom bar
-        { sel:'#subnav-pill', variant:'clear', tint:PILL },     // sliding highlight in League | Cup
-        { sel:'.isl-bubble' },                                    // magazine island: back, title
-        { sel:'.isl-numslot .magazine-issue-pill' },              // issue number bubble
-        { sel:'.magazine-issue-picker' },                         // issue archive drop-down
-        { sel:'.back-to-top-fab' },
-        { sel:'.rec-top-fab' },
-        // (chat: the message bar, its round buttons and the back-to-bottom button are drawn by css/chat.css — a full-width glass strip behind the composer is not wanted)
-        { sel:'.game-fab-btn' },
-        { sel:'.react-who-pop' }                                  // "who reacted" card
+        { sel:'#hmini-restore' }
     ];
     var state = 'idle';            // idle | loading | ready | failed
     var attached = new Set();
