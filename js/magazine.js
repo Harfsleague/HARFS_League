@@ -817,6 +817,11 @@ function renderMagazine(issue) {
             <h2 class="magazine-section-title"><i class="fas fa-newspaper"></i> روی چمن</h2>
             <p class="magazine-text">${escapeHtml(issue.matchReport).replace(/\n/g, '<br>')}</p>
         </div>
+        ${issue.coachStatement?.text ? `<div class="magazine-page">
+            <h2 class="magazine-section-title"><i class="fas fa-quote-right"></i> حرف سرمربی</h2>
+            <p class="magazine-text">«${escapeHtml(issue.coachStatement.text)}»</p>
+            <p class="magazine-text" style="opacity:.7;font-weight:800">${escapeHtml(issue.coachStatement.name || '')}، سرمربی افسی گیلاس</p>
+        </div>` : ''}
 
         <div class="magazine-page">
             <h2 class="magazine-section-title"><i class="fas fa-table"></i> ${issue.seasonContext?.tableRepresents === 'ended_season_final' && issue.seasonContext.endedSeasonId ? `جدول نهایی فصل ${issue.seasonContext.endedSeasonId}` : 'پله‌ها'}</h2>

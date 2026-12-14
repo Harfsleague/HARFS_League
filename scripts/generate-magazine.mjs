@@ -1246,6 +1246,26 @@ async function callOpenRouterText(data) {
 // ------------------------------------------------------------
 // main
 // ------------------------------------------------------------
+// One-off statement by FC Gilas's coach about the Season 8 league finale. The words are fixed (never AI-written) and go into
+// the first issue generated after the last league fixture: one version if Gilas finish first, the other if they do not.
+const GILAS_FINALE = {
+  seasonId: 8,
+  won: "درسته که با تفاضل قهرمان شدیم اما از ابتدای فصل روند خوبی داشتیم و مستحق این قهرمانی بودیم. به بازیکنانم افتخار می‌کنم چون انگیزهٔ خود را تا هفتهٔ آخر حفظ کردن. البته کمی هم خوش‌شانس بودیم. به بازیکنانم تا فردا استراحت دادم اما تمرین‌ها برای بازی سوپرجام از پس‌فردا آغاز خواهد شد. نباید فصل را تمام‌شده بدانیم و شکست در نیمه‌نهایی کاپ را باید جبران کنیم.",
+  lost: "به بازیکنانم افتخار می‌کنم. رافینیا و آنتونی گوردون هفتهٔ قبل امیدهای ما رو با دو گل لحظهٔ آخری خودشون نگه داشتن؛ اگر گل‌های اونها نبود کار ما زودتر از اینها تموم می‌شد. به هرحال دیگر فوتبال همین است!",
+};
+function gilasFinaleStatement(data, archive) {
+  const id = GILAS_FINALE.seasonId;
+  if (archive.some((i) => i.coachStatement?.seasonId === id)) return null;
+  let table = null;
+  if (data.justEndedSeason?.seasonId === id) table = data.justEndedSeason.finalTable;
+  else {
+    const week = data.schedule?.leagueMatchweek;
+    if (data.schedule?.seasonId === id && week && week.fixturesTotal > 0 && week.fixturesPlayed >= week.fixturesTotal) table = normalizeTable(data.currentSeasonTable);
+  }
+  if (!table || !table.length) return null;
+  return { seasonId: id, team: "Sezar", name: COACHES.Sezar.name, text: table[0].name === "Sezar" ? GILAS_FINALE.won : GILAS_FINALE.lost };
+}
+
 async function main() {
   // ---- load the existing archive first: issue numbering, the "don't
   // repeat yourself" summary, the interview rotation AND the season-finale
@@ -1421,6 +1441,8 @@ async function main() {
     rankChanges: data.rankChanges, // rank now vs. the week before -> arrows in the table
     ...magazine,
   };
+  const statement = gilasFinaleStatement(data, archive);
+  if (statement) issue.coachStatement = statement;
   delete issue.allTimeStats; // the all-time block was removed from the magazine (the app links to Records instead)
   delete issue.imagePromptEn; // old schema field: never ship it, even if a model still returns one
 

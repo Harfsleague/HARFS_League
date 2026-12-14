@@ -5531,3 +5531,9 @@ body.perf-no-anim #settings-update-btn.upd-float{ transition:none !important; }
 #chat-replybar{ background:rgba(15,23,42,.55) !important; -webkit-backdrop-filter:blur(14px) saturate(1.35); backdrop-filter:blur(14px) saturate(1.35); border:1px solid rgba(255,255,255,.14); }
 body.perf-no-blur #chat-replybar{ background:rgba(15,23,42,.94) !important; -webkit-backdrop-filter:none; backdrop-filter:none; }
 .cd-ghost{ pointer-events:none; }
+
+/* v212 — search arrows sit in the middle of their circles */
+.chat-searchbar button.cs-nav{ display:flex; align-items:center; justify-content:center; padding:0; min-width:0; line-height:0; }
+.chat-searchbar button.cs-nav svg{ display:block; margin:0; }
+/* v212 — no passing reflection on League Records, the team panel (Trophy Cabinet / Match Highlights) and Moments */
+.rec-card::after, .team-modal .team-panel-section::after, .weird-card::after{ content:none !important; animation:none !important; }
