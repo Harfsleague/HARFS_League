@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1230">
+<title>دوِ استادیوم</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1230;color:#fff;font-family:Tahoma,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%;height:100%}
+.top{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.top a,#duck{color:#fff;text-decoration:none;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:9px 14px}
+#duck{position:fixed;left:16px;bottom:max(18px,env(safe-area-inset-bottom));font:700 15px Tahoma;padding:16px 26px}
+#msg{position:fixed;left:0;right:0;top:30%;text-align:center;font-size:18px;font-weight:700;line-height:2;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="زمین بازی"></canvas>
+<div class="top"><a href="../">بازگشت</a><span id="score"></span></div>
+<div id="msg">برای شروع ضربه بزن</div>
+<button id="duck" type="button">خم شو</button>
+<script>
+(function(){
+const cv=document.getElementById('c'), g=cv.getContext('2d'), msg=document.getElementById('msg'), sc=document.getElementById('score'), R=20;
+let W,H,G,y,vy,obs,score,speed,gap,run=false,over=0,duck=false,roll=0,last=0,best=0;
+try{ best=+localStorage.getItem('dash-best')||0; }catch(e){}
+const fa=n=>Math.floor(n).toLocaleString('fa-IR');
+function size(){ const d=Math.min(2,devicePixelRatio||1); W=innerWidth; H=innerHeight; G=Math.round(H*.68); cv.width=W*d; cv.height=H*d; g.setTransform(d,0,0,d,0,0); }
+function reset(){ y=0; vy=0; obs=[]; score=0; speed=300; gap=W*.8; }
+function jump(){
+  if(!run){ if(performance.now()-over<500) return; reset(); run=true; msg.textContent=''; }
+  if(y===0) vy=680;
+}
+function end(){ run=false; over=performance.now(); if(score>best){ best=Math.floor(score); try{ localStorage.setItem('dash-best',best); }catch(e){} }
+  msg.innerHTML='خطا! '+fa(score)+' متر دویدی<br>برای دوباره ضربه بزن'; }
+function step(dt){
+  speed=Math.min(720,speed+9*dt); score+=speed*dt/40; roll+=speed*dt/R;
+  vy-=(duck&&y>0?3800:1900)*dt; y=Math.max(0,y+vy*dt); if(y===0) vy=0;
+  gap-=speed*dt;
+  if(gap<=0){ const fly=score>120&&Math.random()<.3;
+    obs.push(fly?{x:W+30,w:44,h:18,up:30,fly:1}:{x:W+30,w:22+(Math.random()<.3?22:0),h:30+Math.random()*16,up:0});
+    gap=speed*(.95+Math.random()*.8); }
+  const x=Math.min(90,W*.2), h=duck&&y===0?R*1.1:R*2;
+  for(const o of obs){ o.x-=speed*dt;
+    if(o.x<x+R*.7 && o.x+o.w>x-R*.7 && y<o.up+o.h-4 && y+h>o.up+4){ end(); break; } }
+  obs=obs.filter(o=>o.x>-60);
+}
+function draw(t){
+  const sky=g.createLinearGradient(0,0,0,G); sky.addColorStop(0,'#0b1230'); sky.addColorStop(1,'#23386f'); g.fillStyle=sky; g.fillRect(0,0,W,H);
+  g.fillStyle='#fff7c2'; [W*.14,W*.86].forEach(lx=>{ g.globalAlpha=.12; g.beginPath(); g.arc(lx,H*.17,46,0,7); g.fill(); g.globalAlpha=1; g.fillRect(lx-14,H*.17-5,28,10); });
+  g.fillStyle='#2f8a46'; g.fillRect(0,G,W,H-G);
+  g.fillStyle='rgba(255,255,255,.07)'; for(let i=-(roll*R%120);i<W;i+=120) g.fillRect(i,G,60,H-G);
+  g.fillStyle='#fff'; g.fillRect(0,G,W,3);
+  for(const o of obs||[]){
+    if(o.fly){ const oy=G-o.up-o.h; g.fillStyle='#e2e8f0'; g.fillRect(o.x+8,oy+5,28,13); g.fillRect(o.x,oy,16,3); g.fillRect(o.x+28,oy,16,3);
+      g.fillStyle='#ef4444'; g.beginPath(); g.arc(o.x+22,oy+12,4,0,7); g.fill(); }
+    else for(let i=0;i<o.w;i+=22){ g.fillStyle='#f97316'; g.beginPath(); g.moveTo(o.x+i+11,G-o.h); g.lineTo(o.x+i+21,G); g.lineTo(o.x+i+1,G); g.fill();
+      g.fillStyle='#fff'; g.fillRect(o.x+i+6,G-o.h*.45,10,4); }
+  }
+  const x=Math.min(90,W*.2), squash=duck&&y===0?.55:1;
+  g.save(); g.translate(x,G-y-R*squash); g.scale(2-squash,squash); g.rotate(roll);
+  g.fillStyle='#fff'; g.beginPath(); g.arc(0,0,R,0,7); g.fill(); g.fillStyle='#111827';
+  g.beginPath(); for(let i=0;i<5;i++){ const a=i*1.2566; g.lineTo(Math.cos(a)*8,Math.sin(a)*8); } g.fill();
+  for(let i=0;i<5;i++){ const a=i*1.2566+.63; g.beginPath(); g.arc(Math.cos(a)*16,Math.sin(a)*16,3.6,0,7); g.fill(); }
+  g.restore();
+  sc.textContent=fa(score||0)+' متر · رکورد '+fa(best);
+}
+function loop(t){ const dt=Math.min(.033,(t-last)/1000||0); last=t; if(run) step(dt); draw(t); requestAnimationFrame(loop); }
+const setDuck=v=>{ duck=v; }, btn=document.getElementById('duck');
+btn.addEventListener('pointerdown',e=>{ e.stopPropagation(); setDuck(true); });
+['pointerup','pointercancel','pointerleave'].forEach(n=>btn.addEventListener(n,()=>setDuck(false)));
+cv.addEventListener('pointerdown',e=>{ e.preventDefault(); jump(); });
+addEventListener('keydown',e=>{ if(e.code==='Space'||e.code==='ArrowUp'){ e.preventDefault(); jump(); } if(e.code==='ArrowDown'){ e.preventDefault(); setDuck(true); } });
+addEventListener('keyup',e=>{ if(e.code==='ArrowDown') setDuck(false); });
+document.addEventListener('visibilitychange',()=>{ last=performance.now(); });
+addEventListener('resize',size); size(); reset(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
