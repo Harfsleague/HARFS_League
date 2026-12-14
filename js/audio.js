@@ -1665,6 +1665,30 @@ let miniHidden = true;   // closed by default at every launch: only its little t
 try{ miniHidden = sessionStorage.getItem('miniOpenS') !== '1'; localStorage.removeItem('miniOpen'); }catch(e){}
 // Chat has its own full-height layout: the dock never opens there (it would squeeze the chat and leave an empty gap), the tab is shown instead
 function miniMusicInChat(){ return ['chat-screen','ai-chat-screen'].some(id => document.getElementById(id)?.classList.contains('active')); }
+// The next song: the record speeds up for a few turns and the old cover melts into the new one (both sides of the CD).
+let cdSong = null;
+function cdTrackChange(title, url, hasSong){
+    const changed = hasSong && cdSong !== null && title !== cdSong;
+    if(hasSong) cdSong = title;
+    const calm = document.body.classList.contains('perf-no-anim') || document.body.classList.contains('lite-mode')
+        || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    ['hmini-cd-disc','isl-cd-disc'].forEach(id => {
+        const d = document.getElementById(id); if(!d) return;
+        const cv = url ? `url('${url}')` : 'none', old = d._cv;
+        const spin = changed && !calm && !!d.animate;
+        // the old face stays on top for a moment and fades away while the record is at full speed
+        if(!calm && d.animate && old !== undefined && old !== cv){
+            d.parentNode.querySelectorAll('.cd-ghost').forEach(g => g.remove());
+            const g = d.cloneNode(false); g.removeAttribute('id'); g.classList.add('cd-ghost');
+            g.style.setProperty('--cv', old); g.style.transform = getComputedStyle(d).transform;
+            d.after(g);
+            g.animate([{ opacity:1, rotate:'0deg' }, { opacity:1, rotate:'300deg', offset:.3 }, { opacity:0, rotate:'900deg' }],
+                      { duration:1500, easing:'cubic-bezier(.45,0,.25,1)', fill:'forwards' }).onfinish = () => g.remove();
+        }
+        d._cv = cv; d.style.setProperty('--cv', cv);
+        if(spin) d.animate([{ rotate:'0deg' }, { rotate:'1440deg' }], { duration:2200, easing:'cubic-bezier(.45,0,.2,1)' });
+    });
+}
 function miniMusicEl(){ return document.getElementById('hmini'); }
 // A record that keeps turning smoothly: one endless animation that is never restarted; starting / stopping just eases its speed up / down (no jump, no glitch).
 function miniSpin(el, on){
@@ -1850,13 +1874,13 @@ function miniMusicSync(){
     const icd = document.getElementById('isl-cd');
     if(icd){
         icd.classList.toggle('playing', playing);
-        const idd = document.getElementById('isl-cd-disc'); if(idd){ idd.style.setProperty('--cv', url ? `url('${url}')` : 'none'); miniSpin(idd, playing); }
+        const idd = document.getElementById('isl-cd-disc'); if(idd) miniSpin(idd, playing);
     }
+    cdTrackChange(title, url, !!(bgMusic && bgMusic.src));
     const cdb = document.getElementById('hmini-cd');
     if(cdb){
         miniSpin(document.getElementById('hmini-cd-disc'), playing);
         cdb.classList.toggle('playing', playing);
-        const cdd = document.getElementById('hmini-cd-disc'); if(cdd) cdd.style.setProperty('--cv', url ? `url('${url}')` : 'none');
         if(cdb._song !== undefined && cdb._song !== title){ cdb.classList.remove('bump'); void cdb.offsetWidth; cdb.classList.add('bump'); setTimeout(() => cdb.classList.remove('bump'), 520); }
         cdb._song = title;
     }
