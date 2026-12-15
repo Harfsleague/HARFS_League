@@ -1840,8 +1840,20 @@ function gameRecords(open = true){
     gameSharedRecords(mine).then(r => gameRecordsPaint(r, true)).catch(()=>{});
 }
 // Games page: Profile and the CD glide away, Back-home (right) and Records (left) take their places
-let gameTitleRect = null;
+let gameTitleRect = null, gameScrollHooked = false;
+// Games page: scrolling down tucks the GAMES bubble back under the HARFS capsule, scrolling to the top brings it back
+function gameScrollHook(){
+    if(gameScrollHooked) return; const sc = chatEl('game-screen'); if(!sc) return; gameScrollHooked = true;
+    const tuck = on => {
+        const hub = chatEl('game-hub-view'), title = hub?.querySelector('.gh-title'), cap = chatEl('hero-logo-container');
+        if(!title || !cap || hub.classList.contains('gh-tucked') === on) return;
+        if(on){ const a = title.getBoundingClientRect(), c = cap.getBoundingClientRect(); hub.style.setProperty('--gh-up', (c.top + c.height / 2 - a.top - a.height / 2) + 'px'); }
+        hub.classList.toggle('gh-tucked', on);
+    };
+    sc.addEventListener('scroll', () => tuck(sc.scrollTop > 24), { passive:true });
+}
 function gameOrbs(on){
+    if(on){ gameScrollHook(); chatEl('game-hub-view')?.classList.remove('gh-tucked'); }
     const title = document.querySelector('#game-screen .gh-title');
     const glass = chatEl('hero-logo-container');
     if(on && title && glass){   // GAMES wears the same glass as the HARFS capsule, whatever the theme
@@ -1853,7 +1865,7 @@ function gameOrbs(on){
     // leaving the Games page: the GAMES bubble slides back up into the HARFS capsule
     const gone = !on && document.body.classList.contains('gh-on') && !chatEl('game-screen')?.classList.contains('playing');
     const into = chatEl('hero-logo-container')?.getBoundingClientRect();
-    if(gone && title && gameTitleRect && into?.height){
+    if(gone && title && gameTitleRect && into?.height && !chatEl('game-hub-view')?.classList.contains('gh-tucked')){
         const g = document.createElement('div'); g.className = 'gh gh-ghost'; g.appendChild(title.cloneNode(true));
         g.style.top = gameTitleRect.top + 'px';
         document.body.appendChild(g);

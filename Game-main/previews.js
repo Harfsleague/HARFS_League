@@ -324,7 +324,7 @@ function mines() {
     const a = TH[theme0], b = TH[ti], bg = mix(a.bg, b.bg, themeT), tile = mix(a.tile, b.tile, themeT), fg = themeT < .5 ? a.fg : b.fg;
     g.fillStyle = bg; g.fillRect(0, 0, w, h);
     // classic 9×9 board on the left, the game's info column on the right
-    const s = Math.floor((h - 16) / R), ox = 10, oy = Math.round((h - s * R) / 2), NUM = ['', '#6db3ff', '#6ee787', '#ff7b72', '#c297ff', '#ffb454'];
+    const s = Math.floor((h - 16) / R), ox = 10, oy = Math.round((h - s * R) / 2), NUM = ['', '#4aa3ff', '#3ddc84', '#ff4d4d'];
     const cell = (x, y, col, a) => { g.globalAlpha = a; g.fillStyle = col; g.beginPath(); rr(g, x + 1, y + 1, s - 2, s - 2, 4); g.fill(); g.globalAlpha = 1; };
     const flagAt = (x, y, k) => { g.fillStyle = '#fff'; g.fillRect(x - 3 * k, y - 6 * k, 1.5 * k, 12 * k); g.beginPath(); g.moveTo(x - 2 * k, y - 6 * k); g.lineTo(x + 5 * k, y - 3 * k); g.lineTo(x - 2 * k, y); g.fill(); };
     g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -332,7 +332,7 @@ function mines() {
       const x = ox + (i % C) * s, y = oy + ((i / C) | 0) * s, p = rev[i] ? Math.min(1, (t - revT[i]) / .3) : -1;
       if (p < 0) { cell(x, y, tile, 1); if (flag[i] && t >= flagT[i]) flagAt(x + s / 2, y + s / 2, Math.min(1, (t - flagT[i]) / .25)); continue; }
       cell(x, y, '#ffffff', .07); if (p < 1) cell(x, y, tile, 1 - ease(p));
-      if (adj[i]) { g.globalAlpha = cl(p); g.fillStyle = NUM[adj[i]] || fg; g.font = `700 ${Math.round(s * .6)}px Arial`; g.fillText(adj[i], x + s / 2, y + s / 2 + 1); g.globalAlpha = 1; }
+      if (adj[i]) { g.globalAlpha = cl(p); g.fillStyle = adj[i] <= 3 ? NUM[adj[i]] : `hsl(${350 - (adj[i] - 4) * 19},85%,66%)`; g.font = `700 ${Math.round(s * .6)}px Arial`; g.fillText(adj[i], x + s / 2, y + s / 2 + 1); g.globalAlpha = 1; }
     }
     const rx = ox + s * C + 14, rw = w - rx - 10, cx = rx + rw / 2; if (rw < 90) return;
     const box = (x, y, bw, bh, on) => { g.fillStyle = on ? tile : 'rgba(255,255,255,.08)'; g.beginPath(); rr(g, x, y, bw, bh, 9); g.fill(); };

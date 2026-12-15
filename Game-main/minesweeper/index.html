@@ -154,6 +154,7 @@ a.back,a.topback{border-radius:99px!important;padding:9px 16px!important;backgro
   </main>
   <div class="dock">
     <button class="fab" id="fabZoom" aria-label="Zoom mode"><svg class="st" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/></svg></button>
+    <button class="fab" id="fabHint" aria-label="راهنما" style="font-size:20px">💡</button>
     <button class="fab" id="fab" aria-label="Flag mode"><svg viewBox="0 0 24 24"><path d="M6 3h2v18H6zM9 4l10 4.2L9 12.4z"/></svg></button>
   </div>
   <div class="ov hidden" id="ov"><div class="card"><h2 id="ovT"></h2><p id="ovP"></p><div id="ovTable"></div>
@@ -227,7 +228,7 @@ function newGame() {
   started = over = won = false; revCount = flagCount = found = 0; score = [0, 0]; turn = 0; acc = 0; runAt = 0; boom = -1; parts.length = 0; fx.length = 0;
   view.z = 1; view.px = 0; view.py = 0; setZoom(false); setFlagMode(false);
   $('ov').classList.add('hidden'); $('timer').textContent = '۰۰:۰۰';
-  $('scores').classList.toggle('hidden', !twoP()); $('fab').classList.toggle('hidden', twoP());
+  $('scores').classList.toggle('hidden', !twoP()); $('fab').classList.toggle('hidden', twoP()); $('fabHint').classList.toggle('hidden', twoP()); hint = null; hinted = false;
   layout(); hud(); invalidate(600);
 }
 function placeMines(safe) {
@@ -270,7 +271,7 @@ function win() {
   over = won = true; pauseTimer(); vib([30, 30, 30, 30, 90]);
   for (let k = 0; k < N; k++) if (mine[k] && !flag[k]) { flag[k] = 1; flagT[k] = now + Math.random() * 500; }
   flagCount = M; confetti();
-  lastRec = Date.now(); recs.push({ id: lastRec, d: di, t: Math.round(acc), ts: lastRec }); saveRecs();
+  lastRec = Date.now(); if (!hinted) { recs.push({ id: lastRec, d: di, t: Math.round(acc), ts: lastRec }); saveRecs(); }   // a game won with hints is not a record
   hud(); invalidate(3500);
   setTimeout(() => showOv('تخته پاک شد!', DIFFS[di].n + ' · ' + fmt(acc), true, lastRec), 900);
 }
@@ -362,6 +363,41 @@ function zoomAt(cx, cy, z2) {
   z2 = Math.max(1, Math.min(6, z2)); const X0 = ox + view.px, Y0 = oy + view.py, bx = (cx - X0) / view.z, by = (cy - Y0) / view.z;
   view.z = z2; view.px = cx - bx * z2 - ox; view.py = cy - by * z2 - oy; clampView(); invalidate(300);
 }
+// the more mines around a cell, the hotter the number: blue, green, red, then red sliding toward purple
+function numCol(n, light) {
+  if (n <= 3) return (light ? ['#1d6fd6', '#168a4c', '#d62f2f'] : ['#4aa3ff', '#3ddc84', '#ff4d4d'])[n - 1];
+  return `hsl(${350 - (n - 4) * 19}, 85%, ${light ? 42 : 66}%)`;
+}
+// AI helper: simple constraint solver (single-cell and subset rules) that finds a certain safe cell or mine
+let hint = null, hinted = false;
+function solveHint() {
+  const cons = [];
+  for (let i = 0; i < N; i++) if (rev[i] && adj[i] && !mine[i]) {
+    const ns = nbrs(i), u = ns.filter(n => !rev[n] && !flag[n]); if (!u.length) continue;
+    cons.push({ u, need: adj[i] - ns.reduce((s, n) => s + flag[n], 0) });
+  }
+  const safe = new Set(), mines = new Set();
+  for (let pass = 0; pass < 3 && !safe.size && !mines.size; pass++) {
+    for (const c of cons) { if (c.need === 0) c.u.forEach(n => safe.add(n)); else if (c.need === c.u.length) c.u.forEach(n => mines.add(n)); }
+    if (safe.size || mines.size) break;
+    for (const a of cons) for (const b of cons) {
+      if (a === b || a.u.length >= b.u.length || !a.u.every(n => b.u.includes(n))) continue;
+      const rest = b.u.filter(n => !a.u.includes(n)), d = b.need - a.need;
+      if (d === 0) rest.forEach(n => safe.add(n)); else if (d === rest.length) rest.forEach(n => mines.add(n));
+    }
+    break;
+  }
+  if (safe.size) return { kind: 'safe', cells: [...safe].slice(0, 3) };
+  if (mines.size) return { kind: 'mine', cells: [...mines].slice(0, 3) };
+  let best = null, bp = 2;   // no certain move: point to the least risky cell
+  for (const c of cons) { const p = c.need / c.u.length; if (p < bp) { bp = p; best = c.u[0]; } }
+  return best == null ? null : { kind: 'guess', cells: [best] };
+}
+function giveHint() {
+  if (over || !started || twoP()) return;
+  const h = solveHint(); if (!h) return;
+  hint = { ...h, until: performance.now() + 2600 }; hinted = true; vib(12); invalidate(2800);
+}
 function invalidate(ms) { animUntil = Math.max(animUntil, performance.now() + ms); if (!raf) raf = requestAnimationFrame(frame); }
 function frame() { raf = 0; now = performance.now(); draw(); if (now < animUntil || parts.length) raf = requestAnimationFrame(frame); }
 const clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
@@ -385,6 +421,10 @@ function draw() {
     if (r + 1 < R && solid(i + C)) ctx.rect(x, y + s / 2, s, s);
   }
   ctx.fill();
+  if (hint && now < hint.until) {
+    const k = .55 + .45 * Math.sin(now / 150), col = hint.kind === 'mine' ? '255,90,90' : hint.kind === 'safe' ? '70,230,130' : '255,200,60';
+    for (const i of hint.cells) { const x = (i % C) * s, y = ((i / C) | 0) * s; ctx.fillStyle = `rgba(${col},${.25 + .35 * k})`; ctx.strokeStyle = `rgba(${col},.95)`; ctx.lineWidth = Math.max(2, s * .08); ctx.beginPath(); rrp(x + 1, y + 1, s - 2, s - 2, rad); ctx.fill(); ctx.stroke(); }
+  }
   for (let i = 0; i < N; i++) {
     const x = (i % C) * s, y = ((i / C) | 0) * s;
     if (rev[i]) {
@@ -393,7 +433,7 @@ function draw() {
       const a = clamp01((p - .3) / .7); if (a <= 0) continue;
       if (mine[i]) bomb(x + s / 2, y + s / 2, s, i, a); else if (adj[i]) {
         ctx.save(); ctx.globalAlpha = a; ctx.translate(x + s / 2, y + s / 2); const sc = .6 + .4 * back(a); ctx.scale(sc, sc);
-        ctx.fillStyle = th.fg; ctx.font = `400 ${Math.round(s * .56)}px Roboto,"Segoe UI",Arial,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = numCol(adj[i], th.light); ctx.font = `600 ${Math.round(s * .58)}px Roboto,"Segoe UI",Arial,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(adj[i], 0, s * .03); ctx.restore();
       }
     } else if (flag[i]) {
@@ -495,6 +535,7 @@ cv.addEventListener('wheel', e => { if (!zoomMode) return; e.preventDefault(); c
 cv.addEventListener('contextmenu', e => { e.preventDefault(); const [x, y] = rel(e); const i = cellAt(x, y); if (i >= 0 && !zoomMode) toggleFlag(i); });
 
 $('fab').onclick = () => { if (zoomMode) setZoom(false); setFlagMode(!flagMode); vib(10); };
+$('fabHint').onclick = giveHint;
 $('fabZoom').onclick = () => { setZoom(!zoomMode); vib(10); };
 $('zReset').onclick = () => { view.z = 1; view.px = 0; view.py = 0; clampView(); invalidate(300); };
 $('bPlay').onclick = () => { newGame(); show('game'); };

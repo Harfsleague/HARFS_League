@@ -139,6 +139,36 @@ a.back,a.topback{border-radius:99px!important;padding:9px 16px!important;backgro
 .btn::after{display:none}
 .col>*{animation:mRise .7s cubic-bezier(.22,1,.36,1) backwards}
 .col>:nth-child(2){animation-delay:.16s}.col>:nth-child(3){animation-delay:.24s}.col>:nth-child(4){animation-delay:.32s}
+
+#menu{justify-content:flex-start;padding-top:max(64px,env(safe-area-inset-top))}
+#menu h1{margin-bottom:4px}
+/* v238 — rebuilt menu, 3-per-row formations, look editor */
+.col{max-width:380px}
+.grp.off{display:none}
+.chip{font-family:inherit;color:#fff}
+.chip.on{color:#10260f}
+.look{display:flex;gap:12px;align-items:center;padding:8px 0}
+.look+.look{border-top:1px solid rgba(255,255,255,.1)}
+.look canvas{width:64px;height:64px;flex:none}
+.look>div{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.look b{font-size:13px}
+.sw{display:flex;gap:6px;flex-wrap:wrap}
+.sw button{width:26px;height:26px;border-radius:50%;border:2px solid transparent;padding:0;transition:scale .25s cubic-bezier(.22,1,.36,1),border-color .25s}
+.sw button.on{border-color:#fff;scale:1.2}
+.sw button.taken{opacity:.25}
+.look .chips{padding:3px;gap:3px}.look .chip{padding:6px 2px;font-size:12px}
+#fsel{justify-content:flex-start;padding-top:max(64px,env(safe-area-inset-top))}
+#fsel small{color:#b9d8c3;margin-top:-8px}
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:420px}
+.fgrid .card{padding:8px 6px 10px;border-radius:18px;background:linear-gradient(165deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.13);box-shadow:0 10px 24px rgba(0,0,0,.3);color:#fff;font-family:inherit;display:flex;flex-direction:column;gap:6px;transition:scale .3s cubic-bezier(.22,1,.36,1),border-color .3s,box-shadow .3s}
+.fgrid .card:active{scale:.94}
+.fgrid .card.sel{border-color:#ffe57a}
+.fgrid canvas{width:100%;height:auto;border-radius:12px;display:block}
+.fn{font-size:11px;line-height:1.5;min-height:34px;display:flex;align-items:center;justify-content:center;text-align:center}
+.fb{display:flex;flex-direction:column;gap:3px}
+.fb span{display:flex;align-items:center;gap:5px;font-size:9px;color:#b9d8c3}
+.fb i{flex:1;height:4px;border-radius:3px;background:rgba(255,255,255,.14);position:relative;overflow:hidden}
+.fb i::after{content:"";position:absolute;inset:0;transform-origin:right;transform:scaleX(var(--v));background:#ffe57a;border-radius:3px}
 </style>
 </head>
 <body>
@@ -158,22 +188,20 @@ a.back,a.topback{border-radius:99px!important;padding:9px 16px!important;backgro
   <a class="topback" href="../">→ بازی‌ها</a>
   <h1>فوتبال <b>دیسکی</b></h1>
   <div class="col">
-    <div class="grp"><p>دیسک‌ها را بکش و رها کن تا توپ را به دروازهٔ حریف بزنی. اولین تیمی که به ۳ گل برسد برنده است.</p></div>
-    <div class="grp"><div class="lbl">سطح کامپیوتر</div>
-    <div class="chips" id="diff">
-      <button class="chip" data-d="easy">آسان</button>
-      <button class="chip on" data-d="normal">متوسط</button>
-      <button class="chip" data-d="hard">سخت</button>
-    </div></div>
-    <button class="btn" id="bAI">بازی با کامپیوتر</button>
-    <button class="btn alt" id="b2P">دو نفره (روی یک دستگاه)</button>
+    <div class="grp"><p>دیسک‌ها را بکش و رها کن تا توپ را به دروازهٔ حریف بزنی.</p></div>
+    <div class="grp"><div class="lbl">حالت بازی</div><div class="chips" id="modeSel"><button class="chip" data-m="ai">با کامپیوتر</button><button class="chip" data-m="2p">دو نفره</button></div></div>
+    <div class="grp" id="gDiff"><div class="lbl">سطح کامپیوتر</div>
+      <div class="chips" id="diff"><button class="chip" data-d="easy">آسان</button><button class="chip on" data-d="normal">متوسط</button><button class="chip" data-d="hard">سخت</button></div></div>
+    <div class="grp"><div class="lbl">گل لازم برای برد</div><div class="chips" id="goalSel"><button class="chip" data-g="3">۳</button><button class="chip" data-g="5">۵</button><button class="chip" data-g="7">۷</button></div></div>
+    <div class="grp"><div class="lbl">ظاهر دیسک‌ها</div><div id="looks"></div></div>
+    <button class="btn alt" id="bStart">انتخاب ترکیب و شروع</button>
   </div>
 </div>
 
 <div id="fsel" class="screen hidden">
-  <h2 id="fTitle">ترکیب تیم را انتخاب کن</h2>
-  <div class="grid" id="fgrid"></div>
-  <button class="btn ghost" id="fBack" style="max-width:240px">بازگشت</button>
+  <h2 id="fTitle">ترکیب تیم را انتخاب کن</h2><small id="fStep"></small>
+  <div class="fgrid" id="fgrid"></div>
+  <button class="btn ghost" id="fBack" style="max-width:240px">بازگشت به منو</button>
 </div>
 
 <div id="pause" class="screen hidden" style="background:rgba(4,14,8,.86)">
@@ -230,7 +258,7 @@ function segHit(b, s) {
   if (vn < 0) {
     const e = b.ball ? E_WALL_BALL : E_WALL;
     b.vx -= (1 + e) * vn * nx; b.vy -= (1 + e) * vn * ny;
-    if (LOG && vn < -80) HITS.push([1, -vn, b.x, b.y]);
+    if (LOG && vn < -80) HITS.push([b.ball && (px === FL || px === FR) && (Math.abs(py - mT) < 4 || Math.abs(py - mB) < 4) ? 2 : 1, -vn, b.x, b.y]);
   }
 }
 function sub(B, h) {
@@ -305,7 +333,7 @@ const FORMS = [
 ];
 
 /* ---------- state ---------- */
-const WIN = 3, TURN_TIME = 15, MAXDRAG = 150, MAXSPEED = 1750, MIN_DRAG = 14;
+let WIN = +localStorage.getItem('disc-goals') || 3; const TURN_TIME = 15, MAXDRAG = 150, MAXSPEED = 1750, MIN_DRAG = 14;
 let mode = 'ai', diff = 'normal';
 let forms = [0, 0], pick = 0;
 let B = [], scores = [0, 0], turn = 0, state = 'menu', timer = TURN_TIME, paused = false;
@@ -331,14 +359,27 @@ function tone(f0, f1, dur, vol, type) {
 const sfxHit = v => tone(240, 110, .09, Math.min(.35, .05 + v / 5000), 'triangle');
 const sfxWall = v => tone(120, 60, .12, Math.min(.3, .04 + v / 6000), 'sine');
 const sfxKick = () => tone(300, 90, .12, .25, 'triangle');
-function sfxGoal() {
-  if (muted) return; const a = audio(); if (!a) return;
-  [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, f * 1.01, .5, .18, 'square'), i * 110));
-  const len = a.sampleRate * 1.4, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.5);
-  const s = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain();
-  s.buffer = buf; fl.type = 'bandpass'; fl.frequency.value = 900; g.gain.value = .35;
-  s.connect(fl); fl.connect(g); g.connect(a.destination); s.start();
+function crowd(len, vol, f) {
+  const a = audio(); if (!a || muted) return;
+  const n = a.sampleRate * len, buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 1.4) * (.75 + .25 * Math.sin(i / a.sampleRate * 14));
+  const sr = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain();
+  sr.buffer = buf; fl.type = 'bandpass'; fl.frequency.value = f; g.gain.value = vol; sr.connect(fl); fl.connect(g); g.connect(a.destination); sr.start();
+}
+const later = (ms, fn) => setTimeout(fn, ms);
+function sfxGoal() {                                   // stadium horn + roaring crowd
+  if (muted) return; tone(220, 218, .9, .2, 'sawtooth'); tone(277, 275, .9, .16, 'sawtooth'); later(350, () => { tone(330, 328, .8, .16, 'sawtooth'); });
+  crowd(1.8, .4, 800);
+}
+function sfxPost(v) {                                  // metal ring of the goalpost
+  tone(1250, 1180, .55, Math.min(.3, .12 + v / 6000), 'sine'); tone(1960, 1900, .35, .1, 'sine'); tone(520, 300, .08, .2, 'square');
+}
+function sfxNoGoal() { tone(200, 120, .45, .22, 'sawtooth'); later(220, () => tone(150, 90, .5, .22, 'sawtooth')); }
+function sfxWin() {                                    // fanfare, final chord, applause
+  if (muted) return;
+  [[523, 0], [523, 140], [523, 280], [659, 420], [523, 700], [659, 840], [784, 1100]].forEach(([fr, ms]) => later(ms, () => { tone(fr, fr * 1.005, ms === 1100 ? .9 : .28, .18, 'triangle'); tone(fr * 2, fr * 2, .25, .07, 'square'); }));
+  later(1100, () => { tone(1046, 1046, 1.1, .1, 'triangle'); tone(392, 392, 1.1, .12, 'triangle'); });
+  later(500, () => crowd(3.2, .35, 1500));
 }
 function setMuted(m) { muted = m; localStorage.setItem('disc-muted', m ? '1' : '0'); $('bSnd').textContent = m ? '🔇' : '🔊'; }
 
@@ -373,6 +414,16 @@ const TEAM = [
   { face: '#2a64e0', faceHi: '#76a2ff', face2: '#0d2a78', rim: '#f4f7fb', rim2: '#8793aa', side: '#7b87a0', side2: '#3b4459', glow: '#4fd3ff' },
   { face: '#e0434d', faceHi: '#ff8f95', face2: '#7a0f18', rim: '#fff1bd', rim2: '#b58c1d', side: '#a8832a', side2: '#5a4310', glow: '#ff9a6a' }
 ];
+const PAL = [['آبی', '#2a64e0'], ['قرمز', '#e0434d'], ['سبز', '#2fb24a'], ['نارنجی', '#ff8a1f'], ['بنفش', '#8b5cf6'], ['صورتی', '#e0489f'], ['فیروزه‌ای', '#14b8c8'], ['زرد', '#f2c230']];
+const RIMS = [['نقره‌ای', { rim: '#f4f7fb', rim2: '#8793aa', side: '#7b87a0', side2: '#3b4459' }], ['طلایی', { rim: '#fff1bd', rim2: '#b58c1d', side: '#a8832a', side2: '#5a4310' }], ['مشکی', { rim: '#7a8190', rim2: '#161b27', side: '#3a4252', side2: '#0b0f19' }]];
+const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16), m = k > 0 ? 255 : 0, q = Math.abs(k); return '#' + [16, 8, 0].map(sh => Math.round(((n >> sh) & 255) * (1 - q) + m * q).toString(16).padStart(2, '0')).join(''); };
+let look = { c: [0, 1], r: [0, 1] };
+try { Object.assign(look, JSON.parse(localStorage.getItem('disc-look'))); } catch (e) {}
+function applyLook() {
+  for (let t = 0; t < 2; t++) { const base = PAL[look.c[t]][1]; Object.assign(TEAM[t], { face: base, faceHi: shade(base, .45), face2: shade(base, -.55), glow: shade(base, .35) }, RIMS[look.r[t]][1]); }
+  localStorage.setItem('disc-look', JSON.stringify(look));
+}
+applyLook();
 const BRANDS = [
   { n: 'HARFS BAND', a: '#c79a2b', b: '#2a1b05', f: '#fff0b8' }, { n: 'TURBO BANK', a: '#1e88e5', b: '#0d3b7a', f: '#ffffff' },
   { n: 'SKYLINE AIR', a: '#00acc1', b: '#00363d', f: '#ffffff' }, { n: 'صنعت مس Hosi', a: '#c8692a', b: '#4e230a', f: '#fff1de' },
@@ -888,7 +939,7 @@ function onGoal(ev) {
   const scorer = ev === 1 ? 0 : 1;
   if (kickShot) {
     state = 'goal'; updateHUD();
-    banner('<h2>گل قبول نیست</h2><p>با ضربهٔ شروع نمی‌شود گل زد</p>', '', 1700);
+    sfxNoGoal(); banner('<h2>گل قبول نیست</h2><p>با ضربهٔ شروع نمی‌شود گل زد</p>', '', 1700);
     const next = 1 - turn;
     setTimeout(() => { if (state !== 'goal') return; build(); turn = next; beginTurn(); }, 1800);
     return;
@@ -903,7 +954,7 @@ function onGoal(ev) {
   }, 1800);
 }
 function gameOver(w) {
-  state = 'over'; winFx = 3.5; sfxGoal();
+  state = 'over'; winFx = 3.5; sfxWin();
   const msg = mode === 'ai' ? (w === 0 ? '🏆 تو بردی!' : 'کامپیوتر برد') : `🏆 تیم ${tName(w)} برنده شد!`;
   banner(`<h2>${msg}</h2><p>${scores[0]} - ${scores[1]}</p>
     <button class="btn" id="eAgain">بازی دوباره</button>
@@ -924,9 +975,9 @@ function stepGame() {
 
 /* ---------- AI ---------- */
 const AI_CFG = {
-  easy:   { angles: 24, powers: [1, .6], topK: 6, aerr: .20, perr: .25 },
-  normal: { angles: 36, powers: [1, .6], topK: 2, aerr: .055, perr: .08 },
-  hard:   { angles: 48, powers: [1, .75, .5], topK: 1, aerr: .012, perr: .02 }
+  easy:   { angles: 24, powers: [1, .6], refine: 0, deep: 0, topK: 6, aerr: .20, perr: .25 },
+  normal: { angles: 48, powers: [1, .7, .45], refine: 3, deep: 2, oppAngles: 12, opp: .5, topK: 2, aerr: .04, perr: .06 },
+  hard:   { angles: 60, powers: [1, .75, .5], refine: 6, deep: 5, oppAngles: 20, opp: .85, topK: 1, aerr: .008, perr: .015 }
 };
 function evalState(S2, ev, t) {
   const ball = S2[0], mine = t === 1 ? 2 : 1, theirs = t === 1 ? 1 : 2;
@@ -935,34 +986,65 @@ function evalState(S2, ev, t) {
   const prog = t === 0 ? (ball.x - FL) / (FR - FL) : (FR - ball.x) / (FR - FL);
   let v = prog * 400;
   if (prog < .22) v -= (.22 - prog) * 900;
-  let dm = 1e9, dt2 = 1e9;
+  let dm = 1e9, dt2 = 1e9, guard = 0, press = 0;
+  const ownX = t === 0 ? FL : FR, oppX = t === 0 ? FR : FL;
   for (let i = 1; i < S2.length; i++) {
     const d = Math.hypot(S2[i].x - ball.x, S2[i].y - ball.y);
-    if (S2[i].team === t) dm = Math.min(dm, d); else dt2 = Math.min(dt2, d);
+    if (S2[i].team === t) { dm = Math.min(dm, d); if (Math.abs(S2[i].x - ownX) < 190 && Math.abs(S2[i].y - CY) < 150) guard++; }
+    else { dt2 = Math.min(dt2, d); if (d < 120) press++; }
   }
   v -= dm * .12; v += Math.min(dt2, 400) * .1;
+  if (prog < .5) v += Math.min(2, guard) * 28;             // keep defenders near our own goal while the ball is on our half
+  v -= press * 8;
   const gy = Math.abs(ball.y - CY); if (prog > .6) v += (1 - gy / 245) * 60;
+  // a ball resting on the line between an opponent disc and our goal is dangerous
+  if (prog < .4) for (let i = 1; i < S2.length; i++) if (S2[i].team !== t && Math.abs(S2[i].y - CY) < 120 && Math.abs(S2[i].x - ownX) < Math.abs(ball.x - ownX)) v -= 25;
   return v;
 }
 function aiStart() {
   const cfg = AI_CFG[diff], t = turn, cands = [];
   B.forEach((b, i) => { if (b.team !== t) return; for (let a = 0; a < cfg.angles; a++) for (const p of cfg.powers) cands.push([i, a / cfg.angles * Math.PI * 2, p]); });
-  ai = { cfg, t, cands, idx: 0, res: [], t0: performance.now() };
+  ai = { cfg, t, cands, idx: 0, res: [], stage: 1, t0: performance.now() };
+}
+function aiSim(i, ang, p, from) {
+  const S2 = cloneB(from), d = S2[i]; d.vx = Math.cos(ang) * p * MAXSPEED; d.vy = Math.sin(ang) * p * MAXSPEED;
+  return { S2, ev: simulate(S2, 480) };
 }
 function aiTick() {
   if (!ai) return;
-  const start = performance.now();
-  while (ai.idx < ai.cands.length && performance.now() - start < 9) {
-    const [i, ang, p] = ai.cands[ai.idx++], S2 = cloneB(B), d = S2[i];
-    d.vx = Math.cos(ang) * p * MAXSPEED; d.vy = Math.sin(ang) * p * MAXSPEED;
-    const ev = simulate(S2, 480);
-    ai.res.push({ i, ang, p, v: evalState(S2, fresh ? 0 : ev, ai.t) });
+  const start = performance.now(), cfg = ai.cfg;
+  if (start - ai.t0 > 5500) { ai.idx = ai.cands.length; ai.tasks = []; if (ai.stage < 3) { ai.stage = 3; ai.deep = []; } }   // slow phone: stop searching, play the best found
+  if (ai.stage < 3) {                                     // 1: coarse sweep   2: refine the best shots
+    while (ai.idx < ai.cands.length && performance.now() - start < 9) {
+      const [i, ang, p] = ai.cands[ai.idx++], { S2, ev } = aiSim(i, ang, p, B);
+      ai.res.push({ i, ang, p, ev, v: evalState(S2, fresh ? 0 : ev, ai.t) });
+    }
+    if (ai.idx < ai.cands.length) return;
+    if (ai.stage === 1 && cfg.refine) {
+      const top = [...ai.res].sort((a, b) => b.v - a.v).slice(0, cfg.refine), step = Math.PI * 2 / cfg.angles;
+      ai.cands = []; ai.idx = 0; ai.stage = 2;
+      for (const c of top) for (const da of [-.5, -.25, .25, .5]) for (const k of [1, .85]) ai.cands.push([c.i, c.ang + da * step, Math.min(1, c.p * k)]);
+      return;
+    }
+    ai.res.sort((a, b) => b.v - a.v);
+    ai.stage = 3; ai.tasks = []; ai.deep = [];
+    if (cfg.deep) {                                       // 3: look one move ahead — what can the opponent do after each of my best shots?
+      for (const c of ai.res.slice(0, cfg.deep)) {
+        if (c.ev && !fresh) continue;
+        const { S2 } = aiSim(c.i, c.ang, c.p, B), k = ai.deep.length; ai.deep.push({ c, S2, worst: -1e9 });
+        S2.forEach((d, i) => { if (d.team === 1 - ai.t) for (let a = 0; a < cfg.oppAngles; a++) for (const p of [1, .6]) ai.tasks.push([k, i, a / cfg.oppAngles * Math.PI * 2, p]); });
+      }
+    }
   }
-  if (ai.idx >= ai.cands.length && performance.now() - ai.t0 > 800) {
-    const r = ai.res.sort((a, b) => b.v - a.v), c = r[Math.floor(Math.random() * Math.min(ai.cfg.topK, r.length))];
-    const ang = c.ang + (Math.random() * 2 - 1) * ai.cfg.aerr, p = Math.min(1, c.p * (1 - Math.random() * ai.cfg.perr));
-    shoot(B[c.i], Math.cos(ang), Math.sin(ang), p);
+  while (ai.tasks.length && performance.now() - start < 9) {
+    const [k, i, ang, p] = ai.tasks.pop(), D = ai.deep[k], { S2, ev } = aiSim(i, ang, p, D.S2);
+    D.worst = Math.max(D.worst, evalState(S2, ev, 1 - ai.t));
   }
+  if (ai.tasks.length || performance.now() - ai.t0 < 800) return;
+  const pool = ai.deep.length ? ai.deep.map(D => ({ ...D.c, v: D.c.v - cfg.opp * D.worst })).concat(ai.res.filter(c => c.ev && !fresh && c.v > 0)) : ai.res;
+  const r = pool.sort((a, b) => b.v - a.v), c = r[Math.floor(Math.random() * Math.min(cfg.topK, r.length))];
+  const ang = c.ang + (Math.random() * 2 - 1) * cfg.aerr, p = Math.min(1, c.p * (1 - Math.random() * cfg.perr));
+  shoot(B[c.i], Math.cos(ang), Math.sin(ang), p);
 }
 
 /* ---------- input ---------- */
@@ -987,7 +1069,7 @@ document.addEventListener('contextmenu', e => e.preventDefault());
 
 /* ---------- menus ---------- */
 function showOnly(id) { ['menu', 'fsel', 'pause'].forEach(s => $(s).classList.toggle('hidden', s !== id)); }
-function toMenu() { hideBanner(); state = 'menu'; paused = false; drag = null; ai = null; $('hud').classList.add('hidden'); showOnly('menu'); }
+function toMenu() { renderMenu(); hideBanner(); state = 'menu'; paused = false; drag = null; ai = null; $('hud').classList.add('hidden'); showOnly('menu'); }
 function previewCanvas(i, team) {
   const c = document.createElement('canvas'); c.width = 140; c.height = 126; const g = c.getContext('2d');
   g.fillStyle = '#2f8a3b'; g.fillRect(0, 0, 140, 126);
@@ -1005,12 +1087,16 @@ function openFormations() {
   pick = 0; fillFormations(); showOnly('fsel');
 }
 function fillFormations() {
-  $('fTitle').textContent = mode === 'ai' ? 'ترکیب تیم خودت را انتخاب کن' : (pick === 0 ? 'بازیکن ۱ (آبی): ترکیب را انتخاب کن' : 'بازیکن ۲ (قرمز): ترکیب را انتخاب کن');
+  const who = mode === 'ai' ? 'ترکیب تیم خودت را انتخاب کن' : (pick === 0 ? 'بازیکن ۱: ترکیب را انتخاب کن' : 'بازیکن ۲: ترکیب را انتخاب کن');
+  $('fTitle').textContent = who; $('fStep').textContent = mode === 'ai' ? '' : `مرحلهٔ ${pick + 1} از ۲`;
   const grid = $('fgrid'); grid.innerHTML = '';
   FORMS.forEach((f, i) => {
-    const card = document.createElement('button'); card.className = 'card';
-    card.style.animationDelay = (.08 + i * .07) + 's'; card.appendChild(previewCanvas(i, pick));
-    const n = document.createElement('div'); n.textContent = f.name; card.appendChild(n);
+    const card = document.createElement('button'); card.className = 'card' + (forms[pick] === i ? ' sel' : '');
+    card.style.animationDelay = (.05 + i * .045) + 's'; card.appendChild(previewCanvas(i, pick));
+    const att = Math.max(.12, Math.min(1, (f.pos.reduce((a, p) => a + p[0], 0) / f.pos.length - 90) / 230)), def = Math.max(.12, Math.min(1, f.pos.filter(p => p[0] < 130).length / 3));
+    const n = document.createElement('div'); n.className = 'fn'; n.textContent = f.name; card.appendChild(n);
+    const bars = document.createElement('div'); bars.className = 'fb';
+    bars.innerHTML = `<span>حمله<i style="--v:${att}"></i></span><span>دفاع<i style="--v:${def}"></i></span>`; card.appendChild(bars);
     card.onclick = () => {
       card.classList.add('chosen'); forms[pick] = i;
       setTimeout(() => {
@@ -1022,12 +1108,30 @@ function fillFormations() {
     grid.appendChild(card);
   });
 }
-document.querySelectorAll('#diff .chip').forEach(c => c.onclick = () => {
-  diff = c.dataset.d; document.querySelectorAll('#diff .chip').forEach(x => x.classList.toggle('on', x === c));
-});
-$('bAI').onclick = () => { audio(); mode = 'ai'; openFormations(); };
-$('b2P').onclick = () => { audio(); mode = '2p'; openFormations(); };
+const chipSet = (sel, attr, val) => document.querySelectorAll(sel + ' .chip').forEach(x => x.classList.toggle('on', x.dataset[attr] === String(val)));
+function renderMenu() {
+  chipSet('#modeSel', 'm', mode); chipSet('#diff', 'd', diff); chipSet('#goalSel', 'g', WIN);
+  $('gDiff').classList.toggle('off', mode !== 'ai');
+  const box = $('looks'); box.innerHTML = '';
+  for (let t = 0; t < 2; t++) {
+    const row = document.createElement('div'); row.className = 'look';
+    const cv = document.createElement('canvas'); cv.width = cv.height = 120; drawDisc(cv.getContext('2d'), 60, 56, 40, t, false, true); row.appendChild(cv);
+    const right = document.createElement('div');
+    right.innerHTML = `<b>${mode === 'ai' ? (t ? 'کامپیوتر' : 'تیم شما') : (t ? 'بازیکن ۲' : 'بازیکن ۱')}</b>`;
+    const sw = document.createElement('div'); sw.className = 'sw';
+    PAL.forEach(([n, c], i) => { const b = document.createElement('button'); b.style.background = c; b.title = n; b.className = (look.c[t] === i ? 'on ' : '') + (look.c[1 - t] === i ? 'taken' : '');
+      b.onclick = () => { if (look.c[1 - t] === i) return; look.c[t] = i; applyLook(); renderMenu(); }; sw.appendChild(b); });
+    const rims = document.createElement('div'); rims.className = 'chips';
+    RIMS.forEach(([n], i) => { const b = document.createElement('button'); b.className = 'chip' + (look.r[t] === i ? ' on' : ''); b.textContent = n; b.onclick = () => { look.r[t] = i; applyLook(); renderMenu(); }; rims.appendChild(b); });
+    right.append(sw, rims); row.appendChild(right); box.appendChild(row);
+  }
+}
+document.querySelectorAll('#diff .chip').forEach(c => c.onclick = () => { diff = c.dataset.d; renderMenu(); });
+document.querySelectorAll('#modeSel .chip').forEach(c => c.onclick = () => { mode = c.dataset.m; renderMenu(); });
+document.querySelectorAll('#goalSel .chip').forEach(c => c.onclick = () => { WIN = +c.dataset.g; localStorage.setItem('disc-goals', WIN); renderMenu(); });
+$('bStart').onclick = () => { audio(); openFormations(); };
 $('fBack').onclick = toMenu;
+renderMenu();
 $('bMenu').onclick = () => { if (state === 'menu' || state === 'over') return; paused = true; showOnly('pause'); };
 $('pResume').onclick = () => { paused = false; showOnly(null); };
 $('pRestart').onclick = startMatch;
@@ -1045,8 +1149,9 @@ function loop(t) {
       while (acc >= DT) { stepGame(); acc -= DT; if (state !== 'moving') break; }
       for (let i = 0; i < HITS.length; i++) {
         const H = HITS[i];
-        if (i < 3) H[0] ? sfxWall(H[1]) : sfxHit(H[1]);
+        if (i < 3) H[0] === 2 ? sfxPost(H[1]) : H[0] ? sfxWall(H[1]) : sfxHit(H[1]);
         if (i < 6 && H[1] > 200) fxRing(H[2], H[3], Math.min(1, H[1] / 1500));
+        if (H[0] === 2 && H[1] > 200 && !muted) shake = Math.max(shake, .35);
       }
       HITS.length = 0;
       const bl = B[0]; if (bl && Math.hypot(bl.vx, bl.vy) > 260 && (++trailN % 2 === 0)) FX.push({ k: 'trail', x: bl.x, y: bl.y, t: 0, d: .3 });
