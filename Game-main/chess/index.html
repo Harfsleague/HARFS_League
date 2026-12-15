@@ -54,6 +54,23 @@ h1{font-size:2.4rem;font-weight:700;letter-spacing:.5px;animation:mRise .7s cubi
 #menu .wrap>*{animation:mRise .7s cubic-bezier(.22,1,.36,1) backwards}
 #menu .wrap>:nth-child(2){animation-delay:.1s}#menu .wrap>:nth-child(3){animation-delay:.17s}#menu .wrap>:nth-child(4){animation-delay:.24s}#menu .wrap>:nth-child(5){animation-delay:.31s}#menu .wrap>:nth-child(6){animation-delay:.38s}#menu .wrap>:nth-child(7){animation-delay:.45s}
 @keyframes mRise{from{opacity:0;translate:0 22px;scale:.96}}
+
+.grp.rows{padding:4px 12px;gap:0}
+.rw{display:flex;align-items:center;gap:10px;padding:6px 0;max-height:60px;transition:max-height .45s,opacity .35s,padding .45s}
+.rw+.rw{border-top:1px solid rgba(255,255,255,.08)}
+.rw>span{width:46px;flex:none;font-size:.75rem;opacity:.7}
+.rw .seg,.rw .row{flex:1}
+.rw .seg button{padding:8px 2px;font-size:.8rem}
+.rw.cpu.off{max-height:0;opacity:0;padding-block:0;overflow:hidden;border:0}
+.row{display:flex;gap:6px;justify-content:space-between;flex-wrap:nowrap}
+.row .th{flex:none;width:36px;height:36px;border-radius:9px;padding:0;border:2px solid transparent;outline:0;transition:scale .3s cubic-bezier(.22,1,.36,1),border-color .3s}
+.row .th.on{border-color:#fff;scale:1.12}
+.row .ps{flex:1;height:40px;border-radius:10px;padding:0;display:flex;align-items:center;justify-content:center;border:2px solid transparent;background:rgba(0,0,0,.28)}
+.row .ps.on{border-color:var(--a)}.ps img{width:18px}.row .ps{min-width:0}.row{gap:4px}
+#menu .box{padding-top:46px;gap:8px}
+#menu h1{font-size:2rem;margin:0}
+.pill{padding:11px}
+@media (max-height:700px){#menu .box{padding-top:40px;gap:6px}#menu h1{font-size:1.6rem}.rw{padding:4px 0}}
 </style></head><body>
 <!-- Pieces: Cburnett (Wikimedia Commons), CC BY-SA 3.0, via cm-chessboard -->
 <header><a href="../">بازی‌ها →</a><b>♞ شطرنج</b><button id="menuBtn">☰ منو</button></header>
@@ -64,11 +81,16 @@ h1{font-size:2.4rem;font-weight:700;letter-spacing:.5px;animation:mRise .7s cubi
 </div>
 <div class="ov show" id="menu"><a class="back" href="../">→ بازی‌ها</a><div class="box wrap">
  <h1>شطرنج</h1>
- <div class="grp"><label>حالت</label><div class="seg" data-o="mode"><button data-v="two">👥 دونفره</button><button data-v="cpu">🤖 با کامپیوتر</button></div></div>
- <div class="grp cpu"><label>سطح کامپیوتر</label><div class="seg" data-o="level"><button data-v="1">آسان</button><button data-v="2">متوسط</button><button data-v="3">سخت</button></div></div>
- <div class="grp cpu"><label>رنگ مهرهٔ شما</label><div class="seg" data-o="me"><button data-v="w">سفید</button><button data-v="b">سیاه</button></div></div>
- <div class="grp"><label>زمان بازی</label><div class="seg" data-o="min"><button data-v="0">آزاد</button><button data-v="3">۳ دقیقه</button><button data-v="5">۵ دقیقه</button><button data-v="10">۱۰ دقیقه</button></div></div>
- <div class="grp"><label>تم صفحه</label><div class="row" id="themes"></div></div>
+ <div class="grp rows">
+  <div class="rw"><span>حالت</span><div class="seg" data-o="mode"><button data-v="two">👥 دونفره</button><button data-v="cpu">🤖 کامپیوتر</button></div></div>
+  <div class="rw cpu"><span>سطح</span><div class="seg" data-o="level"><button data-v="1">آسان</button><button data-v="2">متوسط</button><button data-v="3">سخت</button></div></div>
+  <div class="rw cpu"><span>رنگ</span><div class="seg" data-o="me"><button data-v="w">سفید</button><button data-v="b">سیاه</button></div></div>
+  <div class="rw"><span>زمان</span><div class="seg" data-o="min"><button data-v="0">آزاد</button><button data-v="3">۳ د</button><button data-v="5">۵ د</button><button data-v="10">۱۰ د</button></div></div>
+ </div>
+ <div class="grp rows">
+  <div class="rw"><span>صفحه</span><div class="row" id="themes"></div></div>
+  <div class="rw"><span>مهره‌ها</span><div class="row" id="pstyles"></div></div>
+ </div>
  <div class="btns"><button id="start" class="pill primary">شروع بازی</button><button id="resume" class="pill">ادامهٔ بازی</button></div>
 </div></div>
 <div class="ov" id="promo"><div class="box"><b>ترفیع سرباز</b><div class="row"></div></div></div>
@@ -126,10 +148,12 @@ function best(s,level){const noise=[0,140,25,4][level];let top=-1e9,pick;
 /*END*/
 const $=id=>document.getElementById(id),THEMES=[['#eeeed2','#769656','#8bc34a','#14180f'],['#f0d9b5','#b58863','#e0a96d','#1c140e'],['#dee3e6','#788a9c','#7fb2e5','#0e1420'],['#eadcf8','#8b6bb1','#b794f6','#160f22'],['#c9ccd3','#4b5262','#f5c451','#0b0c10']];
 const KEY='chess-v1';
-let cfg={mode:'two',level:'2',me:'w',min:'0',theme:0,face:false},G=null,sel=-1,flip=false,busy=false,timer=0,els=[];
+let cfg={mode:'two',level:'2',me:'w',min:'0',theme:0,face:false,pstyle:0},G=null,sel=-1,flip=false,busy=false,timer=0,els=[];
 try{const d=JSON.parse(localStorage.getItem(KEY));Object.assign(cfg,d.cfg);G=d.G}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({cfg,G}))}catch(e){}};
-const src=p=>'data:image/svg+xml,'+encodeURIComponent(PIECES[p]);
+const PSTYLES=[['کلاسیک',null,null],['طلایی','#ffe28a','#7a5314'],['یخی','#dff3ff','#1d4f7a'],['رزی','#ffd9e6','#7a1d45'],['سبز','#e3f7d2','#24581f']];
+const pcache={};
+const src=p=>{const k=p+cfg.pstyle;if(pcache[k])return pcache[k];const[,W,B]=PSTYLES[cfg.pstyle||0];let v=PIECES[p];if(W)v=v.replace(/fill=\"#FFFFFF\"/g,`fill="${W}"`).replace(/fill=\"#000000\"/g,`fill="${B}"`);return pcache[k]='data:image/svg+xml,'+encodeURIComponent(v)};
 const st=()=>G.hist[G.hist.length-1], cpuTurn=()=>G.mode==='cpu'&&st().t!==G.me&&!G.over;
 const name=c=>G.mode==='cpu'?(c===G.me?'شما':'کامپیوتر'):(c==='w'?'سفید':'سیاه');
 const pos=i=>{const j=flip?63-i:i;return[(j%8)*12.5+'%',(j>>3)*12.5+'%']};
@@ -192,11 +216,12 @@ function open_(){sel=-1;flip=G.mode==='cpu'&&G.me==='b';$('menu').classList.remo
 const newGame=()=>{G={mode:cfg.mode,level:cfg.level,me:cfg.me,min:cfg.min,time:{w:cfg.min*60,b:cfg.min*60},hist:[fresh()],moves:[],san:[],over:''};busy=false;save();open_()};
 function menu(){
  document.querySelectorAll('[data-o]').forEach(r=>r.querySelectorAll('button').forEach(b=>b.classList.toggle('on',String(cfg[r.dataset.o])===b.dataset.v)));
- document.querySelectorAll('.cpu').forEach(r=>r.classList.toggle('off',cfg.mode!=='cpu'));
+ document.querySelectorAll('.rw.cpu').forEach(r=>r.classList.toggle('off',cfg.mode!=='cpu'));
  $('themes').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===cfg.theme));
- $('resume').hidden=!G||!!G.over;theme();$('menu').classList.add('show');
+ $('resume').hidden=!G||!!G.over;theme();pstyleBtns();$('menu').classList.add('show');
 }
-THEMES.forEach(([l,d],i)=>{const b=document.createElement('button');b.className='th';b.style.background=`conic-gradient(${l} 25%,${d} 0 50%,${l} 0 75%,${d} 0)`;b.onclick=()=>{cfg.theme=i;save();menu()};$('themes').append(b)});
+THEMES.forEach(([l,d],i)=>{const b=document.createElement('button');b.className='th';b.style.background=`conic-gradient(${l} 25%,${d} 0 50%,${l} 0 75%,${d} 0) 0 0/50% 50%`;b.onclick=()=>{cfg.theme=i;save();menu();theme()};$('themes').append(b)});
+function pstyleBtns(){$('pstyles').innerHTML='';PSTYLES.forEach(([n],i)=>{const b=document.createElement('button');b.className='ps'+(cfg.pstyle===i?' on':'');b.title=n;b.innerHTML=`<img src="${(()=>{const o=cfg.pstyle;cfg.pstyle=i;const u=src('wn');cfg.pstyle=o;return u})()}"><img src="${(()=>{const o=cfg.pstyle;cfg.pstyle=i;const u=src('bn');cfg.pstyle=o;return u})()}">`;b.onclick=()=>{cfg.pstyle=i;save();pstyleBtns();if(G){els.forEach(e=>{e.src=src(e.dataset.p)});draw()}};$('pstyles').append(b)})}
 document.querySelectorAll('[data-o] button').forEach(b=>b.onclick=()=>{cfg[b.parentElement.dataset.o]=b.dataset.v;save();menu()});
 $('start').onclick=newGame;$('again').onclick=newGame;$('resume').onclick=open_;$('menuBtn').onclick=menu;
 $('look').onclick=()=>$('end').classList.remove('show');

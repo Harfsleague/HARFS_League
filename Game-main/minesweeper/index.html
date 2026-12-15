@@ -110,6 +110,10 @@ a.back,a.topback{border-radius:99px!important;padding:9px 16px!important;backgro
 .pill.primary{box-shadow:0 8px 22px color-mix(in srgb,var(--tile) 45%,transparent);font-weight:700}
 .ov>*{animation:mRise .55s cubic-bezier(.22,1,.36,1) backwards}
 #menu .wrap>:nth-child(1){animation-delay:0.12s}#menu .wrap>:nth-child(2){animation-delay:0.19s}#menu .wrap>:nth-child(3){animation-delay:0.26s}#menu .wrap>:nth-child(4){animation-delay:0.33s}#menu .wrap>:nth-child(5){animation-delay:0.40s}#menu .wrap>:nth-child(6){animation-delay:0.47s}
+
+.colors{display:grid;grid-template-columns:repeat(5,44px);gap:10px 12px;justify-content:center}
+.dot,#menu .grp,.pill{transition:transform .2s,background-color .6s,border-color .6s,color .6s,box-shadow .6s}
+@media (max-height:700px){#menu .wrap{gap:8px}#menu .grp{padding:8px 12px}#menu .note{display:none}.dot{width:38px;height:38px}.colors{grid-template-columns:repeat(5,38px);gap:8px 10px}#menu h1{font-size:30px}}
 </style>
 </head>
 <body>
@@ -177,7 +181,6 @@ const THEMES = [
   { n: 'فیروزه‌ای',   bg: '#03090a', tile: '#1fb5b0', fg: '#e8ffff' },
   { n: 'بنفش', bg: '#07040d', tile: '#8b5cf6', fg: '#f3edff' },
   { n: 'آسمانی',    bg: '#eef3fb', tile: '#5b8def', fg: '#1d2a44', light: 1 },
-  { n: 'شنی',   bg: '#f3eee4', tile: '#c8b98c', fg: '#3a352c', light: 1 },
   { n: 'رزی',   bg: '#faf0f1', tile: '#d5606f', fg: '#43202a', light: 1 }
 ];
 // odd mine counts so a 2-player game can never end in a tie
@@ -188,6 +191,17 @@ const DIFFS = [
 ];
 const P_COL = ['#4fa0ff', '#ff5c70'];
 const ld = (k, d) => { const v = +localStorage.getItem(k); return Number.isFinite(v) && localStorage.getItem(k) !== null ? v : d; };
+let thv = null, thFrom = null, thRaf = 0, thT0 = 0;
+const hexMix = (a, b, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
+function fadeTheme() {                       // colours glide from the old theme to the new one
+  thFrom = thv || THEMES[ti]; thT0 = performance.now(); cancelAnimationFrame(thRaf);
+  const step = () => {
+    const to = THEMES[ti], k = Math.min(1, (performance.now() - thT0) / 700), e = 1 - Math.pow(1 - k, 3);
+    applyTheme({ ...to, bg: hexMix(thFrom.bg, to.bg, e), tile: hexMix(thFrom.tile, to.tile, e), fg: hexMix(thFrom.fg, to.fg, e) });
+    if (k < 1) thRaf = requestAnimationFrame(step);
+  };
+  step();
+}
 let ti = ld('ms-theme', 0); if (ti < 0 || ti >= THEMES.length) ti = 0;
 let di = ld('ms-diff', 0); if (di < 0 || di >= DIFFS.length) di = 0;
 let mi = ld('ms-mode', 0); if (mi !== 0 && mi !== 1) mi = 0;
@@ -335,10 +349,10 @@ function refreshMenu() {
 }
 THEMES.forEach((th, k) => {
   const d = document.createElement('button'); d.className = 'dot'; d.style.setProperty('--c', th.tile); d.style.background = th.bg; d.style.animationDelay = (k * 35 + 200) + 'ms'; d.setAttribute('aria-label', th.n);
-  d.onclick = () => { ti = k; localStorage.setItem('ms-theme', ti); applyTheme(); refreshMenu(); }; $('colors').appendChild(d);
+  d.onclick = () => { ti = k; localStorage.setItem('ms-theme', ti); fadeTheme(); refreshMenu(); }; $('colors').appendChild(d);
 });
-function applyTheme() {
-  const th = THEMES[ti], st = document.documentElement.style;
+function applyTheme(th = THEMES[ti]) {
+  thv = th; const st = document.documentElement.style;
   st.setProperty('--bg', th.bg); st.setProperty('--tile', th.tile); st.setProperty('--fg', th.fg);
   st.setProperty('--line', `rgba(${[1, 3, 5].map(k => parseInt(th.fg.slice(k, k + 2), 16)).join(',')},.28)`);
   $('tc').setAttribute('content', th.bg); $('ov').classList.toggle('light', !!th.light); invalidate(300);
@@ -407,7 +421,7 @@ function rrp(x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); ctx.mo
 
 function draw() {
   if (!W) return;
-  const th = THEMES[ti], s = cell;
+  const th = thv || THEMES[ti], s = cell;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
   let shx = 0, shy = 0;
   if (boom >= 0 && now - boomT < 450) { const k = 1 - (now - boomT) / 450; shx = (Math.random() - .5) * 10 * k; shy = (Math.random() - .5) * 10 * k; }
@@ -463,7 +477,7 @@ function draw() {
   }
 }
 function bomb(cx, cy, s, i, a) {
-  const th = THEMES[ti]; ctx.save(); ctx.globalAlpha = a; ctx.translate(cx, cy); const sc = .5 + .5 * back(a); ctx.scale(sc, sc);
+  const th = thv || THEMES[ti]; ctx.save(); ctx.globalAlpha = a; ctx.translate(cx, cy); const sc = .5 + .5 * back(a); ctx.scale(sc, sc);
   if (i === boom) { ctx.fillStyle = 'rgba(255,77,94,.9)'; ctx.beginPath(); ctx.arc(0, 0, s * .44, 0, 7); ctx.fill(); }
   const col = owner[i] >= 0 ? P_COL[owner[i]] : (i === boom ? '#fff' : th.fg), r = s * .2;
   ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.5, s * .06); ctx.lineCap = 'round';

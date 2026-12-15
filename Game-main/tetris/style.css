@@ -132,3 +132,14 @@ a.back,a.topback{border-radius:99px!important;padding:9px 16px!important;backgro
 .overlay .rules{direction:rtl;line-height:2;background:linear-gradient(165deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.12);border-radius:22px;box-shadow:0 14px 34px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.1);padding:8px 10px;border-radius:14px;width:88%}
 .pills .pill{border-radius:14px!important}
 .overlay>:nth-child(1){animation-delay:0.12s}.overlay>:nth-child(2){animation-delay:0.19s}.overlay>:nth-child(3){animation-delay:0.26s}.overlay>:nth-child(4){animation-delay:0.33s}.overlay>:nth-child(5){animation-delay:0.40s}.overlay>:nth-child(6){animation-delay:0.47s}
+
+/* v239 — start level: a bubble that glides along a track */
+.lv{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px}
+.lvpick{display:flex;align-items:center;gap:8px}
+.lvpick>button{width:30px;height:30px;border-radius:50%;border:1px solid #ffffff2b;background:#ffffff14;color:#fff;font-size:18px;line-height:1;padding:0;transition:scale .25s cubic-bezier(.22,1,.36,1),background .3s}
+.lvpick>button:active{scale:.85;background:#ffffff30}
+.lvtrack{position:relative;width:150px;height:34px;touch-action:none;cursor:pointer;background:linear-gradient(90deg,#4fa0ff55,#ffe57a55,#ff5c7055) center/calc(100% - 28px) 6px no-repeat}
+.lvtrack::before{content:"";position:absolute;inset:14px 0 auto;height:6px;border-radius:3px;background:#ffffff1a;z-index:0;left:0;right:0}
+.lvbub{position:absolute;top:0;left:0;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 14px Arial;font-style:normal;color:#10151f;background:radial-gradient(circle at 35% 30%,#fff,#ffe57a 60%,#e6b800);box-shadow:0 6px 14px #0008,inset 0 -3px 5px #0003;translate:var(--x,0) 0;transition:translate .55s cubic-bezier(.22,1,.36,1),background .5s}
+.lvbub.pop{animation:bubPop .5s cubic-bezier(.22,1,.36,1)}
+@keyframes bubPop{40%{scale:1.22}}

@@ -38,9 +38,11 @@
         <div id="overlay" class="overlay">
           <h1 id="ovTitle">TETRIS</h1>
           <p id="ovText"></p>
-          <label id="lvWrap" class="lv">سطح شروع
-            <select id="startLevel"></select>
-          </label>
+          <div id="lvWrap" class="lv">
+            <span>سطح شروع</span>
+            <div class="lvpick"><button type="button" id="lvDn" aria-label="کمتر">‹</button><div class="lvtrack" id="lvTrack"><i class="lvbub" id="lvBub">1</i></div><button type="button" id="lvUp" aria-label="بیشتر">›</button></div>
+            <select id="startLevel" hidden></select>
+          </div>
           <button id="startBtn" class="go">شروع بازی</button>
           <p id="ovRules" class="rules">امتیاز فقط از پاک‌کردن خط‌هاست:<br>۱ خط = ۴۰ · ۲ خط = ۱۰۰ · ۳ خط = ۳۰۰ · تتریس = ۱۲۰۰<br>همه × شماره سطح</p>
         </div>
@@ -66,5 +68,26 @@
   </div>
 </div>
 <script src="game.js"></script>
+<script>
+(() => {   // the level bubble drives the hidden <select> that game.js reads
+  const sel = document.getElementById('startLevel'), bub = document.getElementById('lvBub'), track = document.getElementById('lvTrack');
+  const max = () => Math.max(1, sel.options.length), W = () => track.clientWidth - 34;
+  function set(v, quiet) {
+    v = Math.min(max(), Math.max(1, v)); sel.value = v; bub.textContent = v;
+    bub.style.setProperty('--x', (max() > 1 ? (v - 1) / (max() - 1) * W() : 0) + 'px');
+    const hue = 210 - (v - 1) / Math.max(1, max() - 1) * 210; bub.style.background = `radial-gradient(circle at 35% 30%,#fff,hsl(${hue},95%,62%) 60%,hsl(${hue},90%,45%))`;
+    if (!quiet) { bub.classList.remove('pop'); void bub.offsetWidth; bub.classList.add('pop'); navigator.vibrate && navigator.vibrate(5); }
+  }
+  const at = e => { const r = track.getBoundingClientRect(); set(Math.round((e.clientX - r.left - 17) / W() * (max() - 1)) + 1); };
+  let drag = false;
+  track.onpointerdown = e => { drag = true; track.setPointerCapture(e.pointerId); at(e); };
+  track.onpointermove = e => { if (drag) at(e); };
+  track.onpointerup = () => drag = false;
+  document.getElementById('lvDn').onclick = () => set(+sel.value - 1);
+  document.getElementById('lvUp').onclick = () => set(+sel.value + 1);
+  const t = setInterval(() => { if (sel.options.length) { clearInterval(t); set(+sel.value || 1, true); } }, 50);
+  new MutationObserver(() => set(+sel.value || 1, true)).observe(document.getElementById('overlay'), { attributes: true });
+})();
+</script>
 </body>
 </html>

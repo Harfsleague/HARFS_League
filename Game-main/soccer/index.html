@@ -169,6 +169,46 @@ a.back,a.topback{border-radius:99px!important;padding:9px 16px!important;backgro
 .fb span{display:flex;align-items:center;gap:5px;font-size:9px;color:#b9d8c3}
 .fb i{flex:1;height:4px;border-radius:3px;background:rgba(255,255,255,.14);position:relative;overflow:hidden}
 .fb i::after{content:"";position:absolute;inset:0;transform-origin:right;transform:scaleX(var(--v));background:#ffe57a;border-radius:3px}
+
+/* v239 — compact, no-scroll menus */
+.screen{overflow:hidden}
+#menu{justify-content:center;padding:max(54px,env(safe-area-inset-top)) 16px 14px;gap:10px}
+#menu h1{font-size:2rem;margin:0}
+#menu .col{gap:8px}
+.grp.rows{padding:4px 12px}
+.rw{display:flex;align-items:center;gap:10px;padding:6px 0;max-height:52px;transition:max-height .45s,opacity .35s,padding .45s}
+.rw+.rw{border-top:1px solid rgba(255,255,255,.08)}
+.rw>span{width:46px;font-size:12px;opacity:.75;flex:none}
+.rw .chips{flex:1}
+.rw.off{max-height:0;opacity:0;padding-block:0;overflow:hidden;border:0}
+.chip{padding:8px 4px;font-size:13px}
+#looks{padding:8px 12px;gap:0}
+.look{display:flex;flex-direction:column;gap:6px;padding:6px 0}
+.look+.look{border-top:1px solid rgba(255,255,255,.1)}
+.lh{display:flex;align-items:center;gap:8px}
+.lh canvas{width:34px;height:34px}.lh b{font-size:13px}
+.sw{display:flex;gap:4px;align-items:center;justify-content:space-between}
+.sw button{width:26px;height:26px;flex:none;border-radius:50%;border:2px solid transparent;padding:0;overflow:hidden;transition:scale .3s cubic-bezier(.22,1,.36,1),border-color .3s,opacity .3s}
+.sw button.on{border-color:#fff;scale:1.15}.sw button.taken{opacity:.25}
+.sw .sep{width:1px;height:18px;background:rgba(255,255,255,.2);flex:none}
+.patb canvas{width:100%;height:100%;display:block}
+.look .chips,.look>div:not(.lh):not(.sw){display:none}
+#fsel{justify-content:flex-start;padding:max(14px,env(safe-area-inset-top)) 14px 14px;gap:10px;height:100%}
+.fhead{display:flex;align-items:center;gap:12px;width:100%;max-width:420px}
+.fhead .btn{width:auto;flex:none;padding:8px 14px;font-size:13px;margin:0}
+.fhead h2{font-size:1.05rem;margin:0}.fhead small{font-size:11px;margin:0!important}
+.fgrid{flex:1;min-height:0;width:100%;grid-template-rows:repeat(5,minmax(0,1fr));gap:8px}
+.fgrid .card{min-height:0;padding:6px 6px 8px;gap:4px;animation:mRise .6s cubic-bezier(.22,1,.36,1) backwards;animation-delay:var(--d,0s)}
+.fgrid canvas{flex:1;min-height:0;width:100%;object-fit:contain;aspect-ratio:auto}
+.frow{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.frow .fn{font-size:11px;min-height:0;line-height:1.2;text-align:right}
+.gauge{width:34px;height:20px;flex:none}
+.needle{transform-origin:22px 23px;transform:rotate(var(--a));animation:sweep 1.1s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--d,0s) + .25s)}
+@keyframes sweep{from{transform:rotate(-70deg)}}
+/* wins over the old column rule for .look>div */
+.look>.sw{flex-direction:row;flex:none;gap:4px}
+.look>.lh{flex:none;flex-direction:row;gap:8px}
+@media (max-height:700px){#menu{gap:6px;padding-top:48px}#menu h1{font-size:1.7rem}.rw{padding:4px 0}.chip{padding:6px 3px}.sw button{width:24px;height:24px}}
 </style>
 </head>
 <body>
@@ -188,20 +228,19 @@ a.back,a.topback{border-radius:99px!important;padding:9px 16px!important;backgro
   <a class="topback" href="../">→ بازی‌ها</a>
   <h1>فوتبال <b>دیسکی</b></h1>
   <div class="col">
-    <div class="grp"><p>دیسک‌ها را بکش و رها کن تا توپ را به دروازهٔ حریف بزنی.</p></div>
-    <div class="grp"><div class="lbl">حالت بازی</div><div class="chips" id="modeSel"><button class="chip" data-m="ai">با کامپیوتر</button><button class="chip" data-m="2p">دو نفره</button></div></div>
-    <div class="grp" id="gDiff"><div class="lbl">سطح کامپیوتر</div>
-      <div class="chips" id="diff"><button class="chip" data-d="easy">آسان</button><button class="chip on" data-d="normal">متوسط</button><button class="chip" data-d="hard">سخت</button></div></div>
-    <div class="grp"><div class="lbl">گل لازم برای برد</div><div class="chips" id="goalSel"><button class="chip" data-g="3">۳</button><button class="chip" data-g="5">۵</button><button class="chip" data-g="7">۷</button></div></div>
-    <div class="grp"><div class="lbl">ظاهر دیسک‌ها</div><div id="looks"></div></div>
+    <div class="grp rows">
+      <div class="rw"><span>حالت</span><div class="chips" id="modeSel"><button class="chip" data-m="ai">با کامپیوتر</button><button class="chip" data-m="2p">دو نفره</button></div></div>
+      <div class="rw" id="gDiff"><span>سطح</span><div class="chips" id="diff"><button class="chip" data-d="easy">آسان</button><button class="chip on" data-d="normal">متوسط</button><button class="chip" data-d="hard">سخت</button></div></div>
+      <div class="rw"><span>گل برد</span><div class="chips" id="goalSel"><button class="chip" data-g="3">۳</button><button class="chip" data-g="5">۵</button><button class="chip" data-g="7">۷</button></div></div>
+    </div>
+    <div class="grp" id="looks"></div>
     <button class="btn alt" id="bStart">انتخاب ترکیب و شروع</button>
   </div>
 </div>
 
 <div id="fsel" class="screen hidden">
-  <h2 id="fTitle">ترکیب تیم را انتخاب کن</h2><small id="fStep"></small>
+  <div class="fhead"><button class="btn ghost" id="fBack">→ منو</button><div><h2 id="fTitle">ترکیب تیم را انتخاب کن</h2><small id="fStep"></small></div></div>
   <div class="fgrid" id="fgrid"></div>
-  <button class="btn ghost" id="fBack" style="max-width:240px">بازگشت به منو</button>
 </div>
 
 <div id="pause" class="screen hidden" style="background:rgba(4,14,8,.86)">
@@ -329,6 +368,7 @@ const FORMS = [
   { name: '۳-۲ محتاط', pos: [[65,-140],[65,0],[65,140],[250,-80],[250,80]] },
   { name: 'پیکان V', pos: [[60,0],[140,-80],[140,80],[250,-150],[250,150]] },
   { name: 'ستونی', pos: [[60,0],[160,0],[260,0],[360,-110],[360,110]] },
+  { name: 'ضربدری', pos: [[70,-110],[70,110],[200,0],[340,-110],[340,110]] },
   { name: 'مثلثی', pos: [[65,0],[165,-70],[165,70],[275,-140],[275,140]] }
 ];
 
@@ -417,7 +457,7 @@ const TEAM = [
 const PAL = [['آبی', '#2a64e0'], ['قرمز', '#e0434d'], ['سبز', '#2fb24a'], ['نارنجی', '#ff8a1f'], ['بنفش', '#8b5cf6'], ['صورتی', '#e0489f'], ['فیروزه‌ای', '#14b8c8'], ['زرد', '#f2c230']];
 const RIMS = [['نقره‌ای', { rim: '#f4f7fb', rim2: '#8793aa', side: '#7b87a0', side2: '#3b4459' }], ['طلایی', { rim: '#fff1bd', rim2: '#b58c1d', side: '#a8832a', side2: '#5a4310' }], ['مشکی', { rim: '#7a8190', rim2: '#161b27', side: '#3a4252', side2: '#0b0f19' }]];
 const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16), m = k > 0 ? 255 : 0, q = Math.abs(k); return '#' + [16, 8, 0].map(sh => Math.round(((n >> sh) & 255) * (1 - q) + m * q).toString(16).padStart(2, '0')).join(''); };
-let look = { c: [0, 1], r: [0, 1] };
+let look = { c: [0, 1], r: [0, 1], p: [0, 1] };
 try { Object.assign(look, JSON.parse(localStorage.getItem('disc-look'))); } catch (e) {}
 function applyLook() {
   for (let t = 0; t < 2; t++) { const base = PAL[look.c[t]][1]; Object.assign(TEAM[t], { face: base, faceHi: shade(base, .45), face2: shade(base, -.55), glow: shade(base, .35) }, RIMS[look.r[t]][1]); }
@@ -709,9 +749,15 @@ function star(c, x, y, R) {
   for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? R * .45 : R; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
   c.closePath(); c.fill();
 }
-function emblem(c, x, y, r, team) {
-  if (team === 0) star(c, x, y, r * .5);
-  else { c.save(); c.translate(x, y); c.rotate(Math.PI / 4); c.fillRect(-r * .27, -r * .27, r * .54, r * .54); c.restore(); }
+const PATS = ['ستاره', 'لوزی', 'رعد', 'حلقه', 'تاج', 'ضربدر'];
+function emblem(c, x, y, r, team, pat = look.p[team]) {
+  const R = r * .5, poly = (pts) => { c.beginPath(); pts.forEach(([a, b], i) => c[i ? 'lineTo' : 'moveTo'](x + a * R, y + b * R)); c.closePath(); c.fill(); };
+  if (pat === 0) star(c, x, y, R);
+  else if (pat === 1) { c.save(); c.translate(x, y); c.rotate(Math.PI / 4); c.fillRect(-R * .54, -R * .54, R * 1.08, R * 1.08); c.restore(); }
+  else if (pat === 2) poly([[.15, -1], [-.6, .1], [-.05, .1], [-.2, 1], [.65, -.25], [.08, -.25]]);
+  else if (pat === 3) { c.beginPath(); c.arc(x, y, R * .85, 0, 7); c.arc(x, y, R * .42, 0, 7, true); c.fill('evenodd'); }
+  else if (pat === 4) poly([[-1, .7], [-1, -.55], [-.5, 0], [0, -.85], [.5, 0], [1, -.55], [1, .7]]);
+  else { c.fillRect(x - R * .28, y - R * .9, R * .56, R * 1.8); c.fillRect(x - R * .9, y - R * .28, R * 1.8, R * .56); }
 }
 /* 3D disc: cylinder side, metallic rim, dished face, emblem, gloss */
 function drawDisc(c, x, y, r, team, active, pv) {
@@ -944,7 +990,13 @@ function onGoal(ev) {
     setTimeout(() => { if (state !== 'goal') return; build(); turn = next; beginTurn(); }, 1800);
     return;
   }
-  scores[scorer]++; state = 'goal'; sfxGoal(); updateHUD();
+  scores[scorer]++; state = 'goal'; updateHUD();
+  if (scores[scorer] >= WIN) {                        // the last goal: victory effects only
+    sfxWin(); shake = .6; fxConfetti(CX, CY, 90); winFx = 3.5; goalFlash = 0;
+    setTimeout(() => { if (state === 'goal') gameOver(scorer, true); }, 1500);
+    return;
+  }
+  sfxGoal();
   shake = 1; fxConfetti(scorer === 0 ? FR + GD / 2 : FL - GD / 2, CY, 70); fxConfetti(CX, CY, 40);
   banner(`<h2>⚽ گل!</h2><p>${scorer === 0 ? tName(0) : tName(1)} گل زد</p>`, '', 1700);
   setTimeout(() => {
@@ -953,8 +1005,8 @@ function onGoal(ev) {
     build(); turn = 1 - scorer; beginTurn();
   }, 1800);
 }
-function gameOver(w) {
-  state = 'over'; winFx = 3.5; sfxWin();
+function gameOver(w, played) {
+  state = 'over'; winFx = 3.5; if (!played) sfxWin();
   const msg = mode === 'ai' ? (w === 0 ? '🏆 تو بردی!' : 'کامپیوتر برد') : `🏆 تیم ${tName(w)} برنده شد!`;
   banner(`<h2>${msg}</h2><p>${scores[0]} - ${scores[1]}</p>
     <button class="btn" id="eAgain">بازی دوباره</button>
@@ -1093,10 +1145,11 @@ function fillFormations() {
   FORMS.forEach((f, i) => {
     const card = document.createElement('button'); card.className = 'card' + (forms[pick] === i ? ' sel' : '');
     card.style.animationDelay = (.05 + i * .045) + 's'; card.appendChild(previewCanvas(i, pick));
-    const att = Math.max(.12, Math.min(1, (f.pos.reduce((a, p) => a + p[0], 0) / f.pos.length - 90) / 230)), def = Math.max(.12, Math.min(1, f.pos.filter(p => p[0] < 130).length / 3));
-    const n = document.createElement('div'); n.className = 'fn'; n.textContent = f.name; card.appendChild(n);
-    const bars = document.createElement('div'); bars.className = 'fb';
-    bars.innerHTML = `<span>حمله<i style="--v:${att}"></i></span><span>دفاع<i style="--v:${def}"></i></span>`; card.appendChild(bars);
+    const bal = Math.max(-1, Math.min(1, (f.pos.reduce((a, p) => a + p[0], 0) / f.pos.length - 190) / 90));   // -1 = defence, +1 = attack
+    const row = document.createElement('div'); row.className = 'frow';
+    row.innerHTML = `<span class="fn">${f.name}</span><svg class="gauge" viewBox="0 0 44 26"><defs><linearGradient id="gg${i}"><stop offset="0" stop-color="#4fa0ff"/><stop offset=".5" stop-color="#ffe57a"/><stop offset="1" stop-color="#ff5c70"/></linearGradient></defs><path d="M5 23A17 17 0 0 1 39 23" fill="none" stroke="url(#gg${i})" stroke-width="4" stroke-linecap="round"/><g class="needle" style="--a:${Math.round(bal * 68)}deg"><path d="M22 23L22 8" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g><circle cx="22" cy="23" r="3" fill="#fff"/></svg>`;
+    card.appendChild(row);
+    card.style.setProperty('--d', (i * 45) + 'ms');
     card.onclick = () => {
       card.classList.add('chosen'); forms[pick] = i;
       setTimeout(() => {
@@ -1115,22 +1168,25 @@ function renderMenu() {
   const box = $('looks'); box.innerHTML = '';
   for (let t = 0; t < 2; t++) {
     const row = document.createElement('div'); row.className = 'look';
-    const cv = document.createElement('canvas'); cv.width = cv.height = 120; drawDisc(cv.getContext('2d'), 60, 56, 40, t, false, true); row.appendChild(cv);
-    const right = document.createElement('div');
-    right.innerHTML = `<b>${mode === 'ai' ? (t ? 'کامپیوتر' : 'تیم شما') : (t ? 'بازیکن ۲' : 'بازیکن ۱')}</b>`;
+    const head = document.createElement('div'); head.className = 'lh';
+    const cv = document.createElement('canvas'); cv.width = cv.height = 96; drawDisc(cv.getContext('2d'), 48, 44, 34, t, false, true); head.appendChild(cv);
+    head.insertAdjacentHTML('beforeend', `<b>${mode === 'ai' ? (t ? 'کامپیوتر' : 'تیم شما') : (t ? 'بازیکن ۲' : 'بازیکن ۱')}</b>`); row.appendChild(head);
     const sw = document.createElement('div'); sw.className = 'sw';
     PAL.forEach(([n, c], i) => { const b = document.createElement('button'); b.style.background = c; b.title = n; b.className = (look.c[t] === i ? 'on ' : '') + (look.c[1 - t] === i ? 'taken' : '');
       b.onclick = () => { if (look.c[1 - t] === i) return; look.c[t] = i; applyLook(); renderMenu(); }; sw.appendChild(b); });
-    const rims = document.createElement('div'); rims.className = 'chips';
-    RIMS.forEach(([n], i) => { const b = document.createElement('button'); b.className = 'chip' + (look.r[t] === i ? ' on' : ''); b.textContent = n; b.onclick = () => { look.r[t] = i; applyLook(); renderMenu(); }; rims.appendChild(b); });
-    right.append(sw, rims); row.appendChild(right); box.appendChild(row);
+    const sw2 = document.createElement('div'); sw2.className = 'sw';
+    RIMS.forEach(([n, r], i) => { const b = document.createElement('button'); b.title = n; b.className = 'rimb' + (look.r[t] === i ? ' on' : ''); b.style.background = `conic-gradient(${r.rim}, ${r.rim2}, ${r.side2}, ${r.rim})`; b.onclick = () => { look.r[t] = i; applyLook(); renderMenu(); }; sw2.appendChild(b); });
+    sw2.insertAdjacentHTML('beforeend', '<i class="sep"></i>');
+    PATS.forEach((n, i) => { const b = document.createElement('button'), pc = document.createElement('canvas'); pc.width = pc.height = 52; const g = pc.getContext('2d'); g.fillStyle = PAL[look.c[t]][1]; g.beginPath(); g.arc(26, 26, 25, 0, 7); g.fill(); g.fillStyle = '#fff'; emblem(g, 26, 26, 40, t, i);
+      b.title = n; b.className = 'patb' + (look.p[t] === i ? ' on' : ''); b.appendChild(pc); b.onclick = () => { look.p[t] = i; applyLook(); renderMenu(); }; sw2.appendChild(b); });
+    row.append(sw, sw2); box.appendChild(row);
   }
 }
 document.querySelectorAll('#diff .chip').forEach(c => c.onclick = () => { diff = c.dataset.d; renderMenu(); });
 document.querySelectorAll('#modeSel .chip').forEach(c => c.onclick = () => { mode = c.dataset.m; renderMenu(); });
 document.querySelectorAll('#goalSel .chip').forEach(c => c.onclick = () => { WIN = +c.dataset.g; localStorage.setItem('disc-goals', WIN); renderMenu(); });
 $('bStart').onclick = () => { audio(); openFormations(); };
-$('fBack').onclick = toMenu;
+$('fBack').onclick = () => { if (mode === '2p' && pick === 1) { pick = 0; fillFormations(); } else toMenu(); };
 renderMenu();
 $('bMenu').onclick = () => { if (state === 'menu' || state === 'over') return; paused = true; showOnly('pause'); };
 $('pResume').onclick = () => { paused = false; showOnly(null); };
