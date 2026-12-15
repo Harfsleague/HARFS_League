@@ -407,18 +407,37 @@ const CHESS_SVG = {"wk": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\"
 function chess() {
   const img = {}; for (const k in CHESS_SVG) { img[k] = new Image(); img[k].src = 'data:image/svg+xml,' + encodeURIComponent(CHESS_SVG[k]); }
   const M = [[52,36],[12,28],[62,45],[1,18],[61,34],[6,21],[45,30],[11,27],[36,27],[21,27],[34,13],[4,13],[30,45]];
-  let b, n = 0, t = 0;
-  const reset = () => { b = [...'rnbqkbnr'].map(p => 'b' + p).concat(Array(8).fill('bp'), Array(32).fill(''), Array(8).fill('wp'), [...'rnbqkbnr'].map(p => 'w' + p)); n = 0; };
+  const SAN = ['e4','e5','Nf3','Nc6','Bc4','Nf6','Ng5','d5','exd5','Nxd5','Bxf7+','Kxf7','Nf3'];
+  const TH = [['#eeeed2','#769656','#14180f'],['#f0d9b5','#b58863','#1c140e'],['#dee3e6','#788a9c','#0e1420'],['#eadcf8','#8b6bb1','#160f22'],['#c9ccd3','#4b5262','#0b0c10']];
+  let b, n = 0, t = 0, ti = -1;
+  const reset = () => { b = [...'rnbqkbnr'].map(p => 'b' + p).concat(Array(8).fill('bp'), Array(32).fill(''), Array(8).fill('wp'), [...'rnbqkbnr'].map(p => 'w' + p)); n = 0; ti = (ti + 1) % TH.length; };
   reset();
+  const clk = v => Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0');
   return { frame(g, w, h, dt) {
     t += dt; if (t > 1) { t = 0; if (n < M.length) { const [f, to] = M[n++]; b[to] = b[f]; b[f] = ''; } else reset(); }
-    g.fillStyle = '#14180f'; g.fillRect(0, 0, w, h);
-    const s = (Math.min(w, h) - 10) / 8, x0 = (w - 8 * s) / 2, y0 = (h - 8 * s) / 2, k = Math.min(1, t / .4), e = 1 - Math.pow(1 - k, 3);
-    for (let i = 0; i < 64; i++) { g.fillStyle = (i % 8 + (i >> 3)) % 2 ? '#769656' : '#eeeed2'; g.fillRect(x0 + i % 8 * s, y0 + (i >> 3) * s, s + .5, s + .5); }
-    const last = n ? M[n - 1] : null;
+    const [L, D, BG] = TH[ti]; g.fillStyle = BG; g.fillRect(0, 0, w, h);
+    const s = Math.floor((h - 16) / 8), x0 = 10, y0 = Math.round((h - 8 * s) / 2), k = Math.min(1, t / .4), e = 1 - Math.pow(1 - k, 3);
+    g.save(); g.beginPath(); rr(g, x0, y0, 8 * s, 8 * s, 6); g.clip();
+    for (let i = 0; i < 64; i++) { g.fillStyle = (i % 8 + (i >> 3)) % 2 ? D : L; g.fillRect(x0 + i % 8 * s, y0 + (i >> 3) * s, s + .5, s + .5); }
+    const last = n ? M[n - 1] : null; if (last) { g.fillStyle = 'rgba(255,226,58,.4)'; for (const q of last) g.fillRect(x0 + q % 8 * s, y0 + (q >> 3) * s, s, s); }
+    g.restore();
     b.forEach((p, i) => { if (!p) return; let x = i % 8, y = i >> 3;
       if (last && i === last[1]) { x = last[0] % 8 + (x - last[0] % 8) * e; y = (last[0] >> 3) + (y - (last[0] >> 3)) * e; }
       if (img[p].complete) g.drawImage(img[p], x0 + x * s, y0 + y * s, s, s); });
+    // the game's side panel: players with clocks, move list, board themes
+    const rx = x0 + 8 * s + 14, rw = w - rx - 10; if (rw < 90) return;
+    g.textBaseline = 'middle';
+    const box = (y, bh, a) => { g.fillStyle = `rgba(255,255,255,${a})`; g.beginPath(); rr(g, rx, y, rw, bh, 9); g.fill(); };
+    const player = (y, name, secs, on) => { box(y, 34, on ? .16 : .08); g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = 'bold 12px Tahoma,Arial'; g.fillText(name, rx + rw - 9, y + 17);
+      g.textAlign = 'left'; g.fillStyle = on ? D : '#fff'; g.font = 'bold 14px Arial'; g.fillText(clk(secs), rx + 9, y + 17); if (on) { g.fillStyle = D; g.beginPath(); g.arc(rx + rw - 9 - g.measureText(name).width - 8, y + 17, 0, 0, 7); } };
+    const white = n % 2 === 0;
+    player(y0, 'کامپیوتر', 300 - 9 * (n >> 1), !white);
+    box(y0 + 42, 74, .06); g.textAlign = 'left'; g.font = '11px Arial';
+    const from = Math.max(0, (n - 1 >> 1) - 3);
+    for (let r = 0; r < 4; r++) { const q = from + r; if (q * 2 >= n) break; const yy = y0 + 56 + r * 16; g.fillStyle = 'rgba(255,255,255,.45)'; g.fillText(q + 1 + '.', rx + 9, yy); g.fillStyle = '#fff'; g.fillText(SAN[q * 2], rx + 30, yy); if (SAN[q * 2 + 1] && q * 2 + 1 < n) g.fillText(SAN[q * 2 + 1], rx + 30 + rw / 2 - 12, yy); }
+    player(y0 + 8 * s - 34 - 24, 'شما', 300 - 11 * ((n + 1) >> 1), white);
+    TH.forEach(([l, d], q) => { const x = rx + (q + .5) * rw / TH.length, y = y0 + 8 * s - 10; g.fillStyle = l; g.beginPath(); g.arc(x, y, 7, Math.PI * .75, Math.PI * 1.75); g.fill(); g.fillStyle = d; g.beginPath(); g.arc(x, y, 7, Math.PI * 1.75, Math.PI * .75); g.fill();
+      if (q === ti) { g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 10, 0, 7); g.stroke(); } });
   } };
 }
 

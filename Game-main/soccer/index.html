@@ -120,6 +120,25 @@ a.back,a.topback{border-radius:99px!important;padding:9px 16px!important;backgro
 #fgrid>*{border-radius:18px!important}
 .banner,.screen .card{animation:mRise .6s cubic-bezier(.22,1,.36,1) backwards}
 .screen>:nth-child(1){animation-delay:0.12s}.screen>:nth-child(2){animation-delay:0.19s}.screen>:nth-child(3){animation-delay:0.26s}.screen>:nth-child(4){animation-delay:0.33s}.screen>:nth-child(5){animation-delay:0.40s}.screen>:nth-child(6){animation-delay:0.47s}#menu .col>:nth-child(1){animation-delay:0.12s}#menu .col>:nth-child(2){animation-delay:0.19s}#menu .col>:nth-child(3){animation-delay:0.26s}#menu .col>:nth-child(4){animation-delay:0.33s}#menu .col>:nth-child(5){animation-delay:0.40s}#menu .col>:nth-child(6){animation-delay:0.47s}#fgrid>:nth-child(1){animation-delay:0.12s}#fgrid>:nth-child(2){animation-delay:0.19s}#fgrid>:nth-child(3){animation-delay:0.26s}#fgrid>:nth-child(4){animation-delay:0.33s}#fgrid>:nth-child(5){animation-delay:0.40s}#fgrid>:nth-child(6){animation-delay:0.47s}#fgrid>:nth-child(7){animation-delay:0.54s}#fgrid>:nth-child(8){animation-delay:0.61s}
+
+#menu .col{background:none;border:0;box-shadow:none;padding:0}
+/* v237 — menus like Sudoku / Minesweeper: soft glass groups, flat pill buttons */
+.screen{background:radial-gradient(circle at 50% 16%,#1c5a3a,#07130d 72%)}
+.screen h1{font-size:2.3rem;color:#fff;text-shadow:none;animation:mRise .7s cubic-bezier(.22,1,.36,1) backwards}
+.screen h1 b{color:#ffe57a}
+.screen h2{animation:mRise .7s cubic-bezier(.22,1,.36,1) backwards}
+.screen > a.topback{border-radius:99px;background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.16)}
+.grp{background:linear-gradient(165deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.12);border-radius:22px;box-shadow:0 14px 34px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.1);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.grp p{font-size:.8rem}
+.lbl{text-align:center;font-size:.75rem;opacity:.7;margin:0}
+.chip.on{background:#ffe57a;color:#10260f;animation:none}
+.btn{background:#ffe57a;box-shadow:0 8px 22px rgba(255,229,122,.28)!important;transition:scale .3s cubic-bezier(.22,1,.36,1),box-shadow .35s}
+.btn:active{transform:none;scale:.95}
+.btn.alt{background:#3fd068;box-shadow:0 8px 22px rgba(63,208,104,.28)!important}
+.btn.ghost{background:rgba(255,255,255,.09);box-shadow:none!important}
+.btn::after{display:none}
+.col>*{animation:mRise .7s cubic-bezier(.22,1,.36,1) backwards}
+.col>:nth-child(2){animation-delay:.16s}.col>:nth-child(3){animation-delay:.24s}.col>:nth-child(4){animation-delay:.32s}
 </style>
 </head>
 <body>
@@ -137,15 +156,15 @@ a.back,a.topback{border-radius:99px!important;padding:9px 16px!important;backgro
 
 <div id="menu" class="screen">
   <a class="topback" href="../">→ بازی‌ها</a>
-  <h1>⚽ فوتبال دیسکی</h1>
-  <p>دیسک‌ها را بکش و رها کن تا توپ را به دروازه حریف بزنی.<br>اولین تیمی که به ۳ گل برسد برنده است.</p>
+  <h1>فوتبال <b>دیسکی</b></h1>
   <div class="col">
-    <div class="lbl">سطح کامپیوتر</div>
+    <div class="grp"><p>دیسک‌ها را بکش و رها کن تا توپ را به دروازهٔ حریف بزنی. اولین تیمی که به ۳ گل برسد برنده است.</p></div>
+    <div class="grp"><div class="lbl">سطح کامپیوتر</div>
     <div class="chips" id="diff">
       <button class="chip" data-d="easy">آسان</button>
       <button class="chip on" data-d="normal">متوسط</button>
       <button class="chip" data-d="hard">سخت</button>
-    </div>
+    </div></div>
     <button class="btn" id="bAI">بازی با کامپیوتر</button>
     <button class="btn alt" id="b2P">دو نفره (روی یک دستگاه)</button>
   </div>
