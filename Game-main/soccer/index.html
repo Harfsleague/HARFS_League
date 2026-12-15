@@ -209,6 +209,23 @@ a.back,a.topback{border-radius:99px!important;padding:9px 16px!important;backgro
 .look>.sw{flex-direction:row;flex:none;gap:4px}
 .look>.lh{flex:none;flex-direction:row;gap:8px}
 @media (max-height:700px){#menu{gap:6px;padding-top:48px}#menu h1{font-size:1.7rem}.rw{padding:4px 0}.chip{padding:6px 3px}.sw button{width:24px;height:24px}}
+
+/* v241 — disc editor: team tabs + one tidy grid of options */
+.ltabs{display:flex;gap:8px;margin-bottom:6px}
+.ltab{flex:1;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:16px;border:1px solid transparent;background:rgba(0,0,0,.28);color:#fff;font:600 13px inherit;font-family:inherit;transition:background .35s,border-color .35s,scale .3s cubic-bezier(.22,1,.36,1)}
+.ltab canvas{width:36px;height:36px;flex:none}
+.ltab.on{background:rgba(255,229,122,.14);border-color:#ffe57a}
+.ltab:active{scale:.95}
+.lr{display:flex;align-items:center;gap:8px;padding:3px 0}
+.ll{width:38px;flex:none;font-size:12px;opacity:.7}
+.lo{display:flex;gap:3px;flex:1;min-width:0}
+.ob{width:27px;height:27px;flex:none;padding:0;border-radius:50%;border:2px solid transparent;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;transition:scale .3s cubic-bezier(.22,1,.36,1),border-color .3s,background .3s,opacity .3s}
+.ob canvas{width:100%;height:100%;display:block}
+.ob.on{border-color:#ffe57a;background:rgba(255,229,122,.16);scale:1.1}
+.ob.taken{opacity:.22}
+.ob:active{scale:.88}
+#looks{padding:8px 12px 6px}
+@media (max-height:700px){.ob{width:26px;height:26px}.ltab canvas{width:30px;height:30px}.lr{padding:2px 0}}
 </style>
 </head>
 <body>
@@ -454,14 +471,24 @@ const TEAM = [
   { face: '#2a64e0', faceHi: '#76a2ff', face2: '#0d2a78', rim: '#f4f7fb', rim2: '#8793aa', side: '#7b87a0', side2: '#3b4459', glow: '#4fd3ff' },
   { face: '#e0434d', faceHi: '#ff8f95', face2: '#7a0f18', rim: '#fff1bd', rim2: '#b58c1d', side: '#a8832a', side2: '#5a4310', glow: '#ff9a6a' }
 ];
-const PAL = [['آبی', '#2a64e0'], ['قرمز', '#e0434d'], ['سبز', '#2fb24a'], ['نارنجی', '#ff8a1f'], ['بنفش', '#8b5cf6'], ['صورتی', '#e0489f'], ['فیروزه‌ای', '#14b8c8'], ['زرد', '#f2c230']];
-const RIMS = [['نقره‌ای', { rim: '#f4f7fb', rim2: '#8793aa', side: '#7b87a0', side2: '#3b4459' }], ['طلایی', { rim: '#fff1bd', rim2: '#b58c1d', side: '#a8832a', side2: '#5a4310' }], ['مشکی', { rim: '#7a8190', rim2: '#161b27', side: '#3a4252', side2: '#0b0f19' }]];
+const PAL = [['آبی', '#3b82f6'], ['قرمز', '#ef4444'], ['سبز', '#22c55e'], ['نارنجی', '#f97316'], ['بنفش', '#8b5cf6'], ['صورتی', '#ec4899'], ['فیروزه‌ای', '#06b6d4'], ['زرد', '#eab308'], ['گرافیتی', '#4b5563']];
+const RIMS = [['نقره‌ای', () => ({ rim: '#f8fafc', rim2: '#94a3b8', side: '#7b87a0', side2: '#3b4459' })],
+  ['طلایی', () => ({ rim: '#fff1bd', rim2: '#b58c1d', side: '#a8832a', side2: '#5a4310' })],
+  ['مشکی', () => ({ rim: '#8a92a3', rim2: '#161b27', side: '#3a4252', side2: '#0b0f19' })],
+  ['نئون', b => ({ rim: shade(b, .75), rim2: b, side: shade(b, -.3), side2: shade(b, -.65) })]];
+const SHAPES = [['گرد', 'circle'], ['شش‌ضلعی', 'hex'], ['هشت‌ضلعی', 'oct'], ['مربع گرد', 'sq']];
+const SURFS = ['براق', 'تخت', 'راه‌راه', 'حلقه‌ای'];
 const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16), m = k > 0 ? 255 : 0, q = Math.abs(k); return '#' + [16, 8, 0].map(sh => Math.round(((n >> sh) & 255) * (1 - q) + m * q).toString(16).padStart(2, '0')).join(''); };
-let look = { c: [0, 1], r: [0, 1], p: [0, 1] };
-try { Object.assign(look, JSON.parse(localStorage.getItem('disc-look'))); } catch (e) {}
+const lum = hex => { const n = parseInt(hex.slice(1), 16); return (.299 * (n >> 16) + .587 * ((n >> 8) & 255) + .114 * (n & 255)) / 255; };
+let look = { c: [0, 1], r: [0, 1], p: [0, 2], s: [1, 3], f: [0, 0] };
+try { const d = JSON.parse(localStorage.getItem('disc-look')); if (d && d.v === 2) Object.assign(look, d); } catch (e) {}
+function mkStyle(c, r, sh, f) {   // everything that decides how one disc looks
+  const base = PAL[c][1];
+  return Object.assign({ face: base, faceHi: shade(base, .4), face2: shade(base, -.5), glow: shade(base, .35), shape: SHAPES[sh][1], surf: f, ink: lum(base) > .6 ? '#1b2230' : '#fff' }, RIMS[r][1](base));
+}
 function applyLook() {
-  for (let t = 0; t < 2; t++) { const base = PAL[look.c[t]][1]; Object.assign(TEAM[t], { face: base, faceHi: shade(base, .45), face2: shade(base, -.55), glow: shade(base, .35) }, RIMS[look.r[t]][1]); }
-  localStorage.setItem('disc-look', JSON.stringify(look));
+  for (let t = 0; t < 2; t++) Object.assign(TEAM[t], mkStyle(look.c[t], look.r[t], look.s[t], look.f[t]));
+  localStorage.setItem('disc-look', JSON.stringify({ v: 2, ...look }));
 }
 applyLook();
 const BRANDS = [
@@ -749,47 +776,58 @@ function star(c, x, y, R) {
   for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? R * .45 : R; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
   c.closePath(); c.fill();
 }
-const PATS = ['ستاره', 'لوزی', 'رعد', 'حلقه', 'تاج', 'ضربدر'];
-function emblem(c, x, y, r, team, pat = look.p[team]) {
-  const R = r * .5, poly = (pts) => { c.beginPath(); pts.forEach(([a, b], i) => c[i ? 'lineTo' : 'moveTo'](x + a * R, y + b * R)); c.closePath(); c.fill(); };
+const PATS = ['ستاره', 'رعد', 'تاج', 'حلقه', 'لوزی', 'هلال'];
+function emblem(c, x, y, r, pat) {
+  const R = r * .5, poly = pts => { c.beginPath(); pts.forEach(([a, b], i) => c[i ? 'lineTo' : 'moveTo'](x + a * R, y + b * R)); c.closePath(); c.fill(); };
   if (pat === 0) star(c, x, y, R);
-  else if (pat === 1) { c.save(); c.translate(x, y); c.rotate(Math.PI / 4); c.fillRect(-R * .54, -R * .54, R * 1.08, R * 1.08); c.restore(); }
-  else if (pat === 2) poly([[.15, -1], [-.6, .1], [-.05, .1], [-.2, 1], [.65, -.25], [.08, -.25]]);
-  else if (pat === 3) { c.beginPath(); c.arc(x, y, R * .85, 0, 7); c.arc(x, y, R * .42, 0, 7, true); c.fill('evenodd'); }
-  else if (pat === 4) poly([[-1, .7], [-1, -.55], [-.5, 0], [0, -.85], [.5, 0], [1, -.55], [1, .7]]);
-  else { c.fillRect(x - R * .28, y - R * .9, R * .56, R * 1.8); c.fillRect(x - R * .9, y - R * .28, R * 1.8, R * .56); }
+  else if (pat === 1) poly([[.2, -1], [-.62, .12], [-.06, .12], [-.22, 1], [.66, -.28], [.08, -.28]]);
+  else if (pat === 2) poly([[-1, .72], [-1, -.5], [-.52, .02], [0, -.86], [.52, .02], [1, -.5], [1, .72]]);
+  else if (pat === 3) { c.beginPath(); c.arc(x, y, R * .9, 0, 7); c.arc(x, y, R * .5, 0, 7, true); c.fill('evenodd'); c.beginPath(); c.arc(x, y, R * .22, 0, 7); c.fill(); }
+  else if (pat === 4) poly([[0, -1], [.78, 0], [0, 1], [-.78, 0]]);
+  else { c.beginPath(); c.arc(x, y, R * .95, 0, 7); c.arc(x + R * .42, y - R * .12, R * .78, 0, 7, true); c.fill('evenodd'); }
 }
-/* 3D disc: cylinder side, metallic rim, dished face, emblem, gloss */
-function drawDisc(c, x, y, r, team, active, pv) {
-  const T = TEAM[team], R = pv ? [1, 0] : RIGHT, D = pv ? [0, 1] : DOWN;
+/* path of a disc outline in the given shape (corners rounded); o() maps the local axes onto the screen */
+const SHAPE_PTS = { hex: [0, 1, 2, 3, 4, 5].map(i => [Math.cos(i * Math.PI / 3), Math.sin(i * Math.PI / 3)]), oct: [0, 1, 2, 3, 4, 5, 6, 7].map(i => [Math.cos((i + .5) * Math.PI / 4), Math.sin((i + .5) * Math.PI / 4)]), sq: [[.74, .74], [-.74, .74], [-.74, -.74], [.74, -.74]] };
+function shapePath(c, x, y, r, kind, o) {
+  c.beginPath();
+  if (kind === 'circle') { c.arc(x, y, r, 0, 7); return; }
+  const P = SHAPE_PTS[kind].map(([a, b]) => { const q = o(a * r, b * r); return [x + q[0], y + q[1]]; }), n = P.length, rad = r * (kind === 'sq' ? .36 : .2);
+  const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], m0 = mid(P[n - 1], P[0]);
+  c.moveTo(m0[0], m0[1]);
+  for (let i = 0; i < n; i++) { const m = mid(P[i], P[(i + 1) % n]); c.arcTo(P[i][0], P[i][1], m[0], m[1], rad); }
+  c.closePath();
+}
+/* 3D disc: extruded body, bevelled rim, inset face with a surface finish, emblem and gloss */
+function drawDisc(c, x, y, r, team, active, pv) { drawDiscS(c, x, y, r, TEAM[team], active, pv, look.p[team]); }
+function drawDiscS(c, x, y, r, T, active, pv, pat) {
+  const R = pv ? [1, 0] : RIGHT, D = pv ? [0, 1] : DOWN;
   const o = (dx, dy) => [R[0] * dx + D[0] * dy, R[1] * dx + D[1] * dy];
-  const h = Math.max(2, r * .3), sh = o(r * .22, h + r * .28);
+  const path = (px, py, k) => shapePath(c, px, py, r * k, T.shape, o);
+  const h = Math.max(2, r * .26), sh = o(r * .22, h + r * .28);
   let g = c.createRadialGradient(x + sh[0], y + sh[1], r * .2, x + sh[0], y + sh[1], r * 1.25);
-  g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  g.addColorStop(0, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)');
   c.fillStyle = g; c.beginPath(); c.arc(x + sh[0], y + sh[1], r * 1.25, 0, 7); c.fill();
-  if (active) { const b = o(0, h * .5); c.save(); c.shadowColor = T.glow; c.shadowBlur = 12 + 16 * (active === true ? 1 : active); c.fillStyle = T.glow; c.beginPath(); c.arc(x + b[0], y + b[1], r + 3, 0, 7); c.fill(); c.restore(); }
-  for (let i = Math.ceil(h); i >= 1; i--) { const q = o(0, i); c.fillStyle = i > h * .55 ? T.side2 : T.side; c.beginPath(); c.arc(x + q[0], y + q[1], r, 0, 7); c.fill(); }
+  if (active) { const b = o(0, h * .5); c.save(); c.shadowColor = T.glow; c.shadowBlur = 12 + 16 * (active === true ? 1 : active); c.fillStyle = T.glow; path(x + b[0], y + b[1], 1.08); c.fill(); c.restore(); }
+  for (let i = Math.ceil(h); i >= 1; i--) { const q = o(0, i); c.fillStyle = i > h * .55 ? T.side2 : T.side; path(x + q[0], y + q[1], 1); c.fill(); }
   const p0 = o(-r, -r), p1 = o(r, r);
   g = c.createLinearGradient(x + p0[0], y + p0[1], x + p1[0], y + p1[1]);
-  g.addColorStop(0, '#fff'); g.addColorStop(.35, T.rim); g.addColorStop(1, T.rim2);
-  c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
-  const ri = r * .8, hl = o(-ri * .35, -ri * .4);
-  g = c.createRadialGradient(x + hl[0], y + hl[1], ri * .1, x, y, ri);
-  g.addColorStop(0, T.faceHi); g.addColorStop(.55, T.face); g.addColorStop(1, T.face2);
-  c.fillStyle = g; c.beginPath(); c.arc(x, y, ri, 0, 7); c.fill();
-  const ld = o(-1, -1), a0 = Math.atan2(ld[1], ld[0]);
-  c.lineWidth = Math.max(1, r * .07);
-  c.strokeStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.arc(x, y, ri, a0 - 1.6, a0 + 1.6); c.stroke();
-  c.strokeStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.arc(x, y, ri, a0 + Math.PI - 1.4, a0 + Math.PI + 1.4); c.stroke();
-  const e = o(r * .03, r * .07);
-  c.fillStyle = 'rgba(0,0,0,.4)'; emblem(c, x + e[0], y + e[1], r, team);
-  c.fillStyle = 'rgba(255,255,255,.96)'; emblem(c, x, y, r, team);
-  c.save(); c.beginPath(); c.arc(x, y, ri, 0, 7); c.clip();
-  const gp = o(-ri * .4, -ri * .45); g = c.createRadialGradient(x + gp[0], y + gp[1], 0, x + gp[0], y + gp[1], ri * .6);
-  g.addColorStop(0, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(x - ri, y - ri, ri * 2, ri * 2);
+  g.addColorStop(0, '#fff'); g.addColorStop(.3, T.rim); g.addColorStop(1, T.rim2);
+  c.fillStyle = g; path(x, y, 1); c.fill();
+  c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = Math.max(1, r * .05); path(x, y, .86); c.stroke();      // groove between rim and face
+  const hl = o(-r * .3, -r * .35);
+  if (T.surf === 1) { g = c.createLinearGradient(x + p0[0], y + p0[1], x + p1[0], y + p1[1]); g.addColorStop(0, T.faceHi); g.addColorStop(.5, T.face); g.addColorStop(1, T.face2); }
+  else { g = c.createRadialGradient(x + hl[0], y + hl[1], r * .08, x, y, r * .8); g.addColorStop(0, T.faceHi); g.addColorStop(.55, T.face); g.addColorStop(1, T.face2); }
+  c.fillStyle = g; path(x, y, .8); c.fill();
+  c.save(); path(x, y, .8); c.clip();
+  if (T.surf === 2) { c.strokeStyle = 'rgba(255,255,255,.13)'; c.lineWidth = r * .2; for (let k = -3; k <= 3; k++) { const a = o(-r + k * r * .4, -r), b = o(r + k * r * .4, r); c.beginPath(); c.moveTo(x + a[0], y + a[1]); c.lineTo(x + b[0], y + b[1]); c.stroke(); } }
+  if (T.surf === 3) { c.strokeStyle = 'rgba(255,255,255,.2)'; c.lineWidth = Math.max(1, r * .06); for (const k of [.62, .44]) { c.beginPath(); c.arc(x, y, r * k, 0, 7); c.stroke(); } }
+  if (T.surf !== 1) { const gp = o(-r * .34, -r * .4); g = c.createRadialGradient(x + gp[0], y + gp[1], 0, x + gp[0], y + gp[1], r * .55); g.addColorStop(0, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
   c.restore();
-  c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = Math.max(1, r * .07); c.beginPath(); c.arc(x, y, r - c.lineWidth * .6, a0 - .8, a0 + .8); c.stroke();
-  c.strokeStyle = 'rgba(0,0,0,.45)'; c.lineWidth = 1; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke();
+  const e = o(r * .03, r * .07);
+  c.fillStyle = T.ink === '#fff' ? 'rgba(0,0,0,.35)' : 'rgba(255,255,255,.35)'; emblem(c, x + e[0], y + e[1], r, pat);
+  c.fillStyle = T.ink; emblem(c, x, y, r, pat);
+  c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = Math.max(1, r * .06); path(x, y, .96); c.stroke();
+  c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = 1; path(x, y, 1); c.stroke();
 }
 /* 3D ball: shaded sphere with 12 patches that roll with the movement */
 const PHI = (1 + Math.sqrt(5)) / 2, BN = Math.hypot(1, PHI), BPTS = [], BEDGES = [];
@@ -1162,25 +1200,24 @@ function fillFormations() {
   });
 }
 const chipSet = (sel, attr, val) => document.querySelectorAll(sel + ' .chip').forEach(x => x.classList.toggle('on', x.dataset[attr] === String(val)));
+let lookTab = 0;
 function renderMenu() {
   chipSet('#modeSel', 'm', mode); chipSet('#diff', 'd', diff); chipSet('#goalSel', 'g', WIN);
   $('gDiff').classList.toggle('off', mode !== 'ai');
   const box = $('looks'); box.innerHTML = '';
-  for (let t = 0; t < 2; t++) {
-    const row = document.createElement('div'); row.className = 'look';
-    const head = document.createElement('div'); head.className = 'lh';
-    const cv = document.createElement('canvas'); cv.width = cv.height = 96; drawDisc(cv.getContext('2d'), 48, 44, 34, t, false, true); head.appendChild(cv);
-    head.insertAdjacentHTML('beforeend', `<b>${mode === 'ai' ? (t ? 'کامپیوتر' : 'تیم شما') : (t ? 'بازیکن ۲' : 'بازیکن ۱')}</b>`); row.appendChild(head);
-    const sw = document.createElement('div'); sw.className = 'sw';
-    PAL.forEach(([n, c], i) => { const b = document.createElement('button'); b.style.background = c; b.title = n; b.className = (look.c[t] === i ? 'on ' : '') + (look.c[1 - t] === i ? 'taken' : '');
-      b.onclick = () => { if (look.c[1 - t] === i) return; look.c[t] = i; applyLook(); renderMenu(); }; sw.appendChild(b); });
-    const sw2 = document.createElement('div'); sw2.className = 'sw';
-    RIMS.forEach(([n, r], i) => { const b = document.createElement('button'); b.title = n; b.className = 'rimb' + (look.r[t] === i ? ' on' : ''); b.style.background = `conic-gradient(${r.rim}, ${r.rim2}, ${r.side2}, ${r.rim})`; b.onclick = () => { look.r[t] = i; applyLook(); renderMenu(); }; sw2.appendChild(b); });
-    sw2.insertAdjacentHTML('beforeend', '<i class="sep"></i>');
-    PATS.forEach((n, i) => { const b = document.createElement('button'), pc = document.createElement('canvas'); pc.width = pc.height = 52; const g = pc.getContext('2d'); g.fillStyle = PAL[look.c[t]][1]; g.beginPath(); g.arc(26, 26, 25, 0, 7); g.fill(); g.fillStyle = '#fff'; emblem(g, 26, 26, 40, t, i);
-      b.title = n; b.className = 'patb' + (look.p[t] === i ? ' on' : ''); b.appendChild(pc); b.onclick = () => { look.p[t] = i; applyLook(); renderMenu(); }; sw2.appendChild(b); });
-    row.append(sw, sw2); box.appendChild(row);
-  }
+  const names = mode === 'ai' ? ['تیم شما', 'کامپیوتر'] : ['بازیکن ۱', 'بازیکن ۲'], t = lookTab;
+  const tabs = document.createElement('div'); tabs.className = 'ltabs';
+  [0, 1].forEach(i => { const b = document.createElement('button'), cv = document.createElement('canvas'); cv.width = cv.height = 72; drawDiscS(cv.getContext('2d'), 36, 33, 25, TEAM[i], false, true, look.p[i]);
+    b.className = 'ltab' + (i === t ? ' on' : ''); b.append(cv, names[i]); b.onclick = () => { lookTab = i; renderMenu(); }; tabs.appendChild(b); });
+  box.appendChild(tabs);
+  const mini = (draw, on, click, title) => { const b = document.createElement('button'), cv = document.createElement('canvas'); cv.width = cv.height = 56; draw(cv.getContext('2d')); b.className = 'ob' + (on ? ' on' : ''); b.title = title; b.appendChild(cv); b.onclick = click; return b; };
+  const row = (label, items) => { const r = document.createElement('div'); r.className = 'lr'; r.innerHTML = `<span class="ll">${label}</span>`; const o = document.createElement('div'); o.className = 'lo'; items.forEach(i => o.appendChild(i)); r.appendChild(o); box.appendChild(r); };
+  const set = (k, v) => () => { look[k][t] = v; applyLook(); renderMenu(); };
+  row('رنگ', PAL.map(([n, c], i) => { const b = mini(g => { g.fillStyle = c; g.beginPath(); g.arc(28, 28, 22, 0, 7); g.fill(); }, look.c[t] === i, () => { if (look.c[1 - t] === i) return; look.c[t] = i; applyLook(); renderMenu(); }, n); if (look.c[1 - t] === i) b.classList.add('taken'); return b; }));
+  row('شکل', SHAPES.map(([n], i) => mini(g => drawDiscS(g, 28, 26, 22, mkStyle(look.c[t], look.r[t], i, look.f[t]), false, true, look.p[t]), look.s[t] === i, set('s', i), n)));
+  row('حاشیه', RIMS.map(([n], i) => mini(g => drawDiscS(g, 28, 26, 22, mkStyle(look.c[t], i, look.s[t], look.f[t]), false, true, look.p[t]), look.r[t] === i, set('r', i), n)));
+  row('نماد', PATS.map((n, i) => mini(g => { const st = TEAM[t]; g.fillStyle = st.face; g.beginPath(); g.arc(28, 28, 24, 0, 7); g.fill(); g.fillStyle = st.ink; emblem(g, 28, 28, 40, i); }, look.p[t] === i, set('p', i), n)));
+  row('سطح', SURFS.map((n, i) => mini(g => drawDiscS(g, 28, 26, 22, mkStyle(look.c[t], look.r[t], look.s[t], i), false, true, look.p[t]), look.f[t] === i, set('f', i), n)));
 }
 document.querySelectorAll('#diff .chip').forEach(c => c.onclick = () => { diff = c.dataset.d; renderMenu(); });
 document.querySelectorAll('#modeSel .chip').forEach(c => c.onclick = () => { mode = c.dataset.m; renderMenu(); });
