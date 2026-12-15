@@ -100,10 +100,10 @@ function renderMainLeagueTable(){
 // like any team profile. Keys must match SYMBOLIC_TEAMS in config.js and the Worker.
 // ============================================================
 const PEOPLE = [
-    { key:'President', role:'Federation President', accent:'#fbbf24' },
-    { key:'Owner1',    role:'Team Owner', teams:['Sezar','Bayern'], accent:'#60a5fa' },
-    { key:'Owner2',    role:'Team Owner', teams:['Yellow','HOSI'],  accent:'#34d399' },
-    { key:'Purple',    role:'Fan', accent:'#a855f7' },
+    { key:'President', role:'Federation President', grp:'Federation', accent:'#fbbf24' },
+    { key:'Owner1',    role:'Team Owner', grp:'Owners', teams:['Sezar','Bayern'], accent:'#60a5fa' },
+    { key:'Owner2',    role:'Team Owner', grp:'Owners', teams:['Yellow','HOSI'],  accent:'#34d399' },
+    { key:'Purple',    role:'Fan', grp:'Fans', accent:'#a855f7' },
 ];
 function personAvatar(p){
     const nm = TEAM_DISPLAY_NAMES[p.key] || p.key;
@@ -115,10 +115,13 @@ function personAvatar(p){
 function renderPeopleSheet(){
     const box = document.getElementById('people-list');
     if(!box) return;
+    let last = '', n = 0;
     box.innerHTML = PEOPLE.map((p,i)=>{
         const name = TEAM_DISPLAY_NAMES[p.key] || p.key;
         const chips = (p.teams||[]).map(t=>`<span class="people-team-chip"><img src="${teamLogoUrl(t)}" onerror="this.style.opacity='0.3'">${escapeHtml(TEAM_DISPLAY_NAMES[t]||t)}</span>`).join('');
-        return `<div class="people-row${i===0?' people-row-hero':''}" style="--pa:${p.accent};animation-delay:${i*70}ms">
+        const label = p.grp !== last ? `<div class="people-grp-label" style="--pa:${p.accent};animation-delay:${n++ * 90}ms"><i></i>${p.grp}</div>` : '';
+        last = p.grp;
+        return `${label}<div class="people-row${i===0?' people-row-hero':''}" style="--pa:${p.accent};animation-delay:${(i + 1) * 90}ms">
             ${personAvatar(p)}
             <div class="people-info">
                 <div class="people-name" dir="auto">${escapeHtml(name)}</div>
@@ -127,6 +130,7 @@ function renderPeopleSheet(){
             </div>
         </div>`;
     }).join('');
+    const c = document.getElementById('people-count'); if(c) c.textContent = PEOPLE.length + ' people';
 }
 function openPeopleSheet(){
     haptic([8]);
@@ -134,7 +138,7 @@ function openPeopleSheet(){
     const sh = document.getElementById('people-sheet'), cap = document.getElementById('hero-logo-container');
     document.body.classList.add('cards-open');                 // the capsule fades while the page grows out of it
     sh.classList.add('open');
-    if(cap && cap.classList.contains('in-header')) fxExpand(sh, sh.querySelector('.people-modal'), cap.getBoundingClientRect(), sh.querySelectorAll('.rec-banner, h4, .people-sub, .people-row'));
+    if(cap && cap.classList.contains('in-header')) fxExpand(sh, sh.querySelector('.people-modal'), cap.getBoundingClientRect(), sh.querySelectorAll('.fed-hdr, .people-grp-label, .people-row'));
 }
 function closePeopleSheet(){
     document.getElementById('people-sheet').classList.remove('open');
