@@ -1781,6 +1781,8 @@ function gamePlay(path){
     gameStart(new URL(path, GAME_URL).href);
     gameEnterFullscreen();
 }
+// the games run inside this page: they ask for the league's team list (names + logos) through this
+window.harfsLeagueInfo = () => ({ names: TEAM_NAMES.slice(), disp: Object.assign({}, TEAM_DISPLAY_NAMES) });
 // the games' own "back" link returns to the Games page (not the old hub inside the frame)
 function gameHookBack(f){
     let ok = false;
