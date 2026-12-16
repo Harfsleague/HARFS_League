@@ -226,6 +226,28 @@ a.back,a.topback{border-radius:99px!important;padding:9px 16px!important;backgro
 .ob:active{scale:.88}
 #looks{padding:8px 12px 6px}
 @media (max-height:700px){.ob{width:26px;height:26px}.ltab canvas{width:30px;height:30px}.lr{padding:2px 0}}
+
+/* v242 — disc studio + formation zone bar */
+.stage{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 0 6px;background:radial-gradient(60% 90% at 50% 55%,rgba(255,229,122,.14),transparent 70%)}
+.bigdisc{width:104px;height:104px;flex:none;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45));animation:bob 4s ease-in-out infinite}
+.bigdisc.pop{animation:dpop .5s cubic-bezier(.22,1,.36,1),bob 4s ease-in-out .5s infinite}
+@keyframes bob{50%{translate:0 -4px}}@keyframes dpop{40%{scale:1.14;rotate:-4deg}}
+.ltab{flex:none;width:74px;flex-direction:column;gap:2px;padding:6px 4px;font-size:11px}
+.ltab canvas{width:40px;height:40px}
+.secs{display:flex;gap:4px;padding:3px;border-radius:14px;background:rgba(0,0,0,.28);margin-bottom:8px}
+.secs button{flex:1;border:0;border-radius:11px;padding:7px 0;background:transparent;color:#cfe;font:600 12px inherit;font-family:inherit;transition:background .35s,color .35s,scale .3s cubic-bezier(.22,1,.36,1)}
+.secs button.on{background:#ffe57a;color:#10260f}.secs button:active{scale:.92}
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;min-height:100px;align-content:start}
+.tile{aspect-ratio:1;padding:0;border-radius:14px;border:2px solid transparent;background:rgba(255,255,255,.06);animation:mRise .5s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--i) * 28ms);transition:scale .3s cubic-bezier(.22,1,.36,1),border-color .3s,background .3s,box-shadow .3s,opacity .3s}
+.tile canvas{width:100%;height:100%;display:block}
+.tile.on{border-color:#ffe57a;background:rgba(255,229,122,.16);box-shadow:0 0 14px rgba(255,229,122,.35)}
+.tile.taken{opacity:.22}.tile:active{scale:.9}
+.lcap{text-align:center;font-size:12px;color:#ffe57a;margin-top:6px;min-height:16px}
+.zbar{display:flex;gap:2px;width:54px;height:15px;flex:none;border-radius:6px;overflow:hidden}
+.zbar i{display:flex;align-items:center;justify-content:center;font:700 9px Arial;font-style:normal;color:#10151f;animation:zin .7s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--d,0s) + .2s);transform-origin:left}
+.zbar .z0{background:#4fa0ff}.zbar .z1{background:#ffe57a}.zbar .z2{background:#ff6b7f}
+@keyframes zin{from{transform:scaleX(0)}}
+@media (max-height:700px){.bigdisc{width:88px;height:88px}.ltab{width:66px}.tiles{gap:5px;min-height:86px}.secs button{padding:5px 0}}
 </style>
 </head>
 <body>
@@ -471,24 +493,26 @@ const TEAM = [
   { face: '#2a64e0', faceHi: '#76a2ff', face2: '#0d2a78', rim: '#f4f7fb', rim2: '#8793aa', side: '#7b87a0', side2: '#3b4459', glow: '#4fd3ff' },
   { face: '#e0434d', faceHi: '#ff8f95', face2: '#7a0f18', rim: '#fff1bd', rim2: '#b58c1d', side: '#a8832a', side2: '#5a4310', glow: '#ff9a6a' }
 ];
-const PAL = [['آبی', '#3b82f6'], ['قرمز', '#ef4444'], ['سبز', '#22c55e'], ['نارنجی', '#f97316'], ['بنفش', '#8b5cf6'], ['صورتی', '#ec4899'], ['فیروزه‌ای', '#06b6d4'], ['زرد', '#eab308'], ['گرافیتی', '#4b5563']];
+const PAL = [['آبی اقیانوسی', '#2563eb', '#22d3ee'], ['قرمز یاقوتی', '#dc2626', '#fb923c'], ['سبز زمردی', '#16a34a', '#a3e635'], ['نارنجی آتشین', '#f97316', '#fde047'], ['بنفش جادویی', '#7c3aed', '#e879f9'], ['صورتی رز', '#ec4899', '#fda4af'],
+  ['فیروزه‌ای', '#0891b2', '#6ee7b7'], ['طلایی', '#ca8a04', '#fff3a3'], ['گرافیتی', '#374151', '#94a3b8'], ['سفید مرواریدی', '#d1d5db', '#ffffff'], ['سرمه‌ای', '#1e3a8a', '#60a5fa'], ['شرابی', '#9f1239', '#fb7185']];
 const RIMS = [['نقره‌ای', () => ({ rim: '#f8fafc', rim2: '#94a3b8', side: '#7b87a0', side2: '#3b4459' })],
   ['طلایی', () => ({ rim: '#fff1bd', rim2: '#b58c1d', side: '#a8832a', side2: '#5a4310' })],
   ['مشکی', () => ({ rim: '#8a92a3', rim2: '#161b27', side: '#3a4252', side2: '#0b0f19' })],
-  ['نئون', b => ({ rim: shade(b, .75), rim2: b, side: shade(b, -.3), side2: shade(b, -.65) })]];
-const SHAPES = [['گرد', 'circle'], ['شش‌ضلعی', 'hex'], ['هشت‌ضلعی', 'oct'], ['مربع گرد', 'sq']];
+  ['نئون', (b, a) => ({ rim: shade(a, .6), rim2: b, side: shade(b, -.3), side2: shade(b, -.65) })]];
+const SHAPES = [['گرد', 'circle'], ['شش‌ضلعی', 'hex'], ['هشت‌ضلعی', 'oct'], ['مربع گرد', 'sq'], ['الماس', 'diamond'], ['سپر', 'shield'], ['ستارهٔ گرد', 'burst']];
 const SURFS = ['براق', 'تخت', 'راه‌راه', 'حلقه‌ای'];
 const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16), m = k > 0 ? 255 : 0, q = Math.abs(k); return '#' + [16, 8, 0].map(sh => Math.round(((n >> sh) & 255) * (1 - q) + m * q).toString(16).padStart(2, '0')).join(''); };
+const mixc = (a, b, k) => { const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16); return '#' + [16, 8, 0].map(sh => Math.round(((x >> sh) & 255) * (1 - k) + ((y >> sh) & 255) * k).toString(16).padStart(2, '0')).join(''); };
 const lum = hex => { const n = parseInt(hex.slice(1), 16); return (.299 * (n >> 16) + .587 * ((n >> 8) & 255) + .114 * (n & 255)) / 255; };
-let look = { c: [0, 1], r: [0, 1], p: [0, 2], s: [1, 3], f: [0, 0] };
-try { const d = JSON.parse(localStorage.getItem('disc-look')); if (d && d.v === 2) Object.assign(look, d); } catch (e) {}
+let look = { c: [0, 1], r: [0, 1], p: [2, 0], s: [1, 5], f: [0, 0] };
+try { const d = JSON.parse(localStorage.getItem('disc-look')); if (d && d.v === 3) Object.assign(look, d); } catch (e) {}
 function mkStyle(c, r, sh, f) {   // everything that decides how one disc looks
-  const base = PAL[c][1];
-  return Object.assign({ face: base, faceHi: shade(base, .4), face2: shade(base, -.5), glow: shade(base, .35), shape: SHAPES[sh][1], surf: f, ink: lum(base) > .6 ? '#1b2230' : '#fff' }, RIMS[r][1](base));
+  const base = PAL[c][1], acc = PAL[c][2], hi = mixc(base, acc, .6);
+  return Object.assign({ face: base, faceHi: shade(hi, .12), face2: shade(base, -.52), glow: acc, shape: SHAPES[sh][1], surf: f, ink: lum(mixc(base, acc, .2)) > .62 ? '#1b2230' : '#fff' }, RIMS[r][1](base, acc));
 }
 function applyLook() {
   for (let t = 0; t < 2; t++) Object.assign(TEAM[t], mkStyle(look.c[t], look.r[t], look.s[t], look.f[t]));
-  localStorage.setItem('disc-look', JSON.stringify({ v: 2, ...look }));
+  localStorage.setItem('disc-look', JSON.stringify({ v: 3, ...look }));
 }
 applyLook();
 const BRANDS = [
@@ -776,22 +800,51 @@ function star(c, x, y, R) {
   for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? R * .45 : R; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
   c.closePath(); c.fill();
 }
-const PATS = ['ستاره', 'رعد', 'تاج', 'حلقه', 'لوزی', 'هلال'];
-function emblem(c, x, y, r, pat) {
-  const R = r * .5, poly = pts => { c.beginPath(); pts.forEach(([a, b], i) => c[i ? 'lineTo' : 'moveTo'](x + a * R, y + b * R)); c.closePath(); c.fill(); };
-  if (pat === 0) star(c, x, y, R);
-  else if (pat === 1) poly([[.2, -1], [-.62, .12], [-.06, .12], [-.22, 1], [.66, -.28], [.08, -.28]]);
-  else if (pat === 2) poly([[-1, .72], [-1, -.5], [-.52, .02], [0, -.86], [.52, .02], [1, -.5], [1, .72]]);
-  else if (pat === 3) { c.beginPath(); c.arc(x, y, R * .9, 0, 7); c.arc(x, y, R * .5, 0, 7, true); c.fill('evenodd'); c.beginPath(); c.arc(x, y, R * .22, 0, 7); c.fill(); }
-  else if (pat === 4) poly([[0, -1], [.78, 0], [0, 1], [-.78, 0]]);
-  else { c.beginPath(); c.arc(x, y, R * .95, 0, 7); c.arc(x + R * .42, y - R * .12, R * .78, 0, 7, true); c.fill('evenodd'); }
+const PATS = ['ستارهٔ الماس‌تراش', 'رعد', 'تاج جواهرنشان', 'جواهر', 'شعله', 'سپر', 'هلال و ستاره', 'خورشید'];
+function emblem(c, x, y, r, pat, T) {
+  const R = r * .58, ink = c.fillStyle, P = pts => { c.beginPath(); pts.forEach(([a, b], i) => c[i ? 'lineTo' : 'moveTo'](x + a * R, y + b * R)); c.closePath(); };
+  const st = (w, col, al = 1) => { c.strokeStyle = col; c.lineWidth = Math.max(.7, R * w); c.globalAlpha = al; c.lineJoin = 'round'; };
+  const dot = (a, b, k, col) => { c.fillStyle = col; c.beginPath(); c.arc(x + a * R, y + b * R, R * k, 0, 7); c.fill(); c.fillStyle = ink; };
+  const star = (a, b, k, n = 5, inner = .45) => { const p = []; for (let i = 0; i < n * 2; i++) { const t = -Math.PI / 2 + i * Math.PI / n, q = i % 2 ? inner : 1; p.push([a + Math.cos(t) * q * k, b + Math.sin(t) * q * k]); } return p; };
+  const f2 = T.face2, fc = T.face;
+  if (pat === 0) {
+    const p = star(0, 0, 1.05); P(p); c.fill(); st(.06, f2, .5); c.stroke();
+    for (const q of p) { c.beginPath(); c.moveTo(x, y); c.lineTo(x + q[0] * R, y + q[1] * R); c.stroke(); } c.globalAlpha = .28; c.fillStyle = '#fff'; P([p[0], p[1], [0, 0]]); c.fill(); P([p[4], p[5], [0, 0]]); c.fill(); c.globalAlpha = 1;
+  } else if (pat === 1) {
+    P([[.24, -1], [-.68, .14], [-.08, .14], [-.26, 1], [.7, -.3], [.08, -.3]]); c.fill(); st(.07, f2, .7); c.stroke();
+    c.globalAlpha = .4; c.fillStyle = fc; P([[.16, -.7], [-.4, .08], [.04, .08], [-.04, .5], [.38, -.16], [.04, -.16]]); c.fill(); c.globalAlpha = 1;
+  } else if (pat === 2) {
+    P([[-1, .5], [-1.02, -.46], [-.5, .06], [0, -.88], [.5, .06], [1.02, -.46], [1, .5]]); c.fill(); st(.06, f2, .7); c.stroke();
+    c.fillStyle = ink; P([[-1, .62], [1, .62], [.94, .95], [-.94, .95]]); c.fill(); st(.05, f2, .8); c.stroke();
+    dot(-1.02, -.5, .17, '#fff'); dot(0, -.88, .19, '#fff'); dot(1.02, -.5, .17, '#fff'); dot(-.5, .78, .12, fc); dot(0, .78, .14, T.glow); dot(.5, .78, .12, fc);
+    st(.05, f2, .45); c.beginPath(); c.moveTo(x - .5 * R, y + .06 * R); c.lineTo(x - .5 * R, y + .5 * R); c.moveTo(x + .5 * R, y + .06 * R); c.lineTo(x + .5 * R, y + .5 * R); c.stroke();
+  } else if (pat === 3) {
+    P([[-.5, -.9], [.5, -.9], [1, -.2], [0, 1], [-1, -.2]]); c.fill(); st(.06, f2, .8); c.stroke();
+    st(.05, f2, .55); c.beginPath(); [[-1, -.2, 1, -.2], [-.5, -.9, -.32, -.2], [.5, -.9, .32, -.2], [-.32, -.2, 0, 1], [.32, -.2, 0, 1], [-.5, -.9, .5, -.9]].forEach(([a, b, d, e]) => { c.moveTo(x + a * R, y + b * R); c.lineTo(x + d * R, y + e * R); }); c.stroke();
+    c.globalAlpha = .38; c.fillStyle = '#fff'; P([[-.5, -.9], [-.32, -.2], [-1, -.2]]); c.fill(); c.globalAlpha = 1;
+  } else if (pat === 4) {
+    const fl = (k, oy) => { c.beginPath(); c.moveTo(x, y + (-1 * k + oy) * R); c.bezierCurveTo(x + .25 * k * R, y + (-.55 * k + oy) * R, x + .88 * k * R, y + (-.3 * k + oy) * R, x + .8 * k * R, y + (.25 * k + oy) * R); c.bezierCurveTo(x + .78 * k * R, y + (.75 * k + oy) * R, x + .36 * k * R, y + (1 * k + oy) * R, x, y + (1 * k + oy) * R); c.bezierCurveTo(x - .42 * k * R, y + (1 * k + oy) * R, x - .86 * k * R, y + (.72 * k + oy) * R, x - .8 * k * R, y + (.22 * k + oy) * R); c.bezierCurveTo(x - .78 * k * R, y + (-.14 * k + oy) * R, x - .52 * k * R, y + (-.3 * k + oy) * R, x - .36 * k * R, y + (-.58 * k + oy) * R); c.bezierCurveTo(x - .24 * k * R, y + (-.3 * k + oy) * R, x - .1 * k * R, y + (-.2 * k + oy) * R, x, y + (-.06 * k + oy) * R); c.bezierCurveTo(x - .05 * k * R, y + (-.5 * k + oy) * R, x - .1 * k * R, y + (-.78 * k + oy) * R, x, y + (-1 * k + oy) * R); c.closePath(); };
+    fl(1, 0); c.fill(); st(.06, f2, .6); c.stroke(); c.globalAlpha = .75; c.fillStyle = T.glow; fl(.52, .42); c.fill(); c.globalAlpha = 1;
+  } else if (pat === 5) {
+    const sh = k => { c.beginPath(); c.moveTo(x - .85 * k * R, y - .85 * k * R); c.lineTo(x + .85 * k * R, y - .85 * k * R); c.lineTo(x + .85 * k * R, y + .05 * k * R); c.quadraticCurveTo(x + .85 * k * R, y + .66 * k * R, x, y + k * R); c.quadraticCurveTo(x - .85 * k * R, y + .66 * k * R, x - .85 * k * R, y + .05 * k * R); c.closePath(); };
+    sh(1); c.fill(); st(.06, f2, .7); c.stroke(); c.fillStyle = fc; sh(.7); c.fill(); c.fillStyle = ink; P(star(0, -.06, .42)); c.fill();
+  } else if (pat === 6) {
+    c.beginPath(); c.arc(x - .1 * R, y, R * .98, 0, 7); c.arc(x + .3 * R, y - .08 * R, R * .78, 0, 7, true); c.fill('evenodd'); P(star(.5, .1, .44)); c.fill(); st(.05, f2, .6); c.stroke();
+  } else {
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; c.beginPath(); c.moveTo(x + Math.cos(a - .24) * R * .62, y + Math.sin(a - .24) * R * .62); c.lineTo(x + Math.cos(a) * R * 1.06, y + Math.sin(a) * R * 1.06); c.lineTo(x + Math.cos(a + .24) * R * .62, y + Math.sin(a + .24) * R * .62); c.closePath(); c.fill(); }
+    c.beginPath(); c.arc(x, y, R * .56, 0, 7); c.fill(); st(.06, f2, .6); c.stroke(); dot(0, 0, .3, fc); dot(-.08, -.1, .12, '#fff');
+  }
+  c.globalAlpha = 1; c.fillStyle = ink;
 }
 /* path of a disc outline in the given shape (corners rounded); o() maps the local axes onto the screen */
-const SHAPE_PTS = { hex: [0, 1, 2, 3, 4, 5].map(i => [Math.cos(i * Math.PI / 3), Math.sin(i * Math.PI / 3)]), oct: [0, 1, 2, 3, 4, 5, 6, 7].map(i => [Math.cos((i + .5) * Math.PI / 4), Math.sin((i + .5) * Math.PI / 4)]), sq: [[.74, .74], [-.74, .74], [-.74, -.74], [.74, -.74]] };
+const SHAPE_PTS = { hex: [0, 1, 2, 3, 4, 5].map(i => [Math.cos(i * Math.PI / 3 + Math.PI / 6), Math.sin(i * Math.PI / 3 + Math.PI / 6)]), oct: [0, 1, 2, 3, 4, 5, 6, 7].map(i => [Math.cos((i + .5) * Math.PI / 4), Math.sin((i + .5) * Math.PI / 4)]),
+  sq: [[.74, .74], [-.74, .74], [-.74, -.74], [.74, -.74]], diamond: [[0, -1], [.9, 0], [0, 1], [-.9, 0]], shield: [[-.88, -.84], [.88, -.84], [.92, .12], [0, 1], [-.92, .12]],
+  burst: Array.from({ length: 24 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 12, q = i % 2 ? .87 : 1; return [Math.cos(a) * q, Math.sin(a) * q]; }) };
+const SHAPE_RAD = { hex: .17, oct: .14, sq: .34, diamond: .2, shield: .24, burst: .06 };
 function shapePath(c, x, y, r, kind, o) {
   c.beginPath();
   if (kind === 'circle') { c.arc(x, y, r, 0, 7); return; }
-  const P = SHAPE_PTS[kind].map(([a, b]) => { const q = o(a * r, b * r); return [x + q[0], y + q[1]]; }), n = P.length, rad = r * (kind === 'sq' ? .36 : .2);
+  const P = SHAPE_PTS[kind].map(([a, b]) => { const q = o(a * r, b * r); return [x + q[0], y + q[1]]; }), n = P.length, rad = r * SHAPE_RAD[kind];
   const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], m0 = mid(P[n - 1], P[0]);
   c.moveTo(m0[0], m0[1]);
   for (let i = 0; i < n; i++) { const m = mid(P[i], P[(i + 1) % n]); c.arcTo(P[i][0], P[i][1], m[0], m[1], rad); }
@@ -823,9 +876,9 @@ function drawDiscS(c, x, y, r, T, active, pv, pat) {
   if (T.surf === 3) { c.strokeStyle = 'rgba(255,255,255,.2)'; c.lineWidth = Math.max(1, r * .06); for (const k of [.62, .44]) { c.beginPath(); c.arc(x, y, r * k, 0, 7); c.stroke(); } }
   if (T.surf !== 1) { const gp = o(-r * .34, -r * .4); g = c.createRadialGradient(x + gp[0], y + gp[1], 0, x + gp[0], y + gp[1], r * .55); g.addColorStop(0, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
   c.restore();
-  const e = o(r * .03, r * .07);
-  c.fillStyle = T.ink === '#fff' ? 'rgba(0,0,0,.35)' : 'rgba(255,255,255,.35)'; emblem(c, x + e[0], y + e[1], r, pat);
-  c.fillStyle = T.ink; emblem(c, x, y, r, pat);
+  c.save(); c.translate(x, y); c.transform(R[0], R[1], D[0], D[1], 0, 0);   // draw in screen axes so the emblem always stands upright
+  c.fillStyle = T.ink === '#fff' ? 'rgba(0,0,0,.4)' : 'rgba(255,255,255,.4)'; emblem(c, r * .03, r * .08, r, pat, { ...T, face2: 'rgba(0,0,0,0)' });
+  c.fillStyle = T.ink; emblem(c, 0, 0, r, pat, T); c.restore();
   c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = Math.max(1, r * .06); path(x, y, .96); c.stroke();
   c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = 1; path(x, y, 1); c.stroke();
 }
@@ -1183,9 +1236,9 @@ function fillFormations() {
   FORMS.forEach((f, i) => {
     const card = document.createElement('button'); card.className = 'card' + (forms[pick] === i ? ' sel' : '');
     card.style.animationDelay = (.05 + i * .045) + 's'; card.appendChild(previewCanvas(i, pick));
-    const bal = Math.max(-1, Math.min(1, (f.pos.reduce((a, p) => a + p[0], 0) / f.pos.length - 190) / 90));   // -1 = defence, +1 = attack
+    const zone = [0, 0, 0]; f.pos.forEach(p => zone[p[0] < 135 ? 0 : p[0] < 255 ? 1 : 2]++);
     const row = document.createElement('div'); row.className = 'frow';
-    row.innerHTML = `<span class="fn">${f.name}</span><svg class="gauge" viewBox="0 0 44 26"><defs><linearGradient id="gg${i}"><stop offset="0" stop-color="#4fa0ff"/><stop offset=".5" stop-color="#ffe57a"/><stop offset="1" stop-color="#ff5c70"/></linearGradient></defs><path d="M5 23A17 17 0 0 1 39 23" fill="none" stroke="url(#gg${i})" stroke-width="4" stroke-linecap="round"/><g class="needle" style="--a:${Math.round(bal * 68)}deg"><path d="M22 23L22 8" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g><circle cx="22" cy="23" r="3" fill="#fff"/></svg>`;
+    row.innerHTML = `<span class="fn">${f.name}</span><span class="zbar" title="دفاع · میانه · حمله">${zone.map((n, k) => n ? `<i class="z${k}" style="flex:${n}">${n}</i>` : '').join('')}</span>`;
     card.appendChild(row);
     card.style.setProperty('--d', (i * 45) + 'ms');
     card.onclick = () => {
@@ -1200,24 +1253,34 @@ function fillFormations() {
   });
 }
 const chipSet = (sel, attr, val) => document.querySelectorAll(sel + ' .chip').forEach(x => x.classList.toggle('on', x.dataset[attr] === String(val)));
-let lookTab = 0;
-function renderMenu() {
+let lookTab = 0, lookSec = 'c';
+const SECS = [['c', 'رنگ'], ['s', 'شکل'], ['p', 'نماد'], ['r', 'حاشیه'], ['f', 'سطح']];
+function renderMenu(pop) {
   chipSet('#modeSel', 'm', mode); chipSet('#diff', 'd', diff); chipSet('#goalSel', 'g', WIN);
   $('gDiff').classList.toggle('off', mode !== 'ai');
   const box = $('looks'); box.innerHTML = '';
-  const names = mode === 'ai' ? ['تیم شما', 'کامپیوتر'] : ['بازیکن ۱', 'بازیکن ۲'], t = lookTab;
-  const tabs = document.createElement('div'); tabs.className = 'ltabs';
-  [0, 1].forEach(i => { const b = document.createElement('button'), cv = document.createElement('canvas'); cv.width = cv.height = 72; drawDiscS(cv.getContext('2d'), 36, 33, 25, TEAM[i], false, true, look.p[i]);
-    b.className = 'ltab' + (i === t ? ' on' : ''); b.append(cv, names[i]); b.onclick = () => { lookTab = i; renderMenu(); }; tabs.appendChild(b); });
-  box.appendChild(tabs);
-  const mini = (draw, on, click, title) => { const b = document.createElement('button'), cv = document.createElement('canvas'); cv.width = cv.height = 56; draw(cv.getContext('2d')); b.className = 'ob' + (on ? ' on' : ''); b.title = title; b.appendChild(cv); b.onclick = click; return b; };
-  const row = (label, items) => { const r = document.createElement('div'); r.className = 'lr'; r.innerHTML = `<span class="ll">${label}</span>`; const o = document.createElement('div'); o.className = 'lo'; items.forEach(i => o.appendChild(i)); r.appendChild(o); box.appendChild(r); };
-  const set = (k, v) => () => { look[k][t] = v; applyLook(); renderMenu(); };
-  row('رنگ', PAL.map(([n, c], i) => { const b = mini(g => { g.fillStyle = c; g.beginPath(); g.arc(28, 28, 22, 0, 7); g.fill(); }, look.c[t] === i, () => { if (look.c[1 - t] === i) return; look.c[t] = i; applyLook(); renderMenu(); }, n); if (look.c[1 - t] === i) b.classList.add('taken'); return b; }));
-  row('شکل', SHAPES.map(([n], i) => mini(g => drawDiscS(g, 28, 26, 22, mkStyle(look.c[t], look.r[t], i, look.f[t]), false, true, look.p[t]), look.s[t] === i, set('s', i), n)));
-  row('حاشیه', RIMS.map(([n], i) => mini(g => drawDiscS(g, 28, 26, 22, mkStyle(look.c[t], i, look.s[t], look.f[t]), false, true, look.p[t]), look.r[t] === i, set('r', i), n)));
-  row('نماد', PATS.map((n, i) => mini(g => { const st = TEAM[t]; g.fillStyle = st.face; g.beginPath(); g.arc(28, 28, 24, 0, 7); g.fill(); g.fillStyle = st.ink; emblem(g, 28, 28, 40, i); }, look.p[t] === i, set('p', i), n)));
-  row('سطح', SURFS.map((n, i) => mini(g => drawDiscS(g, 28, 26, 22, mkStyle(look.c[t], look.r[t], look.s[t], i), false, true, look.p[t]), look.f[t] === i, set('f', i), n)));
+  const names = mode === 'ai' ? ['تیم شما', 'کامپیوتر'] : ['بازیکن ۱', 'بازیکن ۲'], t = lookTab, cur = i => mkStyle(look.c[t], look.r[t], look.s[t], look.f[t]);
+  const stage = document.createElement('div'); stage.className = 'stage';
+  const tab = i => { const b = document.createElement('button'), cv = document.createElement('canvas'); cv.width = cv.height = 80; drawDiscS(cv.getContext('2d'), 40, 37, 27, TEAM[i], false, true, look.p[i]);
+    b.className = 'ltab' + (i === t ? ' on' : ''); b.append(cv, names[i]); b.onclick = () => { lookTab = i; renderMenu(); }; return b; };
+  const big = document.createElement('canvas'); big.width = big.height = 220; big.className = 'bigdisc'; drawDiscS(big.getContext('2d'), 110, 100, 78, TEAM[t], false, true, look.p[t]);
+  stage.append(tab(0), big, tab(1)); box.appendChild(stage);
+  const secs = document.createElement('div'); secs.className = 'secs';
+  SECS.forEach(([k, n]) => { const b = document.createElement('button'); b.textContent = n; b.className = k === lookSec ? 'on' : ''; b.onclick = () => { lookSec = k; renderMenu(); }; secs.appendChild(b); });
+  box.appendChild(secs);
+  const grid = document.createElement('div'); grid.className = 'tiles';
+  const tile = (i, draw, on, click, n, extra) => { const b = document.createElement('button'), cv = document.createElement('canvas'); cv.width = cv.height = 84; draw(cv.getContext('2d')); b.className = 'tile' + (on ? ' on' : '') + (extra || ''); b.title = n; b.style.setProperty('--i', i); b.appendChild(cv); b.onclick = click; grid.appendChild(b); };
+  const pick = (k, v) => () => { look[k][t] = v; applyLook(); renderMenu(true); };
+  const disc = st => g => drawDiscS(g, 42, 39, 29, st, false, true, look.p[t]);
+  if (lookSec === 'c') PAL.forEach(([n], i) => tile(i, disc(mkStyle(i, look.r[t], look.s[t], look.f[t])), look.c[t] === i, () => { if (look.c[1 - t] !== i) { look.c[t] = i; applyLook(); renderMenu(true); } }, n, look.c[1 - t] === i ? ' taken' : ''));
+  if (lookSec === 's') SHAPES.forEach(([n], i) => tile(i, disc(mkStyle(look.c[t], look.r[t], i, look.f[t])), look.s[t] === i, pick('s', i), n));
+  if (lookSec === 'p') PATS.forEach((n, i) => tile(i, g => drawDiscS(g, 42, 39, 29, TEAM[t], false, true, i), look.p[t] === i, pick('p', i), n));
+  if (lookSec === 'r') RIMS.forEach(([n], i) => tile(i, disc(mkStyle(look.c[t], i, look.s[t], look.f[t])), look.r[t] === i, pick('r', i), n));
+  if (lookSec === 'f') SURFS.forEach((n, i) => tile(i, disc(mkStyle(look.c[t], look.r[t], look.s[t], i)), look.f[t] === i, pick('f', i), n));
+  box.appendChild(grid);
+  const name = { c: PAL[look.c[t]][0], s: SHAPES[look.s[t]][0], p: PATS[look.p[t]], r: RIMS[look.r[t]][0], f: SURFS[look.f[t]] }[lookSec];
+  const cap = document.createElement('div'); cap.className = 'lcap'; cap.textContent = name; box.appendChild(cap);
+  if (pop) { big.classList.add('pop'); }
 }
 document.querySelectorAll('#diff .chip').forEach(c => c.onclick = () => { diff = c.dataset.d; renderMenu(); });
 document.querySelectorAll('#modeSel .chip').forEach(c => c.onclick = () => { mode = c.dataset.m; renderMenu(); });

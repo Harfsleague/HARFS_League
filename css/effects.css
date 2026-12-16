@@ -5747,3 +5747,17 @@ body.perf-no-anim .gh .gh-title{ transition:none !important; }
 body.lite-mode .fed-aurora, html.lite-mode .fed-aurora, body.perf-no-blur .fed-aurora{ filter:none; animation:none; }
 body.perf-no-anim .fed-seal, body.perf-no-anim .people-modal .people-avatar-wrap::before{ animation:none; }
 .people-modal .fed-body{ padding:2px 14px 0; }
+
+/* v242 — Federation: a real header (crown + laurel + rays), no captions */
+.people-modal .fed-hdr{ display:block; padding:0; height:176px; text-align:center; border-bottom:0; background:radial-gradient(70% 90% at 50% 38%,rgba(251,191,36,.2),transparent 70%); }
+.people-modal .fed-hdr::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:1px; background:linear-gradient(90deg,transparent,rgba(251,191,36,.55),transparent); }
+.fed-rays{ position:absolute; left:50%; top:46%; width:460px; height:460px; margin:-230px 0 0 -230px; z-index:0; pointer-events:none; opacity:.75;
+    background:repeating-conic-gradient(from 0deg,rgba(251,191,36,.26) 0 5deg,transparent 5deg 14deg);
+    -webkit-mask:radial-gradient(circle,#000 0,rgba(0,0,0,.5) 34%,transparent 66%); mask:radial-gradient(circle,#000 0,rgba(0,0,0,.5) 34%,transparent 66%); animation:fedSpin 60s linear infinite; }
+.fed-art{ position:relative; z-index:2; display:block; width:min(330px,92%); margin:8px auto 0; filter:drop-shadow(0 8px 18px rgba(251,191,36,.35)); animation:fedFloat 5s ease-in-out infinite; }
+.people-modal .fed-hdr .fed-word{ position:absolute; z-index:3; left:0; right:0; bottom:10px; margin:0; text-align:center; font-size:1.02rem; font-weight:900; letter-spacing:.14em; padding-left:.14em;
+    background:linear-gradient(180deg,#fff6c2,#fbbf24 55%,#b45309); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 2px 6px rgba(0,0,0,.6)); }
+.fed-spark-1{ top:26px; right:22%; } .fed-spark-2{ top:84px; right:12%; } .fed-spark-3{ top:44px; left:16%; }
+@media (prefers-reduced-motion:reduce){ .fed-rays,.fed-art{ animation:none; } }
+body.perf-no-anim .fed-rays, body.perf-no-anim .fed-art{ animation:none; }
+html[lang^="fa"] .people-modal .fed-hdr .fed-word, [dir="rtl"] .people-modal .fed-hdr .fed-word{ letter-spacing:0; padding-left:0; }
