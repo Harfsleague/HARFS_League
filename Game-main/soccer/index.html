@@ -514,17 +514,17 @@ const CLUBS = [
   E('d1', 'شاهان هارفس', '#dc2626', '#fb923c', 'shield', 'plain', 'gold', '#fff', { sym: 0 }),
   E('bvb', 'بروسیا دورتموند', '#fde100', '#111111', 'circle', 'plain', 'black', '#111', { txt: 'BVB' }),
   E('rma', 'رئال مادرید', '#f4f4f6', '#6d28d9', 'shield', 'plain', 'gold', '#a8841a', { sym: 2 }),
-  E('mci', 'منچسترسیتی', '#6cabdd', '#1c2c5b', 'hex', 'plain', 'silver', '#fff', { txt: 'MCFC' }),
+  E('mci', 'منچسترسیتی', '#6cabdd', '#1c2c5b', 'hex', 'plain', 'silver', '#fff', { txt: 'MCI' }),
   E('bar', 'بارسلونا', '#004d98', '#a50044', 'shield', 'stripes', 'gold', '#ffd84a', { txt: 'FCB' }),
   E('fcb', 'بایرن مونیخ', '#dc052d', '#0066b2', 'circle', 'plain', 'silver', '#fff', { txt: 'FCB' }),
   E('liv', 'لیورپول', '#c8102e', '#f6eb61', 'shield', 'plain', 'gold', '#fff', { txt: 'LFC' }),
-  E('juv', 'یوونتوس', '#101010', '#f4f4f4', 'sq', 'stripes', 'silver', '#fff', { txt: 'JUVE' }),
+  E('juv', 'یوونتوس', '#101010', '#f4f4f4', 'sq', 'stripes', 'silver', '#fff', { txt: 'JUV' }),
   E('psg', 'پاری‌سن‌ژرمن', '#00204a', '#e30613', 'circle', 'band', 'silver', '#fff', { txt: 'PSG' }),
   E('ars', 'آرسنال', '#ef0107', '#ffffff', 'oct', 'plain', 'gold', '#fff', { txt: 'AFC' }),
   E('che', 'چلسی', '#034694', '#d1d3d4', 'circle', 'plain', 'silver', '#fff', { txt: 'CFC' }),
   E('acm', 'میلان', '#101010', '#fb090b', 'shield', 'stripes', 'gold', '#fff', { txt: 'ACM' }),
-  E('int', 'اینتر', '#0b5ea8', '#101010', 'circle', 'stripes', 'gold', '#fff', { txt: 'INTER' }),
-  E('mun', 'منچستریونایتد', '#da291c', '#fbe122', 'hex', 'plain', 'gold', '#fff', { txt: 'MUFC' }),
+  E('int', 'اینتر', '#0b5ea8', '#101010', 'circle', 'stripes', 'gold', '#fff', { txt: 'INT' }),
+  E('mun', 'منچستریونایتد', '#da291c', '#fbe122', 'hex', 'plain', 'gold', '#fff', { txt: 'MUN' }),
   E('atm', 'اتلتیکو مادرید', '#cb3524', '#ffffff', 'sq', 'stripes', 'silver', '#1d3a8a', { txt: 'ATM' })
 ];
 let LEAGUE = [];           // the league's own teams (name + logo come from the app, colours are read from the logo)
@@ -910,14 +910,22 @@ function shapePath(c, x, y, r, kind, o) {
 }
 function drawBadge(c, r, T) {        // origin = disc centre
   const R = r * .58;
-  if (T.logo && T.logo.complete && T.logo.naturalWidth) {
-    c.save(); c.beginPath(); c.arc(0, 0, R * 1.1, 0, 7); c.clip(); c.fillStyle = 'rgba(255,255,255,.92)'; c.fillRect(-R * 1.2, -R * 1.2, R * 2.4, R * 2.4); c.drawImage(T.logo, -R * 1.1, -R * 1.1, R * 2.2, R * 2.2); c.restore();
-    c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = Math.max(1, r * .05); c.beginPath(); c.arc(0, 0, R * 1.1, 0, 7); c.stroke(); return;
+  if (T.logo && T.logo.complete && T.logo.naturalWidth) {                           // league team logo: as big as the face allows, on a white plate
+    const L = r * .74; c.save(); c.beginPath(); c.arc(0, 0, L, 0, 7); c.clip(); c.fillStyle = 'rgba(255,255,255,.95)'; c.fillRect(-L, -L, L * 2, L * 2); c.drawImage(T.logo, -L * .94, -L * .94, L * 1.88, L * 1.88); c.restore();
+    c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = Math.max(1, r * .06); c.beginPath(); c.arc(0, 0, L, 0, 7); c.stroke();
+    c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 1; c.beginPath(); c.arc(0, 0, L + r * .03, 0, 7); c.stroke(); return;
   }
-  if (T.txt) {
-    const n = T.txt.length, fs = R * (n <= 2 ? 1.3 : n === 3 ? 1.02 : .8);
-    c.strokeStyle = T.ink; c.globalAlpha = .5; c.lineWidth = Math.max(1, r * .04); c.beginPath(); c.arc(0, 0, r * .68, 0, 7); c.stroke(); c.globalAlpha = 1;
-    c.font = `900 ${fs}px Arial,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = Math.max(1, fs * .22); c.strokeStyle = T.outline; c.strokeText(T.txt, 0, fs * .05); c.fillStyle = T.ink; c.fillText(T.txt, 0, fs * .05); return;
+  if (T.txt) {                                                                       // initials: fitted to the face, on a contrast plate, heavy outline
+    const maxW = r * 1.36, fam = '"Arial Black","Segoe UI Black",Impact,Arial,sans-serif';
+    let fs = r * .74; c.font = `900 ${fs}px ${fam}`; const w0 = c.measureText(T.txt).width; if (w0 > maxW) { fs *= maxW / w0; c.font = `900 ${fs}px ${fam}`; }
+    const tw = c.measureText(T.txt).width, ph = fs * 1.12, pw = tw + fs * .5;
+    c.fillStyle = T.ink === '#fff' ? 'rgba(0,0,0,.42)' : 'rgba(255,255,255,.62)'; c.beginPath();
+    if (c.roundRect) c.roundRect(-pw / 2, -ph / 2, pw, ph, ph * .32); else c.rect(-pw / 2, -ph / 2, pw, ph); c.fill();
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; const ty = fs * .05;
+    c.lineWidth = Math.max(1.5, fs * .16); c.strokeStyle = T.outline; c.strokeText(T.txt, 0, ty);
+    c.fillStyle = T.ink; c.fillText(T.txt, 0, ty);
+    c.globalAlpha = .35; c.fillStyle = '#fff'; c.fillText(T.txt, 0, ty - fs * .03); c.globalAlpha = 1; c.fillStyle = T.ink; c.fillText(T.txt, 0, ty);
+    return;
   }
   c.fillStyle = T.ink === '#fff' ? 'rgba(0,0,0,.4)' : 'rgba(255,255,255,.4)'; emblem(c, r * .03, r * .08, r, T.sym, { ...T, face2: 'rgba(0,0,0,0)' });
   c.fillStyle = T.ink; emblem(c, 0, 0, r, T.sym, T);
